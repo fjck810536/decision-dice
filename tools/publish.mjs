@@ -18,6 +18,28 @@ function verifySource(sha) {
   requireState(git('ls-remote', 'origin', 'refs/heads/' + branch).split(/\s/)[0] === sha, '請先將工作分支備份至 GitHub');
 }
 
+function readSite() {
+  if (!api('').has_pages) return null;
+  const site = api('/pages');
+  requireState(site.source?.branch === target && site.source.path === '/' && site.build_type === 'legacy',
+    'Pages 來源已更改，停止發布以免覆蓋其他部署');
+  return site;
+}
+
+function ensureSite() {
+  // GitHub can enable branch publishing automatically on the first push to gh-pages.
+  const existing = readSite();
+  if (existing) return existing;
+  try {
+    return api('/pages', '--method', 'POST', '-f', 'source[branch]=' + target, '-f', 'source[path]=/');
+  } catch (error) {
+    if (!String(error.stderr).includes('HTTP 409')) throw error;
+    const activated = readSite();
+    if (!activated) throw error;
+    return activated;
+  }
+}
+
 // The temporary index keeps the current checkout, branch and staging area intact.
 function makeTree(files, sha) {
   const dir = mkdtempSync(join(tmpdir(), 'decision-dice-'));
@@ -49,12 +71,7 @@ async function publish() {
   delete env.PREVIEW_URL;
   execFileSync('npm', ['run', 'check'], { stdio: 'inherit', env });
   verifySource(sha);
-  const { has_pages: enabled } = api('');
-  const pages = enabled ? api('/pages') : null;
-  if (enabled) {
-    requireState(pages.source?.branch === target && pages.source.path === '/' && pages.build_type === 'legacy',
-      'Pages 來源已更改，停止發布以免覆蓋其他部署');
-  }
+  readSite();
   const previous = git('ls-remote', 'origin', 'refs/heads/' + target).split(/\s/)[0];
   if (previous) git('fetch', '--no-tags', 'origin', 'refs/heads/' + target);
   const tree = makeTree(files, sha);
@@ -65,7 +82,7 @@ async function publish() {
   } else {
     console.log('網頁檔案沒有變更，沿用現有發布版本。');
   }
-  const site = pages ?? api('/pages', '--method', 'POST', '-f', 'source[branch]=' + target, '-f', 'source[path]=/');
+  const site = ensureSite();
   console.log('GitHub Pages 已設定，部署完成後可試玩 ' + site.html_url);
 }
 
