@@ -1,5 +1,11 @@
 # Decision Dice 協作指引
 
+## 實驗分支例外
+
+- `experiment/ui-lab-v1` 以 `dev/mac-workbench` 的 `751ea5c` 為基準。先讀 [UI 設計與驗收](docs/ui-lab.md) 和 [決策紀錄](docs/ui-decisions.md)。`npm run lab` 與 `npm run test:lab` 獨立於原版。只備份到實驗分支，不發布。
+- 使用者已開放 `lab/` 的首頁、字標、機身、按鍵及演出提案。原產品與骰面鎖定不變。按下「再擲一次」必須啟動真實物理，回看姿態只供實驗。可攜元件留在 `lab/kit/`，不可載入產品模組。
+- A、B 都是候選。待使用者親自試玩、指定主方向與要保留的細節並記錄後，才開始第二階段的完整產品套用與水見式驗證。
+
 ## 從這裡繼續
 
 - 使用繁體中文溝通。工作分支為 `dev/mac-workbench`，起點是 PR #11 的 `0a0ab25`。保留 `main` 和原本的 Milestone 6 分支。

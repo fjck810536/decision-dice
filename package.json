@@ -8,6 +8,9 @@
   "scripts": {
     "dev": "node tools/preview.mjs",
     "phone": "node tools/preview.mjs --phone",
+    "lab": "node tools/preview.mjs --lab",
+    "lab:phone": "node tools/preview.mjs --lab --phone",
+    "test:lab": "playwright test --config lab/playwright.config.js",
     "test": "node --test tests/*.test.js",
     "test:ui": "playwright test",
     "test:public": "PREVIEW_URL=https://fjck810536.github.io/decision-dice/ playwright test",

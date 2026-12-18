@@ -3,6 +3,9 @@ import { createServer } from 'vite';
 import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
+const lab = process.argv.includes('--lab');
+const testLab = lab && process.argv.includes('--test');
+const path = lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))
@@ -18,11 +21,16 @@ if (phone && !addresses.includes(host)) {
 }
 
 const server = await createServer({
-  server: { host, port: phone ? 5174 : 5173, open: process.argv.includes('--open') },
-  optimizeDeps: { entries: ['index.html'] },
+  cacheDir: testLab ? 'node_modules/.vite-lab-test' : lab ? 'node_modules/.vite-lab' : undefined,
+  server: {
+    host, port: testLab ? 4183 : (lab ? 5183 : 5173) + Number(phone),
+    strictPort: testLab,
+    open: process.argv.includes('--open') ? path : false,
+  },
+  optimizeDeps: { entries: [lab ? 'lab/index.html' : 'index.html'] },
 });
 await server.listen();
-const url = 'http://' + host + ':' + server.httpServer.address().port + '/';
+const url = 'http://' + host + ':' + server.httpServer.address().port + path;
 console.log('\n' + (phone ? '手機預覽 · 請用同一個 Wi-Fi 掃碼' : '本機預覽') + '\n' + url);
 if (phone) {
   console.log(await QRCode.toString(url, { type: 'terminal', small: true }));
