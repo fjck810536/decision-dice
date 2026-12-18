@@ -1,2 +1,54 @@
-# decision-dice
-擲骰與選擇障礙輔助裝置
+# Decision Dice｜擲骰與選擇障礙輔助裝置
+
+[手機試玩](https://fjck810536.github.io/decision-dice/) · [iPhone 驗收清單](docs/iphone-checklist.md) · [美術進度](docs/art-director-cut-list.md)
+
+這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
+
+## 在這台 Mac 上試玩
+
+在 Finder 打開專案資料夾，雙擊其中一個捷徑。使用時保持終端機視窗開啟，結束時按 **Control + C**。
+
+| 捷徑 | 用法 |
+| --- | --- |
+| [本機預覽.command](本機預覽.command) | 在預設瀏覽器開啟本機頁面。可把視窗調成直向，存檔後 Vite 會自動更新。 |
+| [手機試玩.command](手機試玩.command) | Mac 與手機連上同一個可信任的 Wi-Fi，再用手機相機掃描終端機中的 QR Code。 |
+
+手機模式會將開發伺服器開放給該區網，請避免在公共網路使用。若掃碼連不上，確認沒有使用會隔離裝置的訪客網路。若 Mac 有多個網路介面，可用 `PHONE_IP=你的區網IP npm run phone` 指定其中一個本機私有 IPv4 位址。
+
+網頁從 jsDelivr 載入固定版本的 Three.js 與 cannon-es，首次預覽需連網。請用上面的網址或捷徑開啟，直接雙擊 HTML 會受瀏覽器模組載入限制。
+
+## 在另一台 Mac 恢復環境
+
+使用 Node.js 22.12 以上、npm、Git、GitHub CLI 與 Google Chrome。以下指令適用於新目錄。
+
+```sh
+git clone --branch dev/mac-workbench https://github.com/fjck810536/decision-dice.git
+cd decision-dice
+npm ci
+npx playwright install webkit
+npm run dev
+```
+
+## 開發與測試
+
+| 指令 | 功能 |
+| --- | --- |
+| `npm run dev` | 本機預覽，預設使用 5173 埠。 |
+| `npm run phone` | 區網預覽及 QR Code，預設使用 5174 埠。 |
+| `npm test` | 測試骰值、選項分配、滾輪、狀態與發布檔案清單。 |
+| `npm run test:ui` | 使用獨立的 4173 埠，以 Chrome 和 WebKit 模擬手機觸控操作。 |
+| `npm run check` | 執行上述兩組測試。 |
+| `npm run test:public` | 直接對公開網址執行相同的手機操作測試。 |
+
+本機和公開版的截圖分別存於 `test-results/local/` 與 `test-results/public/`，下一次同類測試會更新。若測試失敗，使用 `npx playwright show-trace 路徑/trace.zip` 檢查操作紀錄。WebKit 模擬通過後仍需在 iPhone 上確認手感、安全區與瀏覽器工具列。
+
+## 備份與手動發布
+
+日常開發在 `dev/mac-workbench` 分支進行。確認差異、提交後用 `git push` 備份。此 repo 是公開的，提交前請確認沒有個資或密鑰。一般推送工作分支不會更新試玩網站。
+
+1. 執行 `npm run publish:preview -- --dry-run` 只列出發布檔案。
+2. 指定要更新公開版時，確認 `gh auth status` 已登入，執行 `npm run publish:preview`。指令會檢查工作區乾淨且已備份，再跑完整測試。
+3. 指令從已提交的 `index.html` 追蹤 CSS、素材及模組，原樣發布到獨立的 `gh-pages` 分支。這個流程不需要編譯，也不會合併 PR 或更新 `main`。
+4. 等 [Pages 部署](https://github.com/fjck810536/decision-dice/actions) 成功後，執行 `npm run test:public`，並在 iPhone Safari 開啟試玩網址。
+
+如需回復舊版，在工作分支以 `git revert` 撤銷指定修改，重新備份並發布。每次更新都會保留發布歷史。

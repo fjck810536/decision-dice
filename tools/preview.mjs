@@ -1,0 +1,31 @@
+import { networkInterfaces } from 'node:os';
+import { createServer } from 'vite';
+import QRCode from 'qrcode';
+
+const phone = process.argv.includes('--phone');
+const addresses = Object.entries(networkInterfaces())
+  .filter(([name]) => /^en\d+$/.test(name))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .flatMap(([, configs]) => configs)
+  .filter(({ internal, family, address }) =>
+    !internal && family === 'IPv4' && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address))
+  .map(({ address }) => address);
+
+const host = phone ? (process.env.PHONE_IP || addresses[0]) : '127.0.0.1';
+if (phone && !addresses.includes(host)) {
+  console.error('找不到可用的區網位置。請連上可信任的 Wi-Fi，或用 npm run dev 在本機預覽。');
+  process.exit(1);
+}
+
+const server = await createServer({
+  server: { host, port: phone ? 5174 : 5173, open: process.argv.includes('--open') },
+  optimizeDeps: { entries: ['index.html'] },
+});
+await server.listen();
+const url = 'http://' + host + ':' + server.httpServer.address().port + '/';
+console.log('\n' + (phone ? '手機預覽 · 請用同一個 Wi-Fi 掃碼' : '本機預覽') + '\n' + url);
+if (phone) {
+  console.log(await QRCode.toString(url, { type: 'terminal', small: true }));
+  console.log('此區網可存取開發伺服器，請只在信任的網路上使用。');
+}
+console.log('按 Control + C 停止預覽。');

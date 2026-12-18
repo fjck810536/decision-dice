@@ -1,0 +1,23 @@
+{
+  "name": "decision-dice",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node tools/preview.mjs",
+    "phone": "node tools/preview.mjs --phone",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "playwright test",
+    "test:public": "PREVIEW_URL=https://fjck810536.github.io/decision-dice/ playwright test",
+    "check": "npm test && npm run test:ui",
+    "publish:preview": "node tools/publish.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "es-module-lexer": "3.0.6",
+    "qrcode": "1.5.4",
+    "vite": "8.4.4"
+  }
+}
