@@ -27,7 +27,7 @@ void main(){
 
 // One WebGL scene for all profiles, one offscreen target. The original physics
 // context only supplies die geometry and transform snapshots to this scene.
-export function studio(onLost){
+export function studio(onLost,finish){
   const gl=new T.WebGLRenderer({antialias:false,alpha:false});
   gl.domElement.addEventListener('webglcontextlost',onLost);
   gl.setPixelRatio(1);
@@ -35,8 +35,9 @@ export function studio(onLost){
   gl.shadowMap.type=T.BasicShadowMap;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.2,100);
   const snap={value:new T.Vector3(1,1,0)};
-  const hardware=buildMachine(scene,snap);
-  scene.add(new T.HemisphereLight(0xb9d7ea,0x7a4933,1.14));
+  const hardware=buildMachine(scene,snap,finish);
+  const hemi=new T.HemisphereLight(0xb9d7ea,0x7a4933,1.14);
+  scene.add(hemi);
   const sun=new T.DirectionalLight(0xffd79a,2.5);
   sun.position.set(-5,12,-4);
   sun.castShadow=true;
@@ -52,6 +53,7 @@ export function studio(onLost){
   const bounce=new T.PointLight(0x8ad3ff,22,9,2);
   bounce.position.set(-1,5.1,-5.7);
   scene.add(bounce);
+  const setLighting=finish?.lights({scene,hemi,sun,lamp,bounce});
 
   const output=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,2);
   flat.position.z=1;
@@ -61,11 +63,13 @@ export function studio(onLost){
   output.add(new T.Mesh(new T.PlaneGeometry(2,2),material));
   const picker=new T.Raycaster();
   const v=new T.Vector3();
-  function view(zoom){
+  function view(zoom,key='k0'){
     camera.aspect=2/3;
-    camera.fov=32.86-11.4*zoom;
-    camera.position.set(1.57*(1-zoom),34.3,17.45-14*zoom);
-    camera.lookAt(-.22*(1-zoom),1.45,.8-.4*zoom);
+    if(key==='k0'){
+      camera.fov=32.86-11.4*zoom;
+      camera.position.set(1.57*(1-zoom),34.3,17.45-14*zoom);
+      camera.lookAt(-.22*(1-zoom),1.45,.8-.4*zoom);
+    }else finish.position(camera,key,zoom);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
@@ -86,17 +90,19 @@ export function studio(onLost){
     }
     sun.intensity=p.light*.023;
     lamp.intensity=p.light*.63;
+    setLighting?.(p);
     snap.value.set(width,height,p.snap/100);
     uniforms.steps.value=p.levels-1;
     uniforms.ordered.value=Number(p.dither);
     uniforms.paper.value=Number(p.grain);
-    uniforms.scan.value=Number(p.scan);
+    uniforms.scan.value=finish?0:Number(p.scan);
     hardware.update(state,p);
     gl.setRenderTarget(buffer);gl.render(scene,camera);
     gl.setRenderTarget(null);gl.render(output,flat);
     canvas.getContext('2d',{alpha:false}).drawImage(gl.domElement,0,0);
     canvas.dataset.frame=String(state.frame);
     canvas.dataset.phase=state.phase;
+    if(finish)canvas.dataset.camera=p.camera;
   }
   function projected(width,height){
     return hardware.controls.map(({id,anchor,target})=>{
@@ -109,8 +115,14 @@ export function studio(onLost){
     });
   }
   function pick(u,v,w,h,enabled){
+    // Reserve the central 44 CSS pixels for each actuator before expanding
+    // the circular caps to their full projected size at oblique angles.
     picker.setFromCamera({x:u*2-1,y:1-v*2},camera);
     const hits=picker.intersectObjects(hardware.controls.filter(c=>enabled(c.id)).map(c=>c.target),false);
+    if(finish){
+      const core=projected(w,h).find(c=>enabled(c.id)&&Math.abs(c.x-w*u)<=22&&Math.abs(c.y-h*v)<=22);
+      if(core)return core.id;
+    }
     if(hits.length)return hits[0].object.name;
     // Enlarge undersized hit planes in CSS pixels without changing the model.
     const close=projected(w,h).filter(c=>enabled(c.id)&&Math.abs(c.x-w*u)<=c.w/2&&Math.abs(c.y-h*v)<=c.h/2);

@@ -1,5 +1,4 @@
 import {studio} from './render.js';
-import {names,profiles,tuning} from './tune.js';
 import {signed} from './print.js';
 import {createTake,release} from '../take.js';
 import {SessionState} from '../../src/state/session-state.js';
@@ -7,6 +6,8 @@ import {audioEngine as audio} from '../../src/audio/audio-engine.js';
 import {icon} from '../kit/parts.js';
 
 const $=s=>document.querySelector(s);
+const refined=document.body.hasAttribute('data-refine');
+const {names,profiles,tuning,finish}=refined?await import('./refine/edition.js'):await import('./tune.js');
 const root=$('#machines'),session=new SessionState();
 const kinds=Object.keys(session.diceCounts);
 const phases={boot:'開機',setup:'選骰',ready:'待命',rolling:'擲骰中',individual:'個別點數',sum:'小計',printing:'出紙中',result:'合計',details:'明細',pool:'骰池'};
@@ -19,9 +20,10 @@ const hints={
   individual:'讀取每顆骰的點數',sum:'計入調整值',printing:'正在列印結果',
   result:'點紙條看明細　·　按紅鍵再擲一次',details:'轉旋鈕翻頁　·　按紅鍵返回',pool:'點螢幕或紅鍵返回'
 };
-let mode=new URL(location.href).searchParams.get('view')||'c2';
-if(![...profiles,'all'].includes(mode))mode='c2';
-let muted=false,paused=false,locked=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const defaultMode=refined?'b':'c2';
+let mode=new URL(location.href).searchParams.get('view')||defaultMode;
+if(![...profiles,'all'].includes(mode))mode=defaultMode;
+let muted=false,paused=false,locked=refined||matchMedia('(prefers-reduced-motion:reduce)').matches;
 let take=null,rolling=false,position=0,last=performance.now(),elapsed=0,dirty=true;
 let selected=kinds.indexOf('d6'),returnTo='setup',pointer=null,noticeTimer,warningTimer,live=false;
 const state={phase:'boot',boot:0,kind:'D6',turn:selected,page:0,feed:0,frame:-1,pressed:'',blink:false};
@@ -35,10 +37,10 @@ const prefs=tuning($('#panel'),()=>{dirty=true;},notice);
 const model=studio(()=>{
   $('#loading').hidden=false;
   $('#loading').textContent='顯示器中斷，請重新整理。';
-});
+},finish);
 const showing=()=>mode==='all'?profiles:[mode];
 const reviewing=()=>['rolling','individual','sum','printing','result'].includes(state.phase);
-const canSeek=()=>!!take?.result&&reviewing();
+const canSeek=()=>!!take?.result&&(reviewing()||(refined&&state.phase==='setup'));
 const pageTime=650;
 const readTime=()=>Math.ceil((state.roll?.dice.length||1)/5)*pageTime;
 const printStart=()=>readTime()+410;
@@ -55,7 +57,7 @@ function enabled(id){
 function initScenes(){
   for(const id of profiles){
     const fig=document.createElement('figure');
-    fig.innerHTML=`<figcaption><b>${id.toUpperCase()}</b> ${names[id]}<small></small></figcaption>
+    fig.innerHTML=`<figcaption><b>${refined?'C3-':''}${id.toUpperCase()}</b> ${names[id]}<small></small></figcaption>
       <div class="glass"><canvas aria-label="${names[id]} 吉成電機 JC-88"></canvas></div><div></div>`;
     root.append(fig);
     const surface=fig.querySelector('.glass');
@@ -67,7 +69,7 @@ function initScenes(){
       surface.append(b);buttons[action]=b;
     }
     rows[id]={fig,surface,buttons,canvas:fig.querySelector('canvas'),next:0};
-    attach(surface);
+    attach(surface,id);
   }
 }
 function changeMode(m){
@@ -76,6 +78,7 @@ function changeMode(m){
   for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',mode===b.dataset.mode);
   for(const k of profiles)rows[k].fig.hidden=!showing().includes(k);
   if(mode!=='all')prefs.target(mode);
+  prefs.layout?.(mode);
   dirty=true;
 }
 function samplePool(){
@@ -89,6 +92,14 @@ function samplePool(){
 function status(){
   const {phase,kind,mod,count,pool,roll}=state;
   const ok=canSeek();
+  if(refined){
+    for(const b of document.querySelectorAll('[data-still]')){
+      b.disabled=!ok;
+      b.setAttribute('aria-pressed',ok&&b.dataset.still===phase);
+    }
+    $('#lock').textContent=locked?'固定鏡位':'擲骰推鏡';
+    $('#lock').title=locked?'切換至擲骰推鏡':'切換至固定鏡位';
+  }
   for(const id of ['seek','prev','next','replay'])$('#'+id).disabled=!ok;
   $('#play').innerHTML=icon(paused||phase==='result'?'play':'pause');
   $('#play').setAttribute('aria-label',phase==='result'?'重播擲骰':paused?'繼續':'暫停');
@@ -239,9 +250,10 @@ function act(id,dir=1){
   samplePool();status();
 }
 
-function attach(surface){
+function attach(surface,slot){
   function hit(e){
     const b=surface.getBoundingClientRect();
+    if(refined)model.view(0,prefs.get(slot).camera);
     return model.pick((e.clientX-b.x)/b.width,(e.clientY-b.y)/b.height,b.width,b.height,enabled);
   }
   surface.addEventListener('pointerdown',e=>{
@@ -277,8 +289,9 @@ function attach(surface){
   };
 }
 window.addEventListener('keydown',e=>{
-  if($('#help').open||e.target.closest('#panel,input,select,a'))return;
-  if(e.key==='Escape'){openPanel(false);return;}
+  if($('#help').open)return;
+  if(e.key==='Escape'){openPanel(false);prefs.closeShots?.();return;}
+  if(e.target.closest('#panel,input,select,a'))return;
   if(e.code==='Space'&&e.target.closest('button'))return;
   const id={ArrowUp:'add',ArrowDown:'sub',ArrowLeft:'dial',ArrowRight:'dial','[':'down',']':'up',' ':'fire'}[e.key];
   if(id){
@@ -287,6 +300,7 @@ window.addEventListener('keydown',e=>{
   }
 });
 function openPanel(on){
+  if(on)prefs.closeShots?.();
   document.body.classList.toggle('tuning',on);$('#tune').setAttribute('aria-expanded',on);
   dirty=true;
 }
@@ -296,7 +310,7 @@ $('#guide').onclick=()=>$('#help').showModal();
 $('#dismiss').onclick=()=>$('#help').close();
 $('#mute').onclick=()=>{muted=!muted;audioState();status();if(!muted)void sound('power');};
 $('#lock').onclick=()=>{locked=!locked;status();};
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>changeMode(b.dataset.mode);
+for(const b of document.querySelectorAll('nav [data-mode]'))b.onclick=()=>changeMode(b.dataset.mode);
 for(const id of ['prev','next','play','replay'])$('#'+id).innerHTML=icon(id);
 function replay(){if(canSeek()){setPosition(0,true);pause(false);}}
 $('#replay').onclick=replay;
@@ -311,6 +325,17 @@ function step(dir){
   setPosition(ms??position,true);dirty=true;
 }
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+// Keep the last real take available while inspecting the pre-roll setup.
+// Changing the pool or starting a new throw still discards the old take.
+for(const b of document.querySelectorAll('[data-still]'))b.onclick=()=>{
+  if(!canSeek())return;
+  locked=true;
+  pause(true);
+  if(b.dataset.still==='setup'){
+    state.phase='setup';state.feed=0;position=0;$('#seek').value=0;
+  }else setPosition(take.duration+(b.dataset.still==='printing'?printStart()+6*83:0),true);
+  status();
+};
 window.addEventListener('resize',()=>{dirty=true;});
 
 // Tie the camera to each recorded moment, including pauses and reverse steps.
@@ -340,20 +365,22 @@ function tick(now){
   const due=showing().filter(id=>dirty||(!paused&&animated&&now>=rows[id].next-1));
   if(due.length){
     const zoom=locked||!take?0:ease(position)*(1-ease(position-take.duration));
-    model.view(zoom);
-    const frame=take?.at(position);
+    const frame=state.phase==='setup'||state.phase==='ready'||state.phase==='pool'?null:take?.at(position);
     state.frame=frame?.ms??-1;
     model.pose(frame,take);
     for(const id of due){
       const p=prefs.get(id),r=rows[id];
+      model.view(zoom,p.camera);
       const interval=1000/p.fps;
       if(now>=r.next-1)r.next=r.next>now-interval?r.next+interval:now+interval;
       model.draw(r.canvas,p,state);
-      r.fig.querySelector('small').textContent=p.width+' px  /  '+p.fps+' fps';
+      if(refined)r.canvas.classList.toggle('enlarge',r.canvas.clientWidth>p.width);
+      r.fig.querySelector('small').textContent=(p.camera?p.camera.toUpperCase()+'  ·  ':'')+p.width+' px  /  '+p.fps+' fps';
       for(const c of model.projected(r.surface.clientWidth,r.surface.clientHeight)){
         Object.assign(r.buttons[c.id].style,{left:c.x+'px',top:c.y+'px',width:c.w+'px',height:c.h+'px'});
       }
     }
+    prefs.thumbnails?.(model,state,paused);
     dirty=false;
     $('#loading').hidden=true;
   }

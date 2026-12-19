@@ -2,10 +2,10 @@
 export function randomStream(seed){
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 }
-export function raster(w,h,faces={}){
+export function raster(w,h,faces={},options){
   const canvas=document.createElement('canvas');
   canvas.width=w;canvas.height=h;
-  const ctx=canvas.getContext('2d');
+  const ctx=canvas.getContext('2d',options);
   const int=Math.round;
   function box(x,y,width,height,ink){
     ctx.fillStyle=ink;

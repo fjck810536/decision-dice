@@ -12,6 +12,8 @@
     "lab:phone": "node tools/preview.mjs --lab --phone",
     "machine": "node tools/preview.mjs --machine",
     "machine:phone": "node tools/preview.mjs --machine --phone",
+    "refine": "node tools/preview.mjs --refine",
+    "refine:phone": "node tools/preview.mjs --refine --phone",
     "test:lab": "playwright test --config lab/playwright.config.js",
     "test": "node --test tests/*.test.js",
     "test:ui": "playwright test",

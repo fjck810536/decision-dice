@@ -3,25 +3,25 @@ import terminal from './type/terminal.json';
 import micro from './type/micro.json';
 import {raster,randomStream} from '../kit/raster.js';
 
-export const art=(w,h)=>raster(w,h,{press,terminal,micro});
+export const art=(w,h,options)=>raster(w,h,{press,terminal,micro},options);
 export const title='擲骰與選擇障礙輔助裝置';
 export const signed=n=>n>=0?'+'+n:String(n);
 
-export function plaque(){
+export function plaque(clean=false){
   const p=art(224,26);
   const top=[4,4,5,4,3,4,4,5,4,4,3];
   const left=[12,31,49,67,86,105,123,143,161,180,198];
   p.clear('#192e29');
   p.box(2,1,220,1,'#f0ba65');p.box(2,24,220,1,'#be9450');
   [...title].forEach((c,i)=>{
-    p.print(c,left[i]-1,top[i]+1,'#8b3b23','press');
+    if(!clean)p.print(c,left[i]-1,top[i]+1,'#8b3b23','press');
     p.print(c,left[i],top[i],i===2?'#ff9940':'#ffe49c','press');
   });
-  for(const [x,y] of [[13,9],[39,4],[89,6],[143,17],[192,10],[205,16]]){
+  if(!clean)for(const [x,y] of [[13,9],[39,4],[89,6],[143,17],[192,10],[205,16]]){
     p.dot(x,y,'#243029');
   }
   for(const x of [5,218])p.oval(x,12,2,2,'#d29742');
-  p.wear(832,114,'#1c191288');
+  p.wear(832,clean?24:114,'#1c191288');
   return p;
 }
 export function sticker(text,ink,paper='#e6c884',font='press',gap=0){
@@ -139,7 +139,7 @@ function windowBar(p,s,paint,ink,bar){
   }
   p.line(0,16,159,16,ink);
 }
-function icon(p,type,x,y){
+export function icon(p,type,x,y,teal='#1dffdc',white='#ffface'){
   const line=(a,b,c,d)=>p.line(x+a,y+b,x+c,y+d,teal,2);
   const box=(dx)=>p.poly([[x-12+dx,y-14],[x+12+dx,y-14],[x+12+dx,y+12],[x-12+dx,y+13]],teal,2);
   const diamond=dx=>p.poly([[x+dx,y-16],[x+14+dx,y-2],[x+dx+1,y+15],[x+dx-13,y-2]],teal,2);

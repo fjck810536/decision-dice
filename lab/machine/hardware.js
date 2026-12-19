@@ -34,7 +34,7 @@ function mould(name){
   return g;
 }
 
-export function buildMachine(scene,snap){
+export function buildMachine(scene,snap,finish){
   const enamel=texture(patina());
   const cache=new Map(), controls=[], logo=[], lamps=[];
   function mat(color,options={}){
@@ -97,7 +97,7 @@ export function buildMachine(scene,snap){
   cast(body,'foot',0,.23,0,0x382720);
   cast(body,'body',0,.86,0,bone);
   // The lower bezel surrounds a real recess. Physical cage units map uniformly.
-  const field=label(body,0,1.315,.36,8.32,8.32,felt());
+  const field=label(body,0,1.315,.36,8.32,8.32,finish?finish.velvet():felt());
   field.material.specular.setHex(0x040807);
   for(const sign of [-1,1]){
     cast(body,'rail',sign*4.98,1.55,.36,bone);
@@ -119,17 +119,23 @@ export function buildMachine(scene,snap){
   const volts=label(body,5,1.945,2.29,1.88,.86,sticker('110V','#36241e','#d8b576','micro'));
   volts.rotation.z=-PI/2;
   const hood=group(body,0,2.06,-6.75);
-  hood.rotation.x=.225;
+  hood.rotation.x=finish ? .32 : .225;
   cast(hood,'head',0,0,0,bone);
-  logo.push(label(hood,0,.773,-2.18,10.02,1.18,plaque()));
-  cast(hood,'hood',-1.39,.98,.83,0x302e28);
-  cast(hood,'glass',-1.39,1.255,.83,0x0b1417);
-  const crt=art(160,84);
+  logo.push(label(hood,0,.773,-2.18,finish?10.48:10.02,finish?1.3:1.18,plaque(!!finish)));
+  const bezel=cast(hood,'hood',-1.39,.98,.83,0x302e28);
+  const glass=cast(hood,'glass',-1.39,1.255,.83,0x0b1417);
+  const crt=art(160,84,finish?{willReadFrequently:true}:undefined);
   const face=label(hood,-1.39,1.341,.83,6.94,3.51,crt,true);
   face.material.toneMapped=false;
   const pane=art(128,64);
   pane.poly([[0,0],[71,0],[3,25],[0,25]],'#ffffff',1,true);
   const reflection=label(hood,-1.39,1.356,.83,6.93,3.51,pane,true);
+  if(finish){
+    for(const piece of [bezel,glass,face,reflection]){
+      piece.position.x=-1.26;
+      piece.scale.set(1.048,piece===face||piece===reflection?1.064:1,piece===glass?1.06:1);
+    }
+  }
   reflection.material.transparent=true;reflection.material.opacity=.064;reflection.material.depthWrite=false;
   for(let i=0;i<6;i++){
     box(hood,4,.78,-1.09+i*.194,2.08,.042,.095,0x302520,false);
@@ -196,23 +202,31 @@ export function buildMachine(scene,snap){
   box(dial,0,.99,0,.59,.26,1.84,0x191c1d);
   box(dial,0,1.15,-.619,.18,.052,.6,new T.MeshBasicMaterial({color:0xffc367}),false);
   control('dial',-3.68,2.89,7.14,3.36,3.3);
-  label(body,-3.65,2.004,9.04,2.04,.73,sticker('選骰','#44241a','#e0c391','press',3));
+  label(body,-3.65,2.004,finish?9.25:9.04,2.04,.73,sticker('選骰','#44241a','#e0c391','press',3));
 
   function step(id,x,z,plus,color){
-    box(body,x,2.028,z,1.8,.145,1.73,0x271f18);
+    box(body,x,2.028,z,finish?1.46:1.8,.145,finish?1.96:1.73,0x271f18);
     const cap=group(body,x,2.34,z);
+    if(finish)cap.scale.set(.82,1,1.15);
     cast(cap,'key',0,0,0,color);
     const p=art(26,26);
     p.box(5,11,16,4,'#251e18');
     if(plus)p.box(11,5,4,16,'#251e18');
     label(cap,0,.297,0,1.28,1.2,p);
-    control(id,x,2.62,z,1.79,1.76,cap);
+    control(id,x,2.62,z,finish?1.47:1.79,finish?1.95:1.76,cap);
   }
-  for(const [i,x] of [-.942,.942].entries()){
-    step(i?'add':'sub',x,6.42,i,0xffe3a4);
-    step(i?'up':'down',x,8.56,i,0xbeaa80);
+  for(const [i,x] of (finish?[-1.17,1.17]:[-.942,.942]).entries()){
+    step(i?'add':'sub',x,finish?6.16:6.42,i,0xffe3a4);
+    step(i?'up':'down',x,finish?8.51:8.56,i,0xbeaa80);
   }
-  for(const [z,word] of [[5.18,'數量'],[7.373,'調整']]){
+  if(finish){
+    // A vertical legend between the two columns clears both moving key skirts.
+    box(body,0,2.112,7.335,.855,.25,4.25,metal,false);
+    for(const [z,word] of [[6.16,'數量'],[8.51,'調整']]){
+      const plate=label(body,0,2.245,z,.832,1.79,finish.legend(word));
+      plate.receiveShadow=false;
+    }
+  }else for(const [z,word] of [[5.18,'數量'],[7.373,'調整']]){
     label(body,0,2.065,z,1.36,.54,sticker(word,'#33221c','#e1c897','press',2));
   }
   cyl(body,3.68,2.064,7.03,1.729,1.826,.207,0x332317,24);
@@ -230,9 +244,13 @@ export function buildMachine(scene,snap){
   for(const x of [-5.08,5.08])screw(body,x,2.01,9.04);
   for(const x of [-4.68,4.68])for(let i=0;i<4;i++)box(body,x,2.01,4.94+i*.152,1.31,.023,.073,ink,false);
   control('paper',0,2.91,.95,5.98,6.18);
-  control('screen',-1.39,3.34,-6.13,6.78,3.5);
+  if(finish){
+    const {x,y,z}=face.getWorldPosition(new T.Vector3());
+    control('screen',x,y,z,7.27,3.73);
+    controls.at(-1).anchor.rotation.x=hood.rotation.x;
+  }else control('screen',-1.39,3.34,-6.13,6.78,3.5);
   // No additional physics or outcome selection for the idle specimen.
-  const rack=group(body,0,1.335,.34),factory=new FaceMarkingFactory(),registry=new GeometryRegistry();
+  const rack=group(body,0,1.335,finish ? .89 : .34),factory=new FaceMarkingFactory(),registry=new GeometryRegistry();
   const samples=new Map();
   function specimen(kind){
     if(!samples.has(kind)){
@@ -285,6 +303,7 @@ export function buildMachine(scene,snap){
     }
   }
   const maps=[enamel,timber,field.material.map];
+  const updateSurfaces=finish?.surfaces({field,ticket,face,reflection,texture,red,legend,logo});
   scene.traverse(m=>{
     if(!m.isMesh)return;
     const material=m.material;
@@ -310,6 +329,7 @@ export function buildMachine(scene,snap){
     }
     const mode=['ready','result','details'].includes(phase);
     red.emissive.setHex(mode?0x700c02:0x210000);
+    updateSurfaces?.(profile);
     lamps[0].material.color.setHex(s.blink||mode?0xffbd44:0xdb3108);
     const caption=phase==='ready'?'擲骰':phase==='result'?'再擲':['details','pool'].includes(phase)?'返回':phase==='setup'?'確認':'';
     if(shown!==caption){
@@ -317,9 +337,10 @@ export function buildMachine(scene,snap){
       keyPrint.print(caption,20,2,'#fff1ac','press',1,2,true);
       legend.material.map.needsUpdate=true;shown=caption;
     }
-    const screen=[s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,s.roll?.total].join('/');
+    const screen=[s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,s.roll?.total].join('/');
     if(screenKey!==screen){
-      display(crt,s,profile.id);
+      if(finish)finish.display(crt,s,profile);
+      else display(crt,s,profile.id);
       face.material.map.needsUpdate=true;screenKey=screen;
     }
     dial.rotation.y=-(s.turn-3)*.78;

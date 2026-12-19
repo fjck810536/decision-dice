@@ -1,0 +1,5 @@
+{
+  "a":{"id":"a","camera":"k1","tray":"f1","screen":"s2","rig":"l1","width":480,"fps":18,"shadow":256,"levels":36,"light":100,"snap":8,"smooth":true,"dither":true,"scan":false,"grain":false,"logo":true},
+  "b":{"id":"b","camera":"k2","tray":"f1","screen":"s1","rig":"l2","width":480,"fps":18,"shadow":256,"levels":36,"light":100,"snap":8,"smooth":true,"dither":true,"scan":true,"grain":false,"logo":true},
+  "c":{"id":"c","camera":"k3","tray":"f2","screen":"s3","rig":"l3","width":480,"fps":18,"shadow":256,"levels":36,"light":100,"snap":8,"smooth":true,"dither":true,"scan":false,"grain":false,"logo":true}
+}
