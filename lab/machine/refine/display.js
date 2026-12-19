@@ -124,7 +124,7 @@ function page(p,s,c,tube){
     if(c.strip)p.box(0,59,p.w,25,c.strip);
     p.line(2,58,157,58,c.dim);
     p.print(sum?'調整 '+signed(s.mod):phase==='result'?'再擲一次':'列印中...',6,63,c.ink);
-    if(s.mixed!=null&&phase==='result')p.print('查詢明細',91,63,c.ink);
+    if(s.mixed!=null&&phase==='result')p.print(s.passive?'查看明細':'查詢明細',91,63,c.ink);
   }else selection(p,s,c,tube);
 }
 

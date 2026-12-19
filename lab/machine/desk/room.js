@@ -49,7 +49,7 @@ function fittings(parts,choice){
 }
 
 function choicePanel(parts){
-  fittings(parts,true);
+  if(!parts.passive)fittings(parts,true);
   const selector=selectorParts(parts,true);
   const layout=stages(parts);
   const {body,hood,group,box,cyl,mesh,label,control,mat,screw}=parts;
@@ -111,10 +111,10 @@ function choicePanel(parts){
 
 // Translate the workbench under a stationary camera. Both endpoints use the
 // identical K2 projection and the light stays centred over the working area.
-export function deskFinish(){
-  const common={...sceneKit,desk:true,receipt};
-  const left={...common,panel:parts=>{fittings(parts,false);return panel(parts);}};
-  const right={...common,choice:true,panel:choicePanel,plaque,display};
+export function deskFinish(edition){
+  const common={...sceneKit,desk:true,receipt,...edition};
+  const left={...common,panel:parts=>{if(!parts.passive)fittings(parts,false);return panel(parts);}};
+  const right={...common,choice:true,panel:choicePanel,plaque,display:edition?.choiceDisplay||display};
   let registry;
   async function specimens(){
     if(!registry)registry=import('../../../src/dice/geometry-registry.js').then(({GeometryRegistry})=>{
@@ -128,11 +128,13 @@ export function deskFinish(){
     const dice=buildMachine(sides[0],snap,left);
     const choice=buildMachine(sides[1],snap,right);
     sides[1].position.x=18;
+    const updateClip=edition?.clip(table);
     let selected=dice;
     return {
       get controls(){return selected.controls;},
       update(state,profile){
         selected=state.station==='choice'?choice:dice;
+        updateClip?.(state);
         table.position.x=-18*state.position;
         sides[1].visible=state.position>0;
         dice.update(state.dice,profile);choice.update(state.choice,profile);

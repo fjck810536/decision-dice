@@ -85,7 +85,7 @@ export function controls({shop,current,act,usable,invalidate,locked,model}){
     if(locked()||hold||e.target.closest('input,select,dialog,textarea'))return;
     if(e.key===' '&&e.target.closest('button,a')&&!e.target.matches('[data-control=fire]'))return;
     const id={ArrowUp:'add',ArrowDown:'sub',ArrowRight:'dial',ArrowLeft:'dial',
-      '[':'down',']':'up',q:'query',m:'mode',h:'files',' ':'fire'}[e.key.length===1?e.key.toLowerCase():e.key];
+      '[':'down',']':'up',q:current().passive?null:'query',m:'mode',h:'files',' ':'fire'}[e.key.length===1?e.key.toLowerCase():e.key];
     if(!id||!usable(id))return;
     e.preventDefault();
     if(e.repeat&&!['dial','add','sub','up','down'].includes(id))return;

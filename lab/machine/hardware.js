@@ -106,15 +106,17 @@ export function buildMachine(scene,snap,finish,registry){
   }
   for(const z of [-3.81,4.47])box(body,0,1.56,z,8.4,.54,.14,ink);
   // Vertical strips are industrial screen prints, in the same perspective as the wall.
-  const maker=art(24,133);
-  maker.clear('#1a3b38');
-  for(let j=0;j<4;j++)maker.print('吉成電機'[j],4,27+j*22,'#f5d491','press');
-  for(let j=0;j<3;j++){
-    maker.poly([[4,4+5*j],[12,8+5*j],[20,4+5*j]],'#ff782c',2);
-    maker.box(3,119+j*4,18,2,'#c99952');
+  if(!finish?.passive){
+    const maker=art(24,133);
+    maker.clear('#1a3b38');
+    for(let j=0;j<4;j++)maker.print('吉成電機'[j],4,27+j*22,'#f5d491','press');
+    for(let j=0;j<3;j++){
+      maker.poly([[4,4+5*j],[12,8+5*j],[20,4+5*j]],'#ff782c',2);
+      maker.box(3,119+j*4,18,2,'#c99952');
+    }
+    logo.push(label(body,-5,1.929,finish?.choice?-.91:.32,1.04,finish?.choice?3.97:5.91,maker));
   }
-  logo.push(label(body,-5,1.929,finish?.choice?-.91:.32,1.04,finish?.choice?3.97:5.91,maker));
-  for(let i=finish?.panel?13:0;i<15;i++)box(body,4.99,1.93,-2.25+i*.235,.78,.028,.108,0x332b22,false);
+  for(let i=finish?.panel&&!finish.passive?13:0;i<15;i++)box(body,4.99,1.93,-2.25+i*.235,.78,.028,.108,0x332b22,false);
   const volts=label(body,5,1.945,2.29,1.88,.86,sticker('110V','#36241e','#d8b576','micro'));
   volts.rotation.z=-PI/2;
   const hood=group(body,0,2.06,-6.75);
@@ -142,7 +144,7 @@ export function buildMachine(scene,snap,finish,registry){
   cyl(hood,3.24,.83,.44,.165,.21,.15,0x35271a);
   lamps.push(cyl(hood,3.24,.943,.44,.124,.139,.1,new T.MeshBasicMaterial({color:0xff5d22}),10,false));
   label(hood,4.29,.788,.44,1.33,.54,sticker('電源','#3f2923','#dfc38a','micro'));
-  const tag=label(hood,4.02,.82,1.91,1.85,1.91,repair());
+  const tag=label(hood,4.02,.82,1.91,1.85,1.91,repair(finish?.passive));
   tag.rotation.z=-.087;
   for(const x of [-5.12,5.12])screw(hood,x,.79,2.62);
 
@@ -183,7 +185,7 @@ export function buildMachine(scene,snap,finish,registry){
     controls.push({id,anchor,target,piece,rest:piece?.position.y});
   }
   // Only the new workshop changes the character of the mechanisms.
-  const assembly=finish?.panel?.({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls,field,scene,screw});
+  const assembly=finish?.panel?.({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls,field,scene,screw,passive:finish.passive});
   function classicControls(){
     const knob=group(body,-3.68,2.04,7.14);
     cyl(knob,0,.06,0,1.64,1.72,.12,0x322820,28);
@@ -253,11 +255,11 @@ export function buildMachine(scene,snap,finish,registry){
   for(const x of [-5.08,5.08])screw(body,x,2.01,9.04);
   for(const x of [-4.68,4.68])for(let i=0;i<4;i++)box(body,x,2.01,4.94+i*.152,1.31,.023,.073,ink,false);
   control('paper',0,2.91,.95,5.98,6.18);
-  if(finish){
+  if(finish&&!finish.passive){
     const {x,y,z}=face.getWorldPosition(new T.Vector3());
     control('screen',x,y,z,7.27,3.73);
     controls.at(-1).anchor.rotation.x=hood.rotation.x;
-  }else control('screen',-1.39,3.34,-6.13,6.78,3.5);
+  }else if(!finish)control('screen',-1.39,3.34,-6.13,6.78,3.5);
   // No additional physics or outcome selection for the idle specimen.
   const rack=group(body,0,1.335,finish ? .89 : .34),factory=new FaceMarkingFactory();
   const samples=new Map();
@@ -351,7 +353,7 @@ export function buildMachine(scene,snap,finish,registry){
       dial.rotation.y=-(s.turn-3)*.78;
       dial.position.y=s.pressed==='dial'?-.07:0;
     }
-    const screen=[s.mixed,s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total,s.reading,s.index,s.raw].join('/');
+    const screen=[s.mixed,s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total,s.reading,s.index,s.raw,s.counts?.join(','),s.label].join('/');
     if(screenKey!==screen){
       if(finish)finish.display(crt,s,profile);
       else display(crt,s,profile.id);
@@ -365,10 +367,10 @@ export function buildMachine(scene,snap,finish,registry){
     rack.visible=!!(registry||finish?.registry)&&['setup','ready'].includes(phase)&&!s.hideSample;
     if(rack.visible)specimen(s.kind);
     assembly?.layout?.(rack,chamber,s,profile);
-    feed(s.feed,finish?.desk?s.ticket:s.roll);
+    feed(s.lifted?0:s.feed,finish?.desk?s.ticket:s.roll);
     if(finish?.desk&&ticket.visible){
       const t=s.filing||0,side=finish.choice?-1:1;
-      ticket.position.set(side*9.25*t*t,1.4*Math.sin(Math.PI*t)-.8*t*t,0);
+      ticket.position.set(side*9.25*t*t,1.4*Math.sin(Math.PI*t)-.8*t*t,finish.passive?-7*t*t:0);
       ticket.rotation.y=-side*t*.28;
       ticket.scale.setScalar(1-.26*t);
     }

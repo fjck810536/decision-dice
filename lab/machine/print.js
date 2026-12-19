@@ -31,14 +31,14 @@ export function sticker(text,ink,paper='#e6c884',font='press',gap=0){
   p.print(text,3,2,ink,font,1,gap);
   return p;
 }
-export function repair(){
+export function repair(neutral=false){
   const p=art(62,65);
   p.clear('#efdbac');
   p.box(0,0,62,18,'#bb3925');
   p.print('檢查合格',5,3,'#ffe8bc','micro');
   p.print('87.06',8,22,'#2a2933','terminal');
   p.line(3,37,57,37,'#982616');
-  p.print('吉成',6,42,'#ad3222','press');
+  p.print(neutral?'合格':'吉成',6,42,'#ad3222','press');
   p.oval(46,48,13,14,'#bd3924',2);
   p.print('修',39,40,'#af3619','press');
   p.poly([[0,55],[0,64],[9,64]],'#865d38',1,true);

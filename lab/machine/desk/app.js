@@ -13,19 +13,22 @@ import {controls} from './gestures.js';
 const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
 const params=new URLSearchParams(location.search);
+// Only the quiet desk loads the full dot font and its player interface.
+const edition=document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
+if(edition&&!params.has('method'))ledger.session.setChoiceMethodOverride('slot');
 const titles={a:'老式叫號機',b:'綠色映像管',c:'複合式抽獎機'};
 const buttons=[...document.querySelectorAll('[data-view]')];
 let view=buttons.some(b=>b.dataset.view===params.get('view'))?params.get('view'):'a';
 const station=params.get('station')==='dice'?'dice':'choice';
 if(['dice','slot'].includes(params.get('method')))ledger.session.setChoiceMethodOverride(params.get('method'));
 function make(station,turn){
-  const s={station,turn,turnTarget:turn,phase:'setup',feed:0,frame:null,pull:0,pullTarget:0,
+  const s={passive:!!edition,station,turn,turnTarget:turn,phase:'setup',feed:0,frame:null,pull:0,pullTarget:0,
     reel:1,prior:1,travel:0,lower:0,stopAt:0,pressed:'',blink:false};
   s.advance=movement(s);return s;
 }
 const table={station,position:Number(station==='choice'),dice:make('dice',2),choice:make('choice',3)};
 const current=()=>table[table.station];
-const finish=deskFinish();
+const finish=deskFinish(edition?.finish);
 const model=studio(()=>notice('顯示器中斷，請重新整理。'),finish);
 const rows={};
 let dirty=true,playing=false,pan=null,last=performance.now(),next=0,timer;
@@ -33,6 +36,7 @@ const invalidate=()=>{dirty=true;};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const wrap=diff=>((diff%7)+10)%7-3;
 function notice(text){
+  if(edition)return edition.notice(text);
   $('#notice').textContent=text;
   clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2450);
 }
@@ -51,22 +55,25 @@ function sync(){
 sync();
 table.choice.cover=Number(table.choice.mixed);
 
-const paper=stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose(){
-  current().reading=false;notify();
-}});
-const locked=()=>!!(playing||pan||paper.open||guide.open);
+function returned(){
+  current().reading=false;current().lifted=false;table.unfiled=false;notify();
+}
+const paper=edition?edition.createReader({noise:sound,onClose:returned}):
+  stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose:returned});
+const locked=()=>!!(playing||pan||paper.open||guide?.open);
 const run=player(ledger,notify);
 const phases={rolling:'運作中',reject:'不計 · 重擲',number:'中選號碼',name:'中選項目',
   printing:'出紙中',individual:'個別點數',sum:'小計',result:'已開單',pulling:'啟動',review:'重播'};
 function labels(){
   const c=table.station==='choice',result=current().phase==='result';
-  return {cross:c?'切換至擲骰機':'切換至選擇機',files:'抽出存根夾',mode:c?'切換骰子與滾輪':'切換單擲與混擲',
-    query:result?'查詢明細':c?'查詢名單':'查詢骰池',screen:'液晶查詢',
+  const legacy=edition?{}:{cross:c?'切換至擲骰機':'切換至選擇機',files:'抽出存根夾',
+    query:result?'查詢明細':c?'查詢名單':'查詢骰池',screen:'液晶查詢'};
+  return {...legacy,mode:c?'切換骰子與滾輪':'切換單擲與混擲',
     dial:c?'選項數量旋鈕':'選骰旋鈕',fire:c?'拉桿抽選':'擲骰',paper:'查看明細',
     ...(c?{list:'填寫選項'}:{sub:'數量減少',add:'數量增加',down:'調整值減少',up:'調整值增加'})};
 }
 function usable(id){
-  if(locked())return false;
+  if(locked()||(edition&&['screen','query'].includes(id)))return false;
   const s=current();
   if(id==='paper')return s.phase==='result';
   if(id==='fire')return s.total>0;
@@ -113,16 +120,21 @@ function notify(){
   }
   for(const b of buttons){
     b.setAttribute('aria-pressed',isChoice&&b.dataset.view===view);
-    b.disabled=!!pan||paper.open||guide.open||(!isChoice&&playing);
+    b.disabled=!!pan||paper.open||guide?.open||(!isChoice&&playing);
   }
   $('#play').disabled=locked()||!result;
-  $('#files').disabled=locked();
-  $('#files b').textContent=number(ledger.history.length);
-  $('#menu').disabled=playing||!!pan;
+  if(edition){
+    table.history=ledger.history;
+    edition.update({s,pan,locked:locked(),count:ledger.history.length});
+  }else{
+    $('#files').disabled=locked();
+    $('#files b').textContent=number(ledger.history.length);
+    $('#menu').disabled=playing||!!pan;
+  }
   const desc=isChoice?s.count+' 選 1　'+(s.mixed?'滾輪':s.kind):(s.pool||'空池')+' '+signed(s.mod);
   $('#state').textContent=pan?'換機中':result?(isChoice?'第 '+number(s.index)+' 號':'合計 '+s.roll.total):
     s.phase==='setup'?desc:phases[s.phase]||'準備中';
-  $('#tip').textContent=pan?'吉成電機行':result?(isChoice?s.label:'點紙條查明細'):playing?desc:
+  $('#tip').textContent=pan?(edition?'':'吉成電機行'):result?(isChoice?s.label:'點紙條查明細'):playing?desc:
     isChoice?'轉鈕選數量，拉桿抽選':s.total?'亮紅燈即可擲骰':'按 ＋ 加入骰子';
   table.choice.blocked=table.dice.blocked=locked();
   dirty=true;
@@ -144,6 +156,14 @@ function restore(entry){
   to(entry.kind);notice('已照單設定　NO.'+number(entry.serial,4));
 }
 function history(single=false){
+  if(edition){
+    current().lifted=single;
+    table.unfiled=!single;
+    const items=single?[current().ticket]:ledger.history.slice();
+    paper.read(items.map(documentFor),{origin:single?'ticket':'stack',
+      changed:i=>ledger.differs(items[i].setup),restore:single?null:i=>restore(items[i])});
+    return notify();
+  }
   current().reading=true;
   const items=ledger.history.slice();
   const index=single?items.indexOf(current().ticket):0;
@@ -155,12 +175,12 @@ function history(single=false){
 }
 function settings(edit=false){
   const s=current(),setup=ledger.setup(s.station);
-  s.reading=true;
+  s.reading=!edition;
   if(edit){
     paper.edit({title:'抽選登記表',values:setup.names.slice(0,s.count),placeholder:i=>'選項 '+(i+1),
       change(i,value){
         ledger.session.setChoiceLabel(i+1,value);
-        if(s.ticket){reset(s);s.reading=true;}
+        if(s.ticket){reset(s);s.reading=!edition;}
       }});
   }else{
     const choice=s===table.choice;
@@ -201,7 +221,7 @@ function act(id,dir=1,latched=false){
   if(id==='fire')return start(false,latched);
   if(id==='files')return history();
   if(id==='list')return settings(true);
-  if(['paper','query','screen'].includes(id))return s.ticket?history(true):settings();
+  if(id==='paper'||(!edition&&['query','screen'].includes(id)))return s.ticket?history(true):settings();
   if(id==='mode'){
     if(choice)ledger.session.setChoiceMethodOverride(s.mixed?'dice':'slot');
     else ledger.switchBank();
@@ -228,21 +248,27 @@ for(const b of buttons)b.onclick=()=>{
   if(gestures.holding())return;
   view=b.dataset.view;to('choice');shop.scrollLeft=0;
 };
-$('#files').onclick=()=>{if(!gestures.holding())history();};
 $('#play').onclick=()=>{if(!gestures.holding())start(true);};
-$('#menu').onclick=()=>{gestures.cancel();guide.showModal();notify();};
-$('#close').onclick=()=>guide.close();
-guide.onclose=notify;
-$('#clear').onclick=()=>{
-  ledger.clear(table.station);reset(current());sync();guide.close();
-};
-$('#reset').onclick=()=>{if(confirm('清除兩台設定和所有存根？'))location.reload();};
-const mute=$('#mute');
-mute.innerHTML=icon('sound');
-mute.onclick=()=>{
-  audio.toggleMuted();mute.innerHTML=icon(audio.isMuted?'muted':'sound');
-  mute.setAttribute('aria-pressed',audio.isMuted);if(!audio.isMuted)sound('key');
-};
+if(edition){
+  edition.bind({act,gestures,paper,audio,sound,notify,locked,clear(){
+    ledger.clear(table.station);reset(current());sync();notify();
+  },pull(amount){table.tug=amount;invalidate();}});
+}else{
+  $('#files').onclick=()=>{if(!gestures.holding())history();};
+  $('#menu').onclick=()=>{gestures.cancel();guide.showModal();notify();};
+  $('#close').onclick=()=>guide.close();
+  guide.onclose=notify;
+  $('#clear').onclick=()=>{
+    ledger.clear(table.station);reset(current());sync();guide.close();
+  };
+  $('#reset').onclick=()=>{if(confirm('清除兩台設定和所有存根？'))location.reload();};
+  const mute=$('#mute');
+  mute.innerHTML=icon('sound');
+  mute.onclick=()=>{
+    audio.toggleMuted();mute.innerHTML=icon(audio.isMuted?'muted':'sound');
+    mute.setAttribute('aria-pressed',audio.isMuted);if(!audio.isMuted)sound('key');
+  };
+}
 
 function draw(){
   for(const id of visible()){

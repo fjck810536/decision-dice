@@ -6,9 +6,9 @@
 - 使用者已開放 `lab/` 的首頁、字標、機身、按鍵及演出提案。原產品與骰面鎖定不變。按下「再擲一次」必須啟動真實物理，回看姿態只供實驗。可攜元件留在 `lab/kit/`，不可載入產品模組。
 - A、B 保留作比較。作者指定把實體操作與老軟體結合在整台低模機器內。先讀 [C 款試玩與製作](docs/machine.md)。美術與操作調整使用 [interactive-toy-art-direction](.agents/skills/interactive-toy-art-direction/SKILL.md)。用 `npm run machine` 開啟 C2，以 `npm run test:lab` 驗收三款和舊實驗室。
 - 保留 C1、C2、C3 與 [C3 精修台](docs/refine.md) 的 v2 至 v4。作者選定 D2 的老液晶、全息格線與盤底光、夜燈和 K2 固定鏡位，採用親手調整的亮度 74%、色調 31%、盤底光 129%。
-- 從 [吉成電機 2.2](docs/controls.md) 接續。`npm run controls` 或 `npm run controls:phone`。調校另存 v5。擲骰鍵固定標字，亮燈可擲、放開實擲，取消確認步驟。另有實體查詢鍵，保留液晶與紙條捷徑。操作手感仍待試玩，完整產品及水見式待作者確認。
-
-- 最新實驗在[雙機工作桌 2.3](docs/desk.md)，用 `npm run desk` 或 `npm run desk:phone`。保留 2.2 獨立操作台。JC-89 的 A、B、C 共用一次抽選，仍待作者挑選機構。兩台合計只留最近 20 張存根。重播、翻閱、照單設定不得抽新結果或寫歷史。用 `npm run test:lab -- desk.spec.js ledger.spec.js` 驗證。
+- [吉成電機 2.2](docs/controls.md) 留作比較。`npm run controls` 或 `npm run controls:phone`。調校另存 v5。擲骰鍵固定標字，亮燈可擲、放開實擲，取消確認步驟。另有實體查詢鍵，保留液晶與紙條捷徑。操作手感仍待試玩，完整產品及水見式待作者確認。
+- 三款比較在[雙機工作桌 2.3](docs/desk.md)，用 `npm run desk` 或 `npm run desk:phone`。保留 2.2 獨立操作台。JC-89 的 A、B、C 共用一次抽選。兩台合計只留最近 20 張存根。重播、翻閱、照單設定不得抽新結果或寫歷史。用 `npm run test:lab -- desk.spec.js ledger.spec.js` 驗證。
+- 最新實驗在[雙機試玩 2.4](docs/quiet.md)，用 `npm run quiet` 或 `npm run quiet:phone`。沿用作者偏好的 A 雙鼓輪、D2 與 K2。「吉成電機」為暫名，綠字強度與票夾造型待定。取消查詢鍵、Q 和液晶點擊。短票看本次，桌邊存根夾回顧與照單，選填名單只從登記表開啟。用 `npm run test:lab -- quiet.spec.js ledger.spec.js` 驗證。
 
 ## 從這裡繼續
 

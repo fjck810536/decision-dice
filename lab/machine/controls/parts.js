@@ -38,7 +38,7 @@ function lensMould(){
   return g;
 }
 
-export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,controls},choice=false){
+export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,controls,passive},choice=false){
   const brass=mat(0x997244,{specular:0xb48e5c,shininess:18});
   const ivory=0xf9cc7d;
   // A ridged two-stop slide, lettering on the stationary part.
@@ -57,22 +57,25 @@ export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,co
   control('mode',switchCenter.x,switchCenter.y,switchCenter.z,2.64,1.91);
   controls.at(-1).anchor.rotation.x=hood.rotation.x;
 
-  // The service button replaces the first vents on the right-hand rail.
-  box(body,4.98,1.954,-1.38,1.42,.14,2.72,0x39291e);
-  const query=group(body,4.98,2.19,-1.38);
-  const cap=group(query);
-  cap.scale.set(.8,1,1.64);
-  cast(cap,'key',0,0,0,0x375148);
-  const ink=art(20,38);
-  for(const [i,ch] of [...'查詢'].entries())ink.print(ch,2,2+i*17,'#ffe4a7','press');
-  const lettering=label(query,0,.30,0,.94,2.04,ink);
-  lettering.material.emissiveMap=lettering.material.map;
-  lettering.material.emissive.setHex(0xa9a89b);
-  lettering.receiveShadow=false;
-  control('query',4.98,2.48,-1.38,1.5,2.66,query);
-  const jewel=mat(0x473217,{shininess:14});
-  cyl(body,4.98,1.951,.38,.20,.24,.078,0x261914,12);
-  cyl(body,4.98,2.011,.38,.155,.182,.078,jewel,12);
+  let jewel;
+  if(!passive){
+    // The service button replaces the first vents on the right-hand rail.
+    box(body,4.98,1.954,-1.38,1.42,.14,2.72,0x39291e);
+    const query=group(body,4.98,2.19,-1.38);
+    const cap=group(query);
+    cap.scale.set(.8,1,1.64);
+    cast(cap,'key',0,0,0,0x375148);
+    const ink=art(20,38);
+    for(const [i,ch] of [...'查詢'].entries())ink.print(ch,2,2+i*17,'#ffe4a7','press');
+    const lettering=label(query,0,.30,0,.94,2.04,ink);
+    lettering.material.emissiveMap=lettering.material.map;
+    lettering.material.emissive.setHex(0xa9a89b);
+    lettering.receiveShadow=false;
+    control('query',4.98,2.48,-1.38,1.5,2.66,query);
+    jewel=mat(0x473217,{shininess:14});
+    cyl(body,4.98,1.951,.38,.20,.24,.078,0x261914,12);
+    cyl(body,4.98,2.011,.38,.155,.182,.078,jewel,12);
+  }
 
   // A seven-position bakelite knob with a raised pointer and a recessed index ring.
   const hub=group(body,-3.68,2.04,7.14);
@@ -105,7 +108,7 @@ export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,co
   box(dial,0,1.075,-1.004,.17,.126,.064,ivory,false);
   control('dial',-3.68,2.89,7.14,3.54,3.54);
   return s=>{
-    jewel.emissive.setHex(s.reading||['pool','details'].includes(s.phase)?0xffaf27:0);
+    jewel?.emissive.setHex(s.reading||['pool','details'].includes(s.phase)?0xffaf27:0);
     handle.position.x=(s.lever-.5)*1.02;
     dial.rotation.y=choice?-(s.turn-11)*Math.PI/12:-(s.turn-3)*Math.PI*2/7;
     dial.position.y=-.06*(s.depth.dial||0);
