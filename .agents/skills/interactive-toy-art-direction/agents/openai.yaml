@@ -1,0 +1,4 @@
+interface:
+  display_name: "互動媒體玩具美術指導"
+  short_description: "從物件、點陣和低模場景建立有手感的互動玩具，逐格比較並記錄視覺決策"
+  default_prompt: "請用 $interactive-toy-art-direction 檢查目前玩具的主角、材質和操作，提出一個可在同鏡位比較的實驗，實作後逐格驗收。"

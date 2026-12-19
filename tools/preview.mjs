@@ -3,9 +3,10 @@ import { createServer } from 'vite';
 import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
-const lab = process.argv.includes('--lab');
+const machine = process.argv.includes('--machine');
+const lab = machine || process.argv.includes('--lab');
 const testLab = lab && process.argv.includes('--test');
-const path = lab ? '/lab/' : '/';
+const path = machine ? '/lab/machine/' : lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))

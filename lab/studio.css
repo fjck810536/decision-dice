@@ -11,6 +11,8 @@ button:disabled{opacity:.35;cursor:default}
 .tools{height:calc(var(--bar) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--hair);justify-content:space-between}
 .identity,.utilities,.timeline,#views,.scrub{display:flex;align-items:center}
 .identity{gap:12px;font-size:17px;font-weight:650;letter-spacing:.1em}
+.identity a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--peach);text-decoration:none;font:600 14px monospace;letter-spacing:0;white-space:pre}
+@media(max-width:920px){.identity a span,.identity svg{display:none}}
 .identity small{display:block;font:10px/1.6 monospace;letter-spacing:.15em;color:#a4a7af}
 .utilities{gap:8px}
 .tools button,.transport button,.state-select,.tabs button,.manage button,#dismiss{border-radius:7px;color:#c8cbd3}

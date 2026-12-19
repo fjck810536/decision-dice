@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141619">
+  <title>吉成電機 JC-88 ︱ 玩具實驗室 02</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./bench.css">
+</head>
+<body>
+  <header>
+    <a href="../" title="回 A、B 實驗室"><span>‹</span> A / B</a>
+    <h1>玩具實驗室 <small>02</small></h1>
+    <nav aria-label="顯像比較">
+      <button data-mode="c1">C1 <span>點陣</span></button>
+      <button data-mode="c2">C2 <span>早期 3D</span></button>
+      <button data-mode="c3">C3 <span>小畫家</span></button>
+      <button data-mode="all">並排</button>
+    </nav>
+    <div class="act"><button id="mute" aria-label="靜音"></button><button id="tune" aria-label="調校" aria-expanded="false">調校</button></div>
+  </header>
+  <main>
+    <section id="machines" aria-label="擲骰與選擇障礙輔助裝置"></section>
+    <aside id="panel">
+      <div class="tray"><b>顯像調校</b><button id="close" aria-label="關閉調校">×</button></div>
+      <div id="targets"></div>
+      <div id="fields"></div>
+      <div class="row"><button id="reset">還原本款</button><button id="save">儲存三款</button></div>
+      <div class="row"><button id="export">匯出設定</button><button id="import">匯入設定</button></div>
+      <input type="file" accept=".json" hidden>
+    </aside>
+  </main>
+  <footer>
+    <div class="report"><strong id="phase">準備機件</strong><output id="pool"></output></div>
+    <div class="playback">
+      <button id="lock" aria-label="固定鏡位" aria-pressed="false">固定鏡位</button>
+      <button id="prev" aria-label="上一格"></button>
+      <button id="play" aria-label="暫停"></button>
+      <button id="next" aria-label="下一格"></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="擲骰與出紙進度">
+      <button id="replay" aria-label="重播"></button>
+    </div>
+    <button id="guide">操作說明</button>
+  </footer>
+  <dialog id="help">
+    <button id="dismiss" aria-label="關閉">×</button>
+    <small>JC-88　/　使用說明</small><h2>擲骰與選擇障礙輔助裝置</h2>
+    <p>按一下左側旋鈕或在上面滑動，挑選要調整的骰型。中央上排加減顆數，下排加減調整值。初始為一顆 D6。</p>
+    <p>按紅鍵確認，再壓一次擲骰。出紙後點紙條看明細，旋鈕翻頁。紅鍵可以直接再擲。轉旋鈕或按加減會回到選骰。</p>
+    <p>按螢幕可查骰池或收回明細。鍵盤用 ← → 選骰、↑ ↓ 改數量、[ ] 改調整值、空白鍵確認或擲骰。</p>
+    <p>並排時三款共用一次擲骰。固定鏡位可停用推鏡。底列的重播與逐格只檢視這次結果。</p>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <div id="source" aria-hidden="true"></div>
+  <div class="sr" id="announce" aria-live="polite"></div>
+  <div id="loading">JC-88　／　正在載入機件…</div>
+  <script type="module">
+    import('./app.js').catch(error=>{
+      console.error(error);
+      document.querySelector('#loading').textContent='機件載入失敗，請檢查網路和 WebGL 後重新整理。';
+    });
+  </script>
+</body>
+</html>
