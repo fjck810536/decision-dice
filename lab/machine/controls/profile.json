@@ -1,0 +1,8 @@
+{
+  "id":"v22","camera":"k2","tray":"f2","screen":"s2","rig":"l2",
+  "lcd":74,"tint":31,"underlight":129,
+  "width":480,"fps":18,"shadow":256,"levels":36,"light":100,"snap":8,
+  "smooth":true,"dither":true,"scan":false,"grain":false,"logo":true,
+  "watts":100,"transmission":72,"reach":100,"warm":160,"cool":110,
+  "damping":64,"stride":24,"stroke":100,"spring":125
+}

@@ -77,7 +77,7 @@ export function surfaces({field,ticket,face,reflection,texture,red,legend,logo})
     const nightLCD=profile.screen==='s2'&&profile.lcd!=null;
     face.material.map.magFilter=tube||nightLCD?T.NearestFilter:T.LinearFilter;
     reflection.material.opacity=tube ? .034 : nightLCD ? .05*(profile.lcd/100)**2 : .05;
-    if(profile.rig!=='l1')red.emissive.r+=.17;
+    if(red&&profile.rig!=='l1')red.emissive.r+=.17;
   };
 }
 

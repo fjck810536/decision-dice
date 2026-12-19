@@ -103,6 +103,10 @@ export function studio(onLost,finish){
     canvas.dataset.frame=String(state.frame);
     canvas.dataset.phase=state.phase;
     if(finish)canvas.dataset.camera=p.camera;
+    if(finish?.panel){
+      canvas.dataset.heat=String(state.heat);
+      canvas.dataset.stroke=String(state.depth.fire||0);
+    }
   }
   function projected(width,height){
     return hardware.controls.map(({id,anchor,target})=>{

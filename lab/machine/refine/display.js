@@ -34,6 +34,19 @@ function digits(p,value,x,y,places,c){
   }
 }
 function header(p,s,c,tube){
+  if(s.mixed!=null&&s.phase==='pool'){
+    p.print('按查詢返回',80,0,c.ink,'terminal',1,0,true);
+    return;
+  }
+  if(s.mixed!=null&&s.phase==='details'){
+    p.print(s.roll.dice.length>3?'轉鈕翻頁':'按查詢返回',80,0,c.ink,'terminal',1,0,true);
+    return;
+  }
+  if(s.mixed&&s.phase==='setup'){
+    p.print('混擲',3,0,c.ink);
+    p.print('共'+s.counts.reduce((n,v)=>n+v,0)+'顆',92,0,c.ink);
+    return;
+  }
   if(tube){
     p.box(1,1,158,14,c.dim);
     p.box(4,3,11,10,c.bg);p.box(6,3,6,4,c.dim);p.box(6,9,7,3,c.dim);
@@ -72,7 +85,8 @@ function selection(p,s,c,tube){
   p.line(2,60,157,60,c.dim);
   p.print('調整',3,64,c.ink);
   p.print(signed(mod),39,64,c.ink,'press',1,1);
-  const msg=s.warning||(phase==='rolling'?'運作中':phase==='ready'?'請擲骰':count?'確認':'請增加');
+  const direct=s.mixed!=null;
+  const msg=s.warning||(phase==='rolling'?'運作中':direct?(s.total?'可擲骰':'請增加'):phase==='ready'?'請擲骰':count?'確認':'請增加');
   const active=s.warning||phase==='ready';
   if(active)p.box(97,62,62,21,c.ink);
   if(s.blink||active)p.poly([[82,66],[90,72],[82,78]],c.ink,1,true);
@@ -96,6 +110,7 @@ function page(p,s,c,tube){
       p.print(String(d.value).padStart(3,' '),129,17+i*16,c.ink,'press');
     });
     p.print('明細 '+(s.page+1)+'/'+Math.ceil(roll.dice.length/3),5,66,c.ink);
+    if(s.mixed!=null)p.print('返回',122,66,c.ink);
   }else if(phase==='individual'){
     p.print('點數',4,19,c.dim);
     const batch=roll.dice.slice(s.batch*5,s.batch*5+5).map(d=>d.value).join(' ');
@@ -109,6 +124,7 @@ function page(p,s,c,tube){
     if(c.strip)p.box(0,59,p.w,25,c.strip);
     p.line(2,58,157,58,c.dim);
     p.print(sum?'調整 '+signed(s.mod):phase==='result'?'再擲一次':'列印中...',6,63,c.ink);
+    if(s.mixed!=null&&phase==='result')p.print('查詢明細',91,63,c.ink);
   }else selection(p,s,c,tube);
 }
 

@@ -1,5 +1,4 @@
 // Offline build inputs are pinned. Only the small, renamed bitmap subsets ship.
-import opentype from 'opentype.js';
 import {writeFile,mkdir} from 'node:fs/promises';
 const dest=new URL('../lab/machine/type/',import.meta.url);
 const inputs=[
@@ -9,16 +8,18 @@ const inputs=[
 ];
 const words='擲骰與選擇障礙輔助裝置吉成電機社新北市台灣製造電話修理服務保固逾期失效檢查合格年月日開關聲音啟動準備就緒運作中請稍候系統測試版記憶體設定轉動旋鈕換型顆數量加減調整值按下確認開始再一次結果小計總共明細點讀取完畢列印中出紙重來錯誤重新啟動無法連線網路載入等待投料中勿觸摸指示張領收本存根單據感謝惠顧恕不退費吉凶自負注意危險高壓內有零件老闆休息維修通過合計上限空白取消選定現場用於專抽籤使用轉向退回開票影像顯示器規格品名決策號碼操作變更已滿搖獎本次最多個實際體組種簡易命令返回條清除檔案完成維護送出卡住無紙補充列印機筆記詳細目錄抽選模式待命';
 const alphabet=new Set([...words,...'源別池少增看排改紅鍵可盤每的正在翻頁螢幕或斷播繼續暫停時先子到物這款前是修廠責任售後輸入完裝設正負扭扳壞打退元內外條發有票電力自動號燈勿移空滿壓開始準備出貨輪模申異常裝備請按',...Array.from({length:95},(_,i)=>String.fromCodePoint(32+i))]);
+const bdfOnly=process.argv.includes('--bdf');
+const opentype=bdfOnly?null:(await import('opentype.js')).default;
 const pinned=async url=>{
   const response=await fetch('https://raw.githubusercontent.com/'+url);
   if(!response.ok)throw new Error(url+' HTTP '+response.status);
   return response;
 };
-function fromBDF(text){
+function fromBDF(text,letters){
   const glyphs={};
   for(const block of text.split('STARTCHAR ').slice(1)){
     const letter=String.fromCodePoint(Number(block.match(/^ENCODING (\d+)/m)?.[1]||0));
-    if(!alphabet.has(letter))continue;
+    if(!letters.has(letter))continue;
     const [w,h,x,y]=block.match(/^BBX (.*)/m)[1].trim().split(' ').map(Number);
     const adv=Number(block.match(/DWIDTH (\d+)/)[1]);
     const rows=block.split('BITMAP')[1].split('ENDCHAR')[0].trim().split(/\r?\n/);
@@ -60,10 +61,12 @@ function fromTTF(data){
 }
 await mkdir(dest,{recursive:true});
 for(const [name,repo,path] of inputs){
+  if(name==='micro'&&bdfOnly)continue;
+  const letters=name==='micro'?alphabet:new Set([...alphabet,...'混詢']);
   const license=await (await pinned(repo+'OFL.txt')).text();
   const face=await pinned(repo+path);
-  const glyphs=name==='micro'?fromTTF(await face.arrayBuffer()):fromBDF(await face.text());
-  const absent=[...alphabet].filter(key=>key!==' '&&!glyphs[key]?.slice(1).some(Boolean));
+  const glyphs=name==='micro'?fromTTF(await face.arrayBuffer()):fromBDF(await face.text(),letters);
+  const absent=[...letters].filter(key=>key!==' '&&!glyphs[key]?.slice(1).some(Boolean));
   console.log(name,Object.keys(glyphs).length,'missing',absent.join(''),glyphs['骰']);
   await writeFile(new URL(name+'.json',dest),JSON.stringify(glyphs)+'\n');
   await writeFile(new URL(name+'-OFL.txt',dest),license.replace(/[ \t\r]+$/gm,'').trim()+'\n');

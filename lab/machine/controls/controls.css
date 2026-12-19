@@ -1,0 +1,55 @@
+body{--accent:#e3bd79;--top:60px;--area:calc(100svh - var(--top) - var(--foot) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+header h1{display:block}
+header nav{position:static;margin-left:auto;transform:none;gap:0;padding:0;background:none;border:0}
+header nav button:last-child{font:13px sans-serif}
+header .act{margin:0}
+header #clean{border:1px solid #424b47}
+#machines figure{width:min(100%,max(320px,(var(--area) - 74px)*.66667),765px)}
+figcaption small{font-size:11px}
+.station,#settings h2{font:600 12px var(--mono);color:var(--mark);letter-spacing:.08em;margin:17px 0 6px}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:14px 9px;color:#d4d7d1;font:13px var(--mono);text-align:center}
+.samples canvas{width:100%;height:auto;aspect-ratio:1;margin:0 auto 6px;image-rendering:pixelated;max-width:175px}
+#rail{width:min(96vw,390px)}
+#settings label{min-height:38px}
+#settings output{margin-left:7px}
+#settings input[type=range]{width:41%;height:36px}
+#settings h2{border-top:1px solid #364139;padding-top:13px;margin:10px 0 4px}
+#settings select{width:73%}
+#lock{white-space:nowrap}
+#panel{width:min(94vw,342px)}
+#panel .row button{min-height:42px}
+#machines [data-control=mode]:enabled{pointer-events:auto;touch-action:none;cursor:ew-resize}
+#machines [data-control=fire]:enabled{pointer-events:auto;touch-action:none}
+@media(min-width:1020px) and (min-height:690px){
+ body:not(.compare) main{grid-template-columns:clamp(246px,22vw,310px) minmax(320px,1fr) clamp(279px,23vw,346px);gap:2vw;padding-inline:3vw}
+ body:not(.compare) #panel,body:not(.compare) #rail{padding:12px 17px 16px}
+ body:not(.compare) .tray{margin-bottom:10px}
+}
+@media(max-width:1019px),(max-height:689px){
+ #panel{left:50%;transform:translateX(-50%);right:auto}
+ #settings label{min-height:44px}
+ #tune,#shots{display:inline-flex}
+ #panel:has(input[type=range]:active){opacity:.24}
+}
+@media(max-width:760px){
+ :root body{--top:52px}
+ header h1{font-size:15px}
+ header h1 small{display:none}
+ header nav button:last-child{padding-inline:8px;font-size:12px}
+ #machines figure{width:min(100vw,max(320px,(var(--area) - 31px)*.66667))}
+}
+@media(max-width:359px){header h1{font-size:13px;padding-left:8px}}
+@media(max-width:760px) and (max-height:615px){
+ body:not(.clean){--top:44px}
+ figcaption+div+div{display:none}
+ .playback{top:-1px}
+}
+body.clean{--top:0px;--foot:0px;background:#100d09;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+body.clean header{height:0;overflow:visible;border:0;padding:0;z-index:8}
+body.clean header>*:not(nav),body.clean #rail,body.clean #panel,body.clean figcaption,body.clean figcaption+div+div,body.clean footer{display:none}
+body.clean header nav{position:fixed;right:8px;left:auto;top:calc(6px + env(safe-area-inset-top));margin:0}
+body.clean #clean{font-size:12px;min-height:44px;padding:4px 10px;background:#10120fc9;color:#e6d4b3;border-color:#dbbc8338}
+body.clean:not(.compare) main{display:flex;justify-content:center;background:none;padding:0}
+body.clean #machines{padding:0}
+body.clean #machines figure{width:min(100vw,max(320px,var(--area)*.66667),870px)}
+body.clean .glass{outline:none}

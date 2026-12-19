@@ -5,8 +5,8 @@
 - `experiment/ui-lab-v1` 以 `dev/mac-workbench` 的 `751ea5c` 為基準。先讀 [UI 設計與驗收](docs/ui-lab.md) 和 [決策紀錄](docs/ui-decisions.md)。`npm run lab` 與 `npm run test:lab` 獨立於原版。只備份到實驗分支，不發布。
 - 使用者已開放 `lab/` 的首頁、字標、機身、按鍵及演出提案。原產品與骰面鎖定不變。按下「再擲一次」必須啟動真實物理，回看姿態只供實驗。可攜元件留在 `lab/kit/`，不可載入產品模組。
 - A、B 保留作比較。作者指定把實體操作與老軟體結合在整台低模機器內。先讀 [C 款試玩與製作](docs/machine.md)。美術與操作調整使用 [interactive-toy-art-direction](.agents/skills/interactive-toy-art-direction/SKILL.md)。用 `npm run machine` 開啟 C2，以 `npm run test:lab` 驗收三款和舊實驗室。
-- 原始 C1、C2、C3 獨立保留。使用者最喜歡 C3 的整體感。最新候選在 [C3 精修台](docs/refine.md)，執行 `npm run refine`，以 B 夜間終端機和 K2 固定鏡位開場。用 v3 混搭驗收，不覆蓋 v2。待作者試玩確認後才開始完整產品套用與水見式驗證。
-- 下一輪從精修台「調校」的「夜間液晶」進入 `?set=d`。作者偏好 C 盤面和全息光、B 夜燈與 K2 鏡位、A 老液晶和接近 B 的亮度。D2 豆綠為暫定試玩起點，液晶色調和亮度仍待選擇。D 組另存 v4。
+- 保留 C1、C2、C3 與 [C3 精修台](docs/refine.md) 的 v2 至 v4。作者選定 D2 的老液晶、全息格線與盤底光、夜燈和 K2 固定鏡位，採用親手調整的亮度 74%、色調 31%、盤底光 129%。
+- 從 [吉成電機 2.2](docs/controls.md) 接續。`npm run controls` 或 `npm run controls:phone`。調校另存 v5。擲骰鍵固定標字，亮燈可擲、放開實擲，取消確認步驟。另有實體查詢鍵，保留液晶與紙條捷徑。操作手感仍待試玩，完整產品及水見式待作者確認。
 
 ## 從這裡繼續
 

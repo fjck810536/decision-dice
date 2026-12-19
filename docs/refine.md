@@ -1,5 +1,7 @@
 # 吉成電機 JC-88｜C3 精修台
 
+作者選定 D2 後調到亮度 74%、色調 31%、盤底光 129%。[2.2 燈鍵操作台](controls.md) 沿用這組設定，加入機械旋鈕、單擲／混擲滑桿與查詢鍵。下列舊試色與 v4 設定仍可比較。
+
 ## 夜間液晶試色 · D 組
 
 [試玩 D2 豆綠](http://127.0.0.1:5183/lab/machine/refine/?set=d) · [同鏡位並排](http://127.0.0.1:5183/lab/machine/refine/?set=d&view=all) · [手機畫面](refine/lcd-phone.png)

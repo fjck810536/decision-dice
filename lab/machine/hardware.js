@@ -115,7 +115,7 @@ export function buildMachine(scene,snap,finish){
     maker.box(3,119+j*4,18,2,'#c99952');
   }
   logo.push(label(body,-5,1.929,.32,1.04,5.91,maker));
-  for(let i=0;i<15;i++)box(body,4.99,1.93,-2.25+i*.235,.78,.028,.108,0x332b22,false);
+  for(let i=finish?.panel?13:0;i<15;i++)box(body,4.99,1.93,-2.25+i*.235,.78,.028,.108,0x332b22,false);
   const volts=label(body,5,1.945,2.29,1.88,.86,sticker('110V','#36241e','#d8b576','micro'));
   volts.rotation.z=-PI/2;
   const hood=group(body,0,2.06,-6.75);
@@ -137,7 +137,7 @@ export function buildMachine(scene,snap,finish){
     }
   }
   reflection.material.transparent=true;reflection.material.opacity=.064;reflection.material.depthWrite=false;
-  for(let i=0;i<6;i++){
+  if(!finish?.panel)for(let i=0;i<6;i++){
     box(hood,4,.78,-1.09+i*.194,2.08,.042,.095,0x302520,false);
   }
   cyl(hood,3.24,.83,.44,.165,.21,.15,0x35271a);
@@ -183,25 +183,42 @@ export function buildMachine(scene,snap,finish){
     target.rotation.x=-PI/2;target.visible=false;target.name=id;
     controls.push({id,anchor,target,piece,rest:piece?.position.y});
   }
-  const knob=group(body,-3.68,2.04,7.14);
-  cyl(knob,0,.06,0,1.64,1.72,.12,0x322820,28);
-  const scale=art(86,86);
-  for(let i=0;i<7;i++){
-    const a=(i-3)*.78;
-    const at=r=>[43+Math.sin(a)*r,43-Math.cos(a)*r];
-    scale.line(...at(34),...at(39),'#ffd995',2);
+  // Only the new workshop changes the character of the mechanisms.
+  const assembly=finish?.panel?.({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls});
+  function classicControls(){
+    const knob=group(body,-3.68,2.04,7.14);
+    cyl(knob,0,.06,0,1.64,1.72,.12,0x322820,28);
+    const scale=art(86,86);
+    for(let i=0;i<7;i++){
+      const a=(i-3)*.78;
+      const at=r=>[43+Math.sin(a)*r,43-Math.cos(a)*r];
+      scale.line(...at(34),...at(39),'#ffd995',2);
+    }
+    label(knob,0,.14,0,3.28,3.28,scale);
+    const dial=group(knob);
+    cyl(dial,0,.42,0,1.20,1.31,.64,0x191a19,18);
+    cyl(dial,0,.805,0,1.04,1.23,.18,0x3b3930,18);
+    for(let i=0;i<18;i++){
+      const a=i*PI/9;
+      box(dial,1.215*Math.sin(a),.5,1.215*Math.cos(a),.15,.5,.14,0x373730,false).rotation.y=a;
+    }
+    box(dial,0,.99,0,.59,.26,1.84,0x191c1d);
+    box(dial,0,1.15,-.619,.18,.052,.6,new T.MeshBasicMaterial({color:0xffc367}),false);
+    control('dial',-3.68,2.89,7.14,3.36,3.3);
+    cyl(body,3.68,2.064,7.03,1.729,1.826,.207,0x332317,24);
+    cyl(body,3.68,2.187,7.03,1.53,1.626,.126,0xbe9355,24);
+    cyl(body,3.68,2.273,7.03,1.442,1.49,.139,0x3a1810,24);
+    const plunger=group(body,3.68,2.41,7.03);
+    const red=mat(0xcb2210,{specular:0x9a5230,shininess:21,map:enamel});
+    cyl(plunger,0,.067,0,1.31,1.361,.57,0x921709,18);
+    cyl(plunger,0,.424,0,1.14,1.316,.16,red,18);
+    cyl(plunger,0,.519,0,1.121,1.146,.06,red,18,false);
+    const keyPrint=art(40,20);
+    const legend=label(plunger,0,.571,0,1.98,.97,keyPrint);
+    control('fire',3.68,2.96,7.03,3.27,3.27,plunger);
+    return {legend,red,keyPrint,dial};
   }
-  label(knob,0,.14,0,3.28,3.28,scale);
-  const dial=group(knob);
-  cyl(dial,0,.42,0,1.20,1.31,.64,0x191a19,18);
-  cyl(dial,0,.805,0,1.04,1.23,.18,0x3b3930,18);
-  for(let i=0;i<18;i++){
-    const a=i*PI/9;
-    box(dial,1.215*Math.sin(a),.5,1.215*Math.cos(a),.15,.5,.14,0x373730,false).rotation.y=a;
-  }
-  box(dial,0,.99,0,.59,.26,1.84,0x191c1d);
-  box(dial,0,1.15,-.619,.18,.052,.6,new T.MeshBasicMaterial({color:0xffc367}),false);
-  control('dial',-3.68,2.89,7.14,3.36,3.3);
+  const {legend,red,keyPrint,dial}=assembly||classicControls();
   label(body,-3.65,2.004,finish?9.25:9.04,2.04,.73,sticker('選骰','#44241a','#e0c391','press',3));
 
   function step(id,x,z,plus,color){
@@ -209,10 +226,14 @@ export function buildMachine(scene,snap,finish){
     const cap=group(body,x,2.34,z);
     if(finish)cap.scale.set(.82,1,1.15);
     cast(cap,'key',0,0,0,color);
+    if(assembly){
+      box(cap,0,.274,0,1.31,.055,1.2,id==='sub'||id==='add'?0xf2d098:0xb09872,false);
+      box(cap,0,.303,-.56,1.12,.014,.064,0x83633b,false);
+    }
     const p=art(26,26);
     p.box(5,11,16,4,'#251e18');
     if(plus)p.box(11,5,4,16,'#251e18');
-    label(cap,0,.297,0,1.28,1.2,p);
+    label(cap,0,assembly ? .316 : .297,0,1.28,1.2,p);
     control(id,x,2.62,z,finish?1.47:1.79,finish?1.95:1.76,cap);
   }
   for(const [i,x] of (finish?[-1.17,1.17]:[-.942,.942]).entries()){
@@ -229,17 +250,6 @@ export function buildMachine(scene,snap,finish){
   }else for(const [z,word] of [[5.18,'數量'],[7.373,'調整']]){
     label(body,0,2.065,z,1.36,.54,sticker(word,'#33221c','#e1c897','press',2));
   }
-  cyl(body,3.68,2.064,7.03,1.729,1.826,.207,0x332317,24);
-  cyl(body,3.68,2.187,7.03,1.53,1.626,.126,0xbe9355,24);
-  cyl(body,3.68,2.273,7.03,1.442,1.49,.139,0x3a1810,24);
-  const plunger=group(body,3.68,2.41,7.03);
-  const red=mat(0xcb2210,{specular:0x9a5230,shininess:21,map:enamel});
-  cyl(plunger,0,.067,0,1.31,1.361,.57,0x921709,18);
-  cyl(plunger,0,.424,0,1.14,1.316,.16,red,18);
-  cyl(plunger,0,.519,0,1.121,1.146,.06,red,18,false);
-  const keyPrint=art(40,20);
-  const legend=label(plunger,0,.571,0,1.98,.97,keyPrint);
-  control('fire',3.68,2.96,7.03,3.27,3.27,plunger);
   label(body,3.71,2.017,9.06,2.18,.53,sticker('PUSH','#382421','#ddba7a','terminal',2));
   for(const x of [-5.08,5.08])screw(body,x,2.01,9.04);
   for(const x of [-4.68,4.68])for(let i=0;i<4;i++)box(body,x,2.01,4.94+i*.152,1.31,.023,.073,ink,false);
@@ -328,24 +338,31 @@ export function buildMachine(scene,snap,finish){
       if(map.magFilter!==f){map.magFilter=map.minFilter=f;map.needsUpdate=true;}
     }
     const mode=['ready','result','details'].includes(phase);
-    red.emissive.setHex(mode?0x700c02:0x210000);
+    if(!assembly)red.emissive.setHex(mode?0x700c02:0x210000);
     updateSurfaces?.(profile);
-    lamps[0].material.color.setHex(s.blink||mode?0xffbd44:0xdb3108);
-    const caption=phase==='ready'?'擲骰':phase==='result'?'再擲':['details','pool'].includes(phase)?'返回':phase==='setup'?'確認':'';
-    if(shown!==caption){
-      keyPrint.clear();
-      keyPrint.print(caption,20,2,'#fff1ac','press',1,2,true);
-      legend.material.map.needsUpdate=true;shown=caption;
+    lamps[0].material.color.setHex(assembly?(phase==='boot'?0x953317:0xffbd44):s.blink||mode?0xffbd44:0xdb3108);
+    if(assembly)assembly.paint(s,profile);
+    else{
+      const caption=phase==='ready'?'擲骰':phase==='result'?'再擲':['details','pool'].includes(phase)?'返回':phase==='setup'?'確認':'';
+      if(shown!==caption){
+        keyPrint.clear();
+        keyPrint.print(caption,20,2,'#fff1ac','press',1,2,true);
+        legend.material.map.needsUpdate=true;shown=caption;
+      }
+      dial.rotation.y=-(s.turn-3)*.78;
+      dial.position.y=s.pressed==='dial'?-.07:0;
     }
-    const screen=[s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total].join('/');
+    const screen=[s.mixed,s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total].join('/');
     if(screenKey!==screen){
       if(finish)finish.display(crt,s,profile);
       else display(crt,s,profile.id);
       face.material.map.needsUpdate=true;screenKey=screen;
     }
-    dial.rotation.y=-(s.turn-3)*.78;
-    dial.position.y=s.pressed==='dial'?-.07:0;
-    for(const c of controls)if(c.piece)c.piece.position.y=c.rest-(s.pressed===c.id?(c.id==='fire'?.29:.19):0);
+    for(const c of controls)if(c.piece){
+      const depth=assembly?(s.depth[c.id]||0)*profile.stroke/100:Number(s.pressed===c.id);
+      const travel=c.id==='fire'?.29:c.id==='query'?.14:.19;
+      c.piece.position.y=c.rest-depth*travel;
+    }
     rack.visible=['setup','ready'].includes(phase);
     if(rack.visible)specimen(s.kind);
     feed(s.feed,s.roll);
