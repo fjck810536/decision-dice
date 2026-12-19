@@ -14,7 +14,8 @@ const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
 const params=new URLSearchParams(location.search);
 // Only the quiet desk loads the full dot font and its player interface.
-const edition=document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
+const edition=document.body.hasAttribute('data-relief')?await import('../relief/edition.js'):
+  document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
 if(edition&&!params.has('method'))ledger.session.setChoiceMethodOverride('slot');
 const titles={a:'老式叫號機',b:'綠色映像管',c:'複合式抽獎機'};
 const buttons=[...document.querySelectorAll('[data-view]')];
@@ -250,7 +251,7 @@ for(const b of buttons)b.onclick=()=>{
 };
 $('#play').onclick=()=>{if(!gestures.holding())start(true);};
 if(edition){
-  edition.bind({act,gestures,paper,audio,sound,notify,locked,clear(){
+  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,clear(){
     ledger.clear(table.station);reset(current());sync();notify();
   },pull(amount){table.tug=amount;invalidate();}});
 }else{
@@ -314,6 +315,7 @@ function tick(now){
   const t=now-c.stopAt;
   const bounce=t<280&&!reduced.matches?.14*Math.sin(t*.044)*(1-t/280):0;
   if(c.bounce!==bounce){c.bounce=bounce;dirty=true;}
+  if(edition?.advance?.(now,dt,table))dirty=true;
   if((playing||dirty||pan)&&now>=next){
     draw();dirty=false;
     next=now+1000/profile.fps-Math.min(9,now-next);

@@ -79,7 +79,8 @@ export function update({s,pan,locked,count}){
   frame.classList.toggle('moving',!!pan);
   const label=choice?'擲骰機':'選擇機';
   if(cross.textContent!==label){
-    cue(cross,label,choice?'left':'right',3);
+    if(!cross.hasAttribute('data-spatial'))cue(cross,label,choice?'left':'right',3);
+    else cross.textContent=label;
     cross.setAttribute('aria-label','切換至'+label);
   }
   files.setAttribute('aria-label','抽出存根夾，共 '+count+' 張');

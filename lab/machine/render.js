@@ -96,7 +96,7 @@ export function studio(onLost,finish,registry){
     uniforms.ordered.value=Number(p.dither);
     uniforms.paper.value=Number(p.grain);
     uniforms.scan.value=finish?0:Number(p.scan);
-    hardware.update(state,p);
+    hardware.update(state,p,camera);
     gl.setRenderTarget(buffer);gl.render(scene,camera);
     gl.setRenderTarget(null);gl.render(output,flat);
     canvas.getContext('2d',{alpha:false}).drawImage(gl.domElement,0,0);

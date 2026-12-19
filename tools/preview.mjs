@@ -3,14 +3,15 @@ import { createServer } from 'vite';
 import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
-const quiet = process.argv.includes('--quiet');
+const relief = process.argv.includes('--relief');
+const quiet = relief || process.argv.includes('--quiet');
 const desk = quiet || process.argv.includes('--desk');
 const controls = desk || process.argv.includes('--controls');
 const refine = controls || process.argv.includes('--refine');
 const machine = refine || process.argv.includes('--machine');
 const lab = machine || process.argv.includes('--lab');
 const testLab = lab && process.argv.includes('--test');
-const path = quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
+const path = relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))

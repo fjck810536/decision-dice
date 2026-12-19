@@ -59,6 +59,7 @@ export function buildMachine(scene,snap,finish,registry){
     if(!parts.has(name))parts.set(name,mould(name));
     return mesh(parent,parts.get(name),mat(color,{vertexColors:true,map:enamel}),x,y,z);
   };
+  const printOn=finish?.printing??((role,part)=>part);
   function label(parent,x,y,z,w,d,p,luminous=false){
     const map=texture(p);
     const material=luminous?new T.MeshBasicMaterial({map}):mat(0xffffff,{map,alphaTest:.45,specular:0x080808});
@@ -80,7 +81,10 @@ export function buildMachine(scene,snap,finish,registry){
   const timber=texture(desk());
   timber.wrapS=timber.wrapT=T.RepeatWrapping;
   timber.repeat.set(2.4,2.4);
-  if(!finish?.choice)box(scene,finish?.desk?9:0,-.2,0,54,.4,54,mat(0xe3bda2,{map:timber,specular:0x29140c}),false);
+  if(!finish?.choice){
+    const deskTop=box(scene,finish?.desk?9:0,-.2,0,54,.4,54,mat(0xe3bda2,{map:timber,specular:0x29140c}),false);
+    deskTop.name='deskTop';
+  }
   const order=label(scene,-6.8,.028,-2.4,4.7,8.4,paperTexture());
   order.rotation.z=.29;
   const pencil=group(scene,6.95,.16,1.35);
@@ -123,6 +127,7 @@ export function buildMachine(scene,snap,finish,registry){
   hood.rotation.x=finish ? .32 : .225;
   cast(hood,'head',0,0,0,bone);
   logo.push(label(hood,0,.773,-2.18,finish?10.48:10.02,finish?1.3:1.18,finish?.plaque?.()??plaque(!!finish)));
+  printOn('plaque',logo.at(-1));
   const bezel=cast(hood,'hood',-1.39,.98,.83,0x302e28);
   const glass=cast(hood,'glass',-1.39,1.255,.83,0x0b1417);
   const crt=art(160,84,finish?{willReadFrequently:true}:undefined);
@@ -185,7 +190,7 @@ export function buildMachine(scene,snap,finish,registry){
     controls.push({id,anchor,target,piece,rest:piece?.position.y});
   }
   // Only the new workshop changes the character of the mechanisms.
-  const assembly=finish?.panel?.({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls,field,scene,screw,passive:finish.passive});
+  const assembly=finish?.panel?.({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls,field,scene,screw,passive:finish.passive,printOn});
   function classicControls(){
     const knob=group(body,-3.68,2.04,7.14);
     cyl(knob,0,.06,0,1.64,1.72,.12,0x322820,28);
@@ -220,7 +225,7 @@ export function buildMachine(scene,snap,finish,registry){
     return {legend,red,keyPrint,dial};
   }
   const {legend,red,keyPrint,dial}=assembly||classicControls();
-  label(body,-3.65,2.004,finish?9.25:9.04,2.04,.73,sticker(finish?.choice?'項數':'選骰','#44241a','#e0c391','press',3));
+  printOn('dial',label(body,-3.65,2.004,finish?9.25:9.04,2.04,.73,sticker(finish?.choice?'項數':'選骰','#44241a','#e0c391','press',3)));
 
   function step(id,x,z,plus,color){
     box(body,x,2.028,z,finish?1.46:1.8,.145,finish?1.96:1.73,0x271f18);
@@ -234,7 +239,7 @@ export function buildMachine(scene,snap,finish,registry){
     const p=art(26,26);
     p.box(5,11,16,4,'#251e18');
     if(plus)p.box(11,5,4,16,'#251e18');
-    label(cap,0,assembly ? .316 : .297,0,1.28,1.2,p);
+    printOn('cap',label(cap,0,assembly ? .316 : .297,0,1.28,1.2,p));
     control(id,x,2.62,z,finish?1.47:1.79,finish?1.95:1.76,cap);
   }
   if(!finish?.choice)for(const [i,x] of (finish?[-1.17,1.17]:[-.942,.942]).entries()){
@@ -246,7 +251,7 @@ export function buildMachine(scene,snap,finish,registry){
     box(body,0,2.112,7.335,.855,.25,4.25,metal,false);
     for(const [z,word] of [[6.16,'數量'],[8.51,'調整']]){
       const plate=label(body,0,2.245,z,.832,1.79,finish.legend(word));
-      plate.receiveShadow=false;
+      plate.receiveShadow=false;printOn('legend',plate);
     }
   }else if(!finish)for(const [z,word] of [[5.18,'數量'],[7.373,'調整']]){
     label(body,0,2.065,z,1.36,.54,sticker(word,'#33221c','#e1c897','press',2));

@@ -38,7 +38,7 @@ function lensMould(){
   return g;
 }
 
-export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,controls,passive},choice=false){
+export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,controls,passive,printOn},choice=false){
   const brass=mat(0x997244,{specular:0xb48e5c,shininess:18});
   const ivory=0xf9cc7d;
   // A ridged two-stop slide, lettering on the stationary part.
@@ -53,6 +53,7 @@ export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,co
   const sign=label(mode,0,.055,-.915,2.71,.73,type);
   sign.material.emissiveMap=sign.material.map;
   sign.material.emissive.setHex(0x828270);
+  printOn('slider',sign);
   const switchCenter=mode.getWorldPosition(new T.Vector3());
   control('mode',switchCenter.x,switchCenter.y,switchCenter.z,2.64,1.91);
   controls.at(-1).anchor.rotation.x=hood.rotation.x;
@@ -93,7 +94,7 @@ export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,co
       scale.line(72+Math.sin(b)*59,72-Math.cos(b)*59,72+Math.sin(b)*66,72-Math.cos(b)*66,'#b99c63',2);
     }
   }
-  label(hub,0,.21,0,3.46,3.46,scale);
+  printOn('dial',label(hub,0,.21,0,3.46,3.46,scale));
   const dial=group(hub);
   const bakelite=mat(0x37251c,{specular:0x927456,shininess:13});
   cyl(dial,0,.46,0,1.12,1.21,.54,0x1c140f,20);
@@ -137,7 +138,7 @@ export function panel(parts){
   print.print('擲骰',21,3,'#451916','press',1,2,true);
   print.print('擲骰',20,2,'#fff0c0','press',1,2,true);
   const legend=label(fire,0,.616,0,2.03,1.03,print);
-  legend.receiveShadow=false;
+  legend.receiveShadow=false;parts.printOn('key',legend);
   control('fire',3.68,2.99,7.03,3.31,3.31,fire);
   const spill=new T.PointLight(0xff3211,0,2.92,1.52);
   spill.position.set(0,.97,0);fire.add(spill);
@@ -149,7 +150,7 @@ export function panel(parts){
     seam.emissiveIntensity=heat*.82;
     spill.distance=2.92*p.reach/100;
     spill.intensity=heat*5.6;
-    legend.material.emissiveIntensity=.64+.35*s.heat;
+    legend.material.emissiveIntensity=legend.userData.translucent?.18+.9*s.heat:.64+.35*s.heat;
     paintSelector(s);
   }
   return {legend,paint};

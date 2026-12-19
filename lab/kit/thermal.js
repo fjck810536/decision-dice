@@ -12,7 +12,7 @@ const element=(tag,cls)=>{
 };
 
 // Data in, events out. The paper knows nothing about the machine or its score.
-export function thermalReader({type,cue,origin,onClose,noise}){
+export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
   const modal=element('dialog','reader');
   const top=element('nav','folio'),stack=element('div','stack');
   const under=element('div','under'),page=element('article','sheet');
@@ -36,7 +36,7 @@ export function thermalReader({type,cue,origin,onClose,noise}){
   function blank(height){return raster(width,height);}
   function material(el,seed){
     const p=raster(width+24,374);
-    stock(p,seed);
+    stock(p,seed);finishPaper?.(p,seed);
     el.style.backgroundImage='url('+p.canvas.toDataURL()+')';
   }
   function header(title,seed,code,time){

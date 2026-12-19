@@ -4,6 +4,10 @@
 
 這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
 
+## 實驗分支 · 懸浮字與局部切光 2.5
+
+雙擊 [懸浮字試玩.command](懸浮字試玩.command) 或執行 `npm run relief`。[直接試玩](http://127.0.0.1:5183/lab/machine/relief/)先看靜止懸浮與暖白斜光。從「選單」打開[比較工具](http://127.0.0.1:5183/lab/machine/relief/?tools=1)，切換漂浮、感應、票夾切光、字厚與亮度，會保留當局紀錄。手機用 `npm run relief:phone`。[操作、截圖與製作紀錄](docs/relief.md)
+
 ## 實驗分支 · 雙機試玩 2.4
 
 雙擊 [雙機試玩.command](雙機試玩.command) 或執行 `npm run quiet`。[直接試玩](http://127.0.0.1:5183/lab/machine/quiet/)從 A 款雙鼓輪開始。點上角綠字換機，點剛印出的票看明細，拉桌邊的票夾翻舊單。選單可打開[綠字比較與重播](http://127.0.0.1:5183/lab/machine/quiet/?tools=1)。手機用 `npm run quiet:phone`。[操作與驗收](docs/quiet.md)

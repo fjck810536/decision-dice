@@ -78,6 +78,7 @@ function choicePanel(parts){
   }
   const glow=new T.PointLight(0xff2605,0,3.5,1.65);head.add(glow);
   const legend=label(head,0,.688,0,1.37,.73,sticker('抽選','#fff0b6','#822615','press'));
+  parts.printOn('grip',legend);
   control('fire',3.57,4.41,5.75,3.17,2.94);
   const tray=group(body,0,2.12,7.17);
   box(tray,0,0,0,3.47,.21,3.81,0x3e2e21);
@@ -88,7 +89,8 @@ function choicePanel(parts){
   text.print('填寫',5,2,'#312715','press',1,1);
   text.print('選項',5,20,'#312715','press',1,1);
   text.poly([[17,38],[27,38],[22,43]],'#7e2514',1,true);
-  label(tray,0,.328,-.19,2.62,2.54,text,true);
+  const card=label(tray,0,.328,-.19,2.62,2.54,text,true);
+  parts.printOn('card',card);
   box(tray,0,.49,1.36,3.25,.36,.4,0x46362a);
   box(tray,0,.69,1.32,3.14,.064,.32,brass);
   control('list',0,2.6,7.17,3.4,3.64);
@@ -102,7 +104,7 @@ function choicePanel(parts){
     pivot.rotation.x=-.86+1.46*s.pull;
     head.rotation.x=.47-pivot.rotation.x;
     ruby.emissiveIntensity=.53*s.heat;lens.emissiveIntensity=.83*s.heat;
-    glow.intensity=s.heat*6;legend.material.emissiveIntensity=.55+.56*s.heat;
+    glow.intensity=s.heat*6;legend.material.emissiveIntensity=legend.userData.translucent?.14+1.05*s.heat:.55+.56*s.heat;
     tray.position.z=7.17+(s.pressed==='list'?.27:0);
     lamps.forEach((lamp,i)=>lamp.emissiveIntensity=Number(i===Number(s.suggestSlot)));
   }
@@ -132,10 +134,10 @@ export function deskFinish(edition){
     let selected=dice;
     return {
       get controls(){return selected.controls;},
-      update(state,profile){
+      update(state,profile,camera){
         selected=state.station==='choice'?choice:dice;
-        updateClip?.(state);
         table.position.x=-18*state.position;
+        updateClip?.(state,camera);
         sides[1].visible=state.position>0;
         dice.update(state.dice,profile);choice.update(state.choice,profile);
         for(const [part,s] of [[dice,state.dice],[choice,state.choice]]){
@@ -145,5 +147,5 @@ export function deskFinish(edition){
       }
     };
   }
-  return {...sceneKit,room,specimens};
+  return {...sceneKit,room,specimens,lights:edition?.lights??sceneKit.lights};
 }
