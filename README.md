@@ -6,7 +6,7 @@
 
 ## 實驗分支 · 懸浮字與局部切光 2.5
 
-雙擊 [懸浮字試玩.command](懸浮字試玩.command) 或執行 `npm run relief`。[直接試玩](http://127.0.0.1:5183/lab/machine/relief/)先看靜止懸浮與暖白斜光。從「選單」打開[比較工具](http://127.0.0.1:5183/lab/machine/relief/?tools=1)，切換漂浮、感應、票夾切光、字厚與亮度，會保留當局紀錄。手機用 `npm run relief:phone`。[操作、截圖與製作紀錄](docs/relief.md)
+雙擊 [懸浮字試玩.command](懸浮字試玩.command) 或執行 `npm run relief`。[直接試玩](http://127.0.0.1:5183/lab/machine/relief/)先看存根 H2 微飄與換機 H3 感應。從「選單」打開[比較工具](http://127.0.0.1:5183/lab/machine/relief/?tools=1)，兩組字可分開調動態和角度，90° 垂直桌面。切換外觀保留當局紀錄。手機用 `npm run relief:phone`。[操作、截圖與製作紀錄](docs/relief.md)
 
 ## 實驗分支 · 雙機試玩 2.4
 

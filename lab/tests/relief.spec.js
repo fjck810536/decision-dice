@@ -44,6 +44,7 @@ test('雙機暖光、空夾、存根與切光比較',async({page},info)=>{
   await attr(page,'station','dice');await quiet(page);await snap(page,info,'dice');
   await tap(page,'#files');await quiet(page);await snap(page,info,'stack');await done(page);
   await tap(page,'#menu');await byName(page,'顯示開發工具');await quiet(page);
+  await tap(page,'[data-pane=slit]');
   for(const id of ['l1','l2','l3']){
     await tap(page,'[data-slit='+id+']');await quiet(page);await snap(page,info,id);
   }
@@ -103,15 +104,21 @@ test('字體外框與側面在橫移期間完整入鏡',async({page})=>{
     const {titles}=await import('/lab/machine/relief/titles.js');
     const camera=new T.PerspectiveCamera(30,2/3,.2,100);
     position(camera,'k2',0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
-    const table=new T.Group(),look={depth:160,power:100,focus:{files:0,cross:0},press:0,slit:'l2'};
+    const table=new T.Group(),look={depth:160,power:100,focus:{files:0,cross:0},press:0,slit:'l2',crossMotion:'h2',filesMotion:'h2'};
     const pose=titles(table,look);
     const vector=new T.Vector3(),errors=[];
-    for(let i=0;i<=20;i++)for(const wave of [-.126,.126]){
-      const t=i/20;table.position.x=-18*t;look.wave=wave;
-      pose({position:t},camera);table.updateMatrixWorld();
+    for(const [crossAngle,filesAngle] of [[35,90],[90,35],[80,80],[55,65],[70,75],[90,90]])
+    for(let i=0;i<=20;i++)for(const [wave,press] of [[-.126,0],[.126,0],[.126,1],[-.126,1]]){
+      Object.assign(look,{crossAngle,filesAngle});
+      const t=i/20;table.position.x=-18*t;look.wave=wave;look.press=press;
+      pose({position:t});table.updateMatrixWorld();
       const visible=[];
       for(const title of table.children){
         if(!title.visible)continue;
+        const clip=title===table.children[2];
+        const up=vector.set(0,0,1).applyQuaternion(title.quaternion).y;
+        const angle=T.MathUtils.radToDeg(Math.acos(up));
+        if(Math.abs(angle-(clip?filesAngle:crossAngle))>1e-4)errors.push(['angle',angle]);
         const body=title.children[0],pos=body.geometry.attributes.position;
         let l=480,r=0,u=720,d=0;
         for(let j=0;j<pos.count;j++){
@@ -119,17 +126,16 @@ test('字體外框與側面在橫移期間完整入鏡',async({page})=>{
           const x=(vector.x+1)*240,y=(1-vector.y)*360;
           l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);d=Math.max(y,d);
         }
-        if(l<0||r>480||u<0||d>720)errors.push(['crop',i,l,r,u,d]);
+        if(l<0||r>480||u<0||d>720)errors.push(['crop',angle,i,l,r,u,d]);
         if(t===0||t===1){
-          const clip=title===table.children[2];
           const min=t===0?(clip?420:264):0,max=t===1?(clip?60:216):480;
-          if(l<min||r>max||u<(clip?67:0)||d>(clip?269:67))errors.push(['miss',i,l,r,u,d]);
+          if(l<min||r>max||u<(clip?67:0)||d>(clip?269:67))errors.push(['miss',angle,i,l,r,u,d]);
         }
         visible.push({l,r,u,d});
       }
       if(visible.length===2&&visible[0].d>=visible[1].u)errors.push(['overlap',i,visible]);
     }
-    return errors;
+    return errors.slice(0,10);
   });
   expect(errors).toEqual([]);
 });
@@ -137,24 +143,28 @@ test('字體外框與側面在橫移期間完整入鏡',async({page})=>{
 test('待機、漂浮、感應、減少動態與厚度調校',async({page},info)=>{
   await page.setViewportSize({width:390,height:844});
   await start(page,'?tools=1');
+  await expect(page.locator('.cross button[aria-pressed=true]')).toHaveText('H3');
+  await expect(page.locator('.files button[aria-pressed=true]')).toHaveText('H2');
+  await snap(page,info,'angles');
   const pixels=()=>page.locator('figure:visible canvas').evaluate(canvas=>{
     const values=canvas.getContext('2d').getImageData(0,0,230,64).data;
     return values.reduce((sum,n)=>Math.imul(sum,31)+n|0,0);
   });
   const base=await pixels();
   await quiet(page);expect(await pixels()).toBe(base);
-  await tap(page,'[data-motion=h2]');await quiet(page);
+  await tap(page,'.cross [value=h2]');await quiet(page);
   await expect.poll(pixels).not.toBe(base);
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect.poll(pixels).toBe(base);
   await quiet(page);expect(await pixels()).toBe(base);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await tap(page,'[data-motion=h3]');await quiet(page);
+  await tap(page,'.cross [value=h3]');await quiet(page);
   await page.locator('#cross').hover();await quiet(page);
   expect(await pixels()).not.toBe(base);
   await page.mouse.down();await quiet(page);await snap(page,info,'press');
   await page.mouse.move(200,470);await page.mouse.up();await quiet(page);
   await attr(page,'station','choice');
+  await tap(page,'[data-pane=slit]');
   await page.locator('#depth').press('Home');await quiet(page);
   await snap(page,info,'flat');expect(await pixels()).not.toBe(base);
   await page.locator('#depth').press('End');
@@ -165,16 +175,61 @@ test('待機、漂浮、感應、減少動態與厚度調校',async({page},info)
   await attr(page,'history',0);
 });
 
+test('兩組字各自改變角度與動態，重新載入調校網址',async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});
+  await start(page,'?tools=1&slit=l3&power=115');
+  const cross=page.locator('#crossAngle'),files=page.locator('#filesAngle');
+  const sample=()=>page.locator('figure:visible canvas').evaluate(canvas=>{
+    const ctx=canvas.getContext('2d');
+    const hash=(x,y,w,h)=>ctx.getImageData(x,y,w,h).data.reduce((sum,n)=>Math.imul(sum,31)+n|0,0);
+    return {cross:hash(0,0,220,64),files:hash(0,67,52,58)};
+  });
+  const a=await sample();
+  await expect.poll(async()=>(await sample()).files).not.toBe(a.files);
+  expect((await sample()).cross).toBe(a.cross);
+  await snap(page,info,'current');
+  await page.emulateMedia({reducedMotion:'reduce'});await quiet(page);
+  const b=await sample();
+  await quiet(page);expect(await sample()).toEqual(b);
+  await cross.press('End');await quiet(page);
+  const c=await sample();
+  expect(c.cross).not.toEqual(b.cross);expect(c.files).toEqual(b.files);
+  await files.press('End');await quiet(page);
+  const d=await sample();
+  expect(d.cross).toEqual(c.cross);expect(d.files).not.toEqual(c.files);
+  await snap(page,info,'upright');
+  await tap(page,'#cross');await attr(page,'station','dice');await quiet(page);
+  await snap(page,info,'upright-dice');
+  await cross.press('Home');await files.press('Home');await quiet(page);await snap(page,info,'low');
+  await files.press('ArrowRight');await tap(page,'.files [value=h1]');
+  await page.reload();await expect(page.locator('#loading')).toBeHidden();
+  await expect(cross).toHaveValue('35');await expect(files).toHaveValue('36');
+  await expect(page.locator('.cross button[aria-pressed=true]')).toHaveText('H3');
+  await expect(page.locator('.files button[aria-pressed=true]')).toHaveText('H1');
+  await expect(page.locator('#power')).toHaveValue('115');
+  await tap(page,'#resetLook');
+  await expect(page.locator('.files button[aria-pressed=true]')).toHaveText('H2');
+  await expect(page).toHaveURL(/relief\/\?tools=1$/);
+  await page.setViewportSize({width:1280,height:840});await quiet(page);
+  await snap(page,info,'wide');
+});
+
 test('最窄直向可原地調校並重播，不改原存根',async({page},info)=>{
   await page.setViewportSize({width:320,height:568});
   await start(page,'?tools=1&motion=h3&slit=l3');
+  await expect(page.locator('.files button[aria-pressed=true]')).toHaveText('H3');
   await press(page,'fire');await phase(page,'result');
+  await page.locator('#crossAngle').press('End');
+  await tap(page,'[data-pane=files]');
+  await page.locator('#filesAngle').press('Home');
+  await tap(page,'.files [value=h2]');
+  await quiet(page);await snap(page,info,'tiny');
   await tap(page,'#tune');
   await page.locator('#depth').press('ArrowRight');
   await page.locator('#power').press('ArrowLeft');
   await quiet(page);await snap(page,info,'compact');
   expect(await page.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.scrollHeight])).toEqual([320,568]);
-  await tap(page,'#tune');await tap(page,'[data-slit=l1]');
+  await tap(page,'[data-pane=slit]');await tap(page,'[data-slit=l1]');
   await tap(page,'#play');await phase(page,'rolling');await phase(page,'result');
   await attr(page,'history',1);await attr(page,'serial',1);
   await tap(page,'#files');await expect(page.locator('.sheet')).toContainText('NO.0001');await done(page);

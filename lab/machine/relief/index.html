@@ -21,26 +21,44 @@
     <div class="spoken" role="status"><strong id="state"></strong> <span id="tip"></span></div>
   </section>
   <aside hidden aria-label="開發工具">
-    <div class="switches">
-      <strong>2.5</strong>
-      <button data-motion="h1" aria-label="H1 靜止懸浮">H1</button>
-      <button data-motion="h2" aria-label="H2 微幅漂浮">H2</button>
-      <button data-motion="h3" aria-label="H3 感應懸浮">H3</button>
-      <i></i>
-      <button data-slit="l1" aria-label="L1 暖光無字">L1</button>
-      <button data-slit="l2" aria-label="L2 暖光綠字">L2</button>
-      <button data-slit="l3" aria-label="L3 冷光綠字">L3</button>
-      <button id="tune" aria-pressed="false">調校</button>
+    <div class="row cross" role="group" aria-label="換機字">
+      <strong>換機</strong>
+      <div data-setting="crossMotion">
+        <button value="h1" title="靜止懸浮">H1</button>
+        <button value="h2" title="微幅漂浮">H2</button>
+        <button value="h3" title="感應懸浮">H3</button>
+      </div>
+      <label><input id="crossAngle" type="range" aria-label="換機字與桌面的夾角" min="35" max="90" step="1" value="80"><output for="crossAngle">80°</output></label>
     </div>
-    <div class="adjustments">
+    <div class="row files" role="group" aria-label="存根字">
+      <strong>存根</strong>
+      <div data-setting="filesMotion">
+        <button value="h1" title="靜止懸浮">H1</button>
+        <button value="h2" title="微幅漂浮">H2</button>
+        <button value="h3" title="感應懸浮">H3</button>
+      </div>
+      <label><input id="filesAngle" type="range" aria-label="存根字與桌面的夾角" min="35" max="90" step="1" value="80"><output for="filesAngle">80°</output></label>
+    </div>
+    <div class="row slit" role="group" aria-label="票夾切光">
+      <div data-setting="slit">
+        <button data-slit="l1" value="l1" title="暖光無字">L1</button>
+        <button data-slit="l2" value="l2" title="暖光綠字">L2</button>
+        <button data-slit="l3" value="l3" title="冷光綠字">L3</button>
+      </div>
+      <span id="slitName"></span>
+      <a href="../quiet/" target="_blank" rel="noopener">2.4 ↗</a>
+    </div>
+    <div class="row settings">
       <label>厚度 <input id="depth" type="range" min="0" max="160" step="5" value="100"><output for="depth">100%</output></label>
       <label>亮度 <input id="power" type="range" min="40" max="160" step="5" value="100"><output for="power">100%</output></label>
     </div>
     <div class="utility">
-      <span class="measure" aria-live="polite"><span id="motionName"></span> · <span id="slitName"></span></span>
+      <button data-pane="cross"><span>字面</span><b>換機</b></button>
+      <button data-pane="files">存根</button>
+      <button data-pane="slit"><span>光效</span><b>切光</b></button>
+      <button data-pane="settings" id="tune">調校</button>
       <button id="play" disabled>重播</button>
       <button id="resetLook">預設</button>
-      <a href="../quiet/" target="_blank" rel="noopener">2.4 ↗</a>
       <button id="hide">隱藏</button>
     </div>
   </aside>

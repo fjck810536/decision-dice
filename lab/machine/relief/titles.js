@@ -22,20 +22,23 @@ export function titles(table,look){
   const switches=[inscription(1),inscription(-1)];
   const mask=raster(16,34);
   type.write(mask,'存',0,0,'#fff');type.write(mask,'根',0,18,'#fff');
-  const stub=raisedType(mask);
-  const pitch=new T.Quaternion(),yaw=new T.Quaternion();
-  const xAxis=new T.Vector3(1,0,0),yAxis=new T.Vector3(0,1,0);
+  const stub=raisedType(mask,{shade:true});
   for(const title of [...switches,stub])table.add(title.group);
-  function pose(word,camera,x,y,z,scale,angle,tilt,lift,boost){
+  function pose(word,id,x,y,z,scale,yaw,boost){
     const {group}=word;
-    group.scale.setScalar(scale);
+    const angle=look[id+'Angle'];
+    // Turn around the desk normal, then tilt locally. At 90° the up-stroke
+    // is parallel to world Y even while the clip swings through the pan.
+    group.rotation.set(T.MathUtils.degToRad(angle-90),yaw,0,'YXZ');
+    const lift=look[id+'Motion']==='h2'?look.wave:look.focus[id]*(id==='files'?.12:.1);
     group.position.set(x,y+lift,z);
-    // Base orientation uses the K2 camera; the residual yaw shows the edges.
-    yaw.setFromAxisAngle(yAxis,angle);pitch.setFromAxisAngle(xAxis,tilt);
-    group.quaternion.copy(camera.quaternion).multiply(yaw).multiply(pitch);
-    word.paint(look.depth*.058,look.power*.01*boost);
+    // At the back of the desk K2 looks down at the glyphs by about 40°.
+    // Reserve some height for the counters as the face turns upright.
+    const upright=T.MathUtils.smoothstep(angle,50,90);
+    group.scale.set(scale,scale*(1+.14*upright),id==='files'?scale*.84:scale);
+    word.paint(look.depth*(.058-.024*upright),look.power*.01*boost);
   }
-  return (state,camera)=>{
+  return state=>{
     const t=state.position;
     switches.forEach((word,i)=>{
       const side=i===0?1:-1;
@@ -44,15 +47,15 @@ export function titles(table,look){
       const push=look.reduced?0:look.press*(1-retreat);
       const scale=.079*(1-.28*retreat+.055*push);
       word.group.visible=travel<.42;
-      pose(word,camera,18*i+side*4.04,3.04+push*.19,-11.52+push*.25,
-        scale,side*(.135+.6*retreat),-.055,look.wave+look.focus.cross*.1,
+      pose(word,'cross',18*i+side*4.04,2.86+push*.19,-11.52+push*.25,
+        scale,side*(.06+.30*retreat),
         (1-retreat)*(1+look.press*.65+look.focus.cross*.16));
     });
     // The centre of the clip is outside the frame at both endpoints.
     // Slide a single word along the jaw; it reaches the middle at half-pan.
     const side=1-2*t;
     stub.group.visible=look.slit!=='l1'&&!state.unfiled;
-    pose(stub,camera,9-side*2.24,2.65,-8.61+(state.tug||0),.055,
-      -side*.40,-.09,look.wave+look.focus.files*.12,1.2+look.focus.files*.28);
+    pose(stub,'files',9-side*2.24,2.45,-8.61+(state.tug||0),.055,
+      -side*.15,1.2+look.focus.files*.28);
   };
 }
