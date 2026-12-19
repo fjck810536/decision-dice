@@ -73,8 +73,10 @@ export function surfaces({field,ticket,face,reflection,texture,red,legend,logo})
     field.material.color.setHex(projected?0x566370:0xffffff);
     field.material.emissive.setHex(projected?0x97fbe5:0);
     ticket.material.emissive.setHex(profile.rig==='l1'?0x28241e:0x989080);
-    face.material.map.magFilter=profile.screen==='s1'?T.NearestFilter:T.LinearFilter;
-    reflection.material.opacity=profile.screen==='s1'?.034:.05;
+    const tube=profile.screen==='s1';
+    const nightLCD=profile.screen==='s2'&&profile.lcd!=null;
+    face.material.map.magFilter=tube||nightLCD?T.NearestFilter:T.LinearFilter;
+    reflection.material.opacity=tube ? .034 : nightLCD ? .05*(profile.lcd/100)**2 : .05;
     if(profile.rig!=='l1')red.emissive.r+=.17;
   };
 }
@@ -86,6 +88,7 @@ export function lights({scene,hemi,sun,lamp,bounce}){
   under.position.set(-1.3,1.42,3.65);
   const rim=new T.PointLight(0x74ffb3,0,6.2,1.9);
   rim.position.set(3.65,1.86,-.42);
+  const gridRim=rim.clone();
   scene.add(under,rim);
   bounce.position.set(-1.26,4.86,-4.54);
   bounce.distance=8.9;
@@ -105,7 +108,13 @@ export function lights({scene,hemi,sun,lamp,bounce}){
     bounce.color.setHex(p.screen==='s3'?0xb5ff59:0x5aff90);
     bounce.intensity=glass*power;
     rim.position.set(...(p.rig==='l2'?[-4.45,3.98,-3.41]:[3.65,1.86,-.42]));
-    under.intensity=below*power;
-    rim.intensity=side*power;
+    // C's light below the dice and on the inner wall is independent of B's
+    // upper-left reflection. L3 already contains this pair of lights.
+    const separate=p.underlight!=null;
+    const gridPower=separate?p.underlight/100:0;
+    if(separate&&!gridRim.parent)scene.add(gridRim);
+    gridRim.intensity=7*gridPower;
+    under.intensity=separate?6*gridPower:below*power;
+    rim.intensity=separate&&p.rig==='l3'?0:side*power;
   };
 }

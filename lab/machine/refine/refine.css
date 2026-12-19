@@ -46,6 +46,8 @@ body:not(.angles-open) #rail{display:none}
 #still-note{display:block;text-align:center;font:12px sans-serif;color:var(--muted);letter-spacing:.03em}
 body:not(.compare) :is(#targets,#match){display:none}
 #match{width:100%;color:var(--accent);border:1px solid #435549;margin-top:6px}
+#series{font-size:13px;letter-spacing:0;color:var(--accent);padding:0 5px}
+.tones{display:flex;justify-content:space-between;margin:-4px 0 6px auto;width:46%;font-size:11px;color:var(--muted)}
 #settings label{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;min-height:40px}
 #settings label:has(select){min-height:47px}
 #settings label:has(:disabled){opacity:.4}
@@ -109,3 +111,11 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 }
 @media(max-height:690px){#settings label:has(select){min-height:44px} .tray{margin:0} }
 @media(max-height:690px) and (min-width:761px){figure,body.compare figure{min-width:320px} footer{position:relative}}
+/* Leave the display and most of the tray in sight while tuning on a phone. */
+@media(max-width:1019px), (max-height:689px){
+ body:not(.compare) #panel:has(#lcd-controls:not([hidden])){
+   top:auto;bottom:calc(6px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+   width:min(420px,96vw);max-height:min(320px,37svh);padding-top:5px;
+ }
+ #lcd-controls input[type=range]{height:40px}
+}

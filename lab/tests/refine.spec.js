@@ -177,3 +177,85 @@ test('七種骰可讀，三台同步同鏡，v3 混搭和舊設定隔離',async(
   await expect(page.locator('#screen')).toHaveValue('s2');
   expect(await page.evaluate(k=>localStorage.getItem(k),legacy)).toBe(before);
 });
+
+// Sample the same area inside K2's glass in the original 480px framebuffer.
+// An LCD and a CRT have opposite polarities, so compare the whole lit area.
+function luminance(page,x=88,y=112,w=222,h=96){
+  return page.locator('figure:visible canvas').evaluateAll((nodes,rect)=>{
+    const linear=Array.from({length:256},(_,v)=>v<=10?v/3294.6:((v/255+.055)/1.055)**2.4);
+    return nodes.map(c=>{
+      const data=c.getContext('2d').getImageData(...rect).data;
+      let sum=0;
+      for(let i=0;i<data.length;i+=4)
+        sum+=.2126*linear[data[i]]+.7152*linear[data[i+1]]+.0722*linear[data[i+2]];
+      return sum*4/data.length;
+    });
+  },[x,y,w,h]);
+}
+
+test('夜間液晶的亮度、獨立盤底光、三款實擲和設定隔離',async({page},info)=>{
+  await page.setViewportSize({width:1440,height:960});
+  await click(page,'#save');
+  const v3=()=>page.evaluate(()=>localStorage.getItem('decision-dice:lab:machine:v3'));
+  const old=await v3();
+  const [crt]=await luminance(page);
+  await click(page,'#series');await phase(page,'setup');
+  await expect(page.locator('[data-mode=d2]')).toHaveAttribute('aria-pressed','true');
+  for(const [field,value] of Object.entries({material:'f2',screen:'s2',rig:'l2',camera:'k2'}))
+    await expect(page.locator('#'+field)).toHaveValue(value);
+  await shot(page,info,'lcd-workbench');
+  await mode(page,'all');await paint(page);
+  await shot(page,info,'lcd-trials');
+  const [olive,jade,bright]=await luminance(page);
+  await writeFile(info.outputPath('lcd-light.json'),JSON.stringify({crt,olive,jade,bright}));
+  for(const value of [olive,jade])expect(Math.abs(value-crt)).toBeLessThan(.012);
+  expect(Math.abs(olive-jade)).toBeLessThan(.01);
+  expect(bright).toBeGreaterThan(jade+.035);
+  await mode(page,'d2');await paint(page);
+  const bottom=async()=> (await luminance(page,195,346,52,42))[0];
+  const lit=await bottom();
+  await page.locator('#underlight').press('Home');await paint(page);
+  expect(await bottom()).toBeLessThan(lit-.01);
+  expect((await luminance(page))[0]).toBeCloseTo(jade,2);
+  await page.locator('#lcd').press('End');await paint(page);
+  expect((await luminance(page))[0]).toBeGreaterThan(jade+.1);
+  await page.locator('#tint').press('End');
+  await click(page,'#save');await page.reload();await phase(page,'setup');
+  await expect(page.locator('#underlight')).toHaveValue('0');
+  await expect(page.locator('#tint')).toHaveValue('100');
+  expect(await v3()).toEqual(old);
+  const download=page.waitForEvent('download');
+  await click(page,'#export');
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('JC-88-C3-v4.json');
+  await click(page,'#reset');
+  await page.locator('input[type=file]').setInputFiles(await file.path());
+  await expect(page.locator('#underlight')).toHaveValue('0');
+  await click(page,'#reset');
+  await expect(page.locator('#notice')).toBeEmpty();
+  for(const [width,height] of sizes){
+    await page.setViewportSize({width,height});
+    await paint(page);
+    await expect(image(page)).toHaveAttribute('data-camera','k2');
+    await hit(page,'add');await hit(page,'sub');
+    await expect(page.locator('#pool')).toHaveText('1D6 +0');
+    await click(page,'#tune');
+    const display=await page.locator('figure:visible [data-control=screen]').boundingBox();
+    const panel=await page.locator('#panel').boundingBox();
+    expect(panel.y).toBeGreaterThan(display.y+display.height);
+    await expect(page.locator('#lcd')).toBeInViewport({ratio:1});
+    if(width===320)await shot(page,info,'lcd-tuning');
+    await click(page,'#close');
+    if(width===320)await shot(page,info,'lcd-compact');
+    if(width===390&&height===844)await shot(page,info,'lcd-phone');
+  }
+  await page.setViewportSize({width:390,height:844});await paint(page);
+  await hit(page,'add');await hit(page,'up');await hit(page,'fire');await phase(page,'ready');
+  await hit(page,'fire');await phase(page,'result');
+  await shot(page,info,'lcd-result');
+  await mode(page,'all');
+  await page.setViewportSize({width:1440,height:960});await paint(page);
+  const frames=await page.locator('figure:visible canvas').evaluateAll(cs=>cs.map(c=>c.dataset.frame));
+  expect(frames).toHaveLength(3);expect(new Set(frames).size).toBe(1);
+  await shot(page,info,'lcd-receipts');
+});

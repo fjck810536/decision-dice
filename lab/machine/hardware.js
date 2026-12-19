@@ -337,7 +337,7 @@ export function buildMachine(scene,snap,finish){
       keyPrint.print(caption,20,2,'#fff1ac','press',1,2,true);
       legend.material.map.needsUpdate=true;shown=caption;
     }
-    const screen=[s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,s.roll?.total].join('/');
+    const screen=[s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total].join('/');
     if(screenKey!==screen){
       if(finish)finish.display(crt,s,profile);
       else display(crt,s,profile.id);

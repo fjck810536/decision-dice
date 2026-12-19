@@ -7,6 +7,16 @@ const glass={
   s2:{bg:'#a8b68a',ink:'#111e16',dim:'#263c23',ghost:'#9eac80'},
   s3:{bg:'#ccff69',ink:'#132d20',dim:'#344d19',ghost:'#bdef63'}
 };
+// Keep the electrodes dark while changing the brightness of the reflector.
+// The two tints have similar relative luminance at the same drive level.
+function nightLCD({tint,lcd}){
+  const t=tint/100;
+  const channel=(a,b)=>Math.round((a+(b-a)*t)*lcd/100);
+  const r=channel(168,108),g=channel(182,195),b=channel(138,161);
+  const plate=k=>'rgb('+[r,g,b].map(value=>Math.round(value*k)).join(',')+')';
+  // A lighter strip behind the small prompts keeps the large field subdued.
+  return {bg:plate(.94),strip:plate(1.15),ink:'#040b07',dim:'#0d1a11',ghost:plate(.87)};
+}
 const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
 function digits(p,value,x,y,places,c){
   const text=String(value).padStart(places,' ');
@@ -58,6 +68,7 @@ function selection(p,s,c,tube){
     p.line(92,33,101,42,c.dim,2);p.line(101,33,92,42,c.dim,2);
     digits(p,count,115,20,2,c);
   }
+  if(c.strip)p.box(0,61,p.w,23,c.strip);
   p.line(2,60,157,60,c.dim);
   p.print('調整',3,64,c.ink);
   p.print(signed(mod),39,64,c.ink,'press',1,1);
@@ -95,6 +106,7 @@ function page(p,s,c,tube){
     p.print(sum?'小計':'合計',5,26,c.dim);
     if(tube)p.print(n,103,22,c.ink,'press',2,3,true);
     else digits(p,n,72,19,4,c);
+    if(c.strip)p.box(0,59,p.w,25,c.strip);
     p.line(2,58,157,58,c.dim);
     p.print(sum?'調整 '+signed(s.mod):phase==='result'?'再擲一次':'列印中...',6,63,c.ink);
   }else selection(p,s,c,tube);
@@ -122,7 +134,8 @@ function expose(p,tube,lit,scan){
   p.ctx.putImageData(pixels,0,0);
 }
 export function display(p,s,profile){
-  const c=glass[profile.screen],tube=profile.screen==='s1';
+  const c=profile.screen==='s2'&&profile.lcd!=null?nightLCD(profile):glass[profile.screen];
+  const tube=profile.screen==='s1';
   p.clear(c.bg);header(p,s,c,tube);page(p,s,c,tube);
   expose(p,tube,profile.screen==='s3',profile.scan);
 }

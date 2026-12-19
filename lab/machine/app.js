@@ -7,7 +7,7 @@ import {icon} from '../kit/parts.js';
 
 const $=s=>document.querySelector(s);
 const refined=document.body.hasAttribute('data-refine');
-const {names,profiles,tuning,finish}=refined?await import('./refine/edition.js'):await import('./tune.js');
+const {names,profiles,tuning,finish,initial}=refined?await import('./refine/edition.js'):await import('./tune.js');
 const root=$('#machines'),session=new SessionState();
 const kinds=Object.keys(session.diceCounts);
 const phases={boot:'開機',setup:'選骰',ready:'待命',rolling:'擲骰中',individual:'個別點數',sum:'小計',printing:'出紙中',result:'合計',details:'明細',pool:'骰池'};
@@ -20,7 +20,7 @@ const hints={
   individual:'讀取每顆骰的點數',sum:'計入調整值',printing:'正在列印結果',
   result:'點紙條看明細　·　按紅鍵再擲一次',details:'轉旋鈕翻頁　·　按紅鍵返回',pool:'點螢幕或紅鍵返回'
 };
-const defaultMode=refined?'b':'c2';
+const defaultMode=initial||'c2';
 let mode=new URL(location.href).searchParams.get('view')||defaultMode;
 if(![...profiles,'all'].includes(mode))mode=defaultMode;
 let muted=false,paused=false,locked=refined||matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -302,6 +302,7 @@ window.addEventListener('keydown',e=>{
 function openPanel(on){
   if(on)prefs.closeShots?.();
   document.body.classList.toggle('tuning',on);$('#tune').setAttribute('aria-expanded',on);
+  if(on&&refined&&!$('#lcd-controls').hidden)$('#panel').scrollTop=0;
   dirty=true;
 }
 $('#close').onclick=()=>openPanel(false);

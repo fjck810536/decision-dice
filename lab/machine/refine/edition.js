@@ -1,19 +1,27 @@
-import base from './profiles.json';
+import originals from './profiles.json';
+import trials from './lcd.json';
 import * as finish from './scene.js';
 
 export {finish};
-export const names={a:'電器行',b:'夜間終端機',c:'投影裝置'};
+const mix=new URL(location.href).searchParams.get('set')==='d';
+const base=mix?Object.fromEntries(Object.entries(trials).map(([id,p])=>[id,{
+  ...originals.b,id,screen:'s2',tray:'f2',scan:false,underlight:100,...p
+}])):originals;
+export const names=mix?{d1:'橄欖灰',d2:'豆綠',d3:'豆綠微光'}:{a:'電器行',b:'夜間終端機',c:'投影裝置'};
+export const initial=mix?'d2':'b';
 export const profiles=Object.keys(base);
-const storage='decision-dice:lab:machine:v3';
+const version=mix?4:3;
+const storage='decision-dice:lab:machine:v'+version;
 const cameras=Object.entries(finish.cameras);
 const allowed={
   camera:Object.keys(finish.cameras),tray:['f1','f2'],screen:['s1','s2','s3'],rig:['l1','l2','l3'],
   width:[360,480,640],levels:{min:8,max:64},light:{min:40,max:160},snap:{min:0,max:100},
-  scan:[true,false],dither:[true,false],logo:[true,false]
+  scan:[true,false],dither:[true,false],logo:[true,false],
+  ...(mix?{tint:{min:0,max:100},lcd:{min:48,max:100},underlight:{min:0,max:140}}:{})
 };
 function parse(text){
   const raw=JSON.parse(text);
-  if(raw.version!==3)throw new Error('設定版本錯誤');
+  if(raw.version!==version)throw new Error('設定版本錯誤');
   const settings=structuredClone(base);
   for(const id of profiles){
     for(const [field,range] of Object.entries(allowed)){
@@ -30,12 +38,25 @@ function parse(text){
 export function tuning(panel,changed,notice){
   const $=q=>document.querySelector(q);
   const rail=$('#rail'),angles=$('#angles');
-  let settings=structuredClone(base),id='b',last='',mode;
+  let settings=structuredClone(base),id=initial,last='',mode;
+  if(mix){
+    document.title='吉成電機 ｜ 夜間液晶試色';
+    $('h1').firstChild.textContent='夜間液晶 ';
+    $('#series').href='./';
+    $('#series').textContent='回 A／B／C';
+    $('#lcd-controls').hidden=false;
+    document.querySelectorAll('nav [data-mode]:not([data-mode=all])').forEach((b,i)=>{
+      const key=profiles[i];
+      b.dataset.mode=key;
+      b.firstChild.textContent=key.toUpperCase();
+      b.querySelector('span').textContent=names[key];
+    });
+  }
   try{
     const saved=localStorage.getItem(storage);
     if(saved)settings=parse(saved);
   }catch{notice('無法讀取已存設定，已回到預設值');}
-  const encode=()=>JSON.stringify({version:3,profiles:settings},null,2);
+  const encode=()=>JSON.stringify({version,profiles:settings},null,2);
   const chips=profiles.map(k=>{
     const b=document.createElement('button');
     b.textContent='C3-'+k.toUpperCase();b.dataset.target=k;
@@ -66,6 +87,7 @@ export function tuning(panel,changed,notice){
       if(el.type==='range')el.previousElementSibling.textContent=profile[name]+(name==='levels'?'':'%');
     }
     $('#scan').disabled=profile.screen!=='s1';
+    if(mix)$('#tint').disabled=$('#lcd').disabled=profile.screen!=='s2';
     changed();
   }
   function target(key){id=key;sync();}
@@ -104,7 +126,7 @@ export function tuning(panel,changed,notice){
   $('#export').onclick=()=>{
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([encode()],{type:'application/json'}));
-    a.download='JC-88-C3-v3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    a.download='JC-88-C3-v'+version+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   };
   const file=panel.querySelector('input[type=file]');
   $('#import').onclick=()=>file.click();
@@ -113,7 +135,7 @@ export function tuning(panel,changed,notice){
       if(file.files[0].size>16000)throw new Error();
       settings=parse(await file.files[0].text());
       sync();notice('已匯入三款樣機設定');
-    }catch{notice('無法匯入，請使用精修台的 v3 設定檔');}
+    }catch{notice('無法匯入，請使用精修台的 v'+version+' 設定檔');}
     file.value='';
   };
   // Contact sheets reuse one renderer. Sample on a phase change or frozen frame,
