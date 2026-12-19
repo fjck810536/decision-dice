@@ -1,0 +1,298 @@
+import {studio} from '../render.js';
+import {movement} from '../controls/operation.js';
+import profile from '../controls/profile.json';
+import {icon} from '../../kit/parts.js';
+import {stationery} from '../../kit/papers.js';
+import {audioEngine as audio} from '../../../src/audio/audio-engine.js';
+import {deskFinish} from './room.js';
+import {letterhead} from './ink.js';
+import {Ledger,number,nameAt,poolText,bodies,kinds,documentFor,signed} from './ledger.js';
+import {sound,player,reduced} from './play.js';
+import {controls} from './gestures.js';
+
+const $=s=>document.querySelector(s);
+const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
+const params=new URLSearchParams(location.search);
+const titles={a:'老式叫號機',b:'綠色映像管',c:'複合式抽獎機'};
+const buttons=[...document.querySelectorAll('[data-view]')];
+let view=buttons.some(b=>b.dataset.view===params.get('view'))?params.get('view'):'a';
+const station=params.get('station')==='dice'?'dice':'choice';
+if(['dice','slot'].includes(params.get('method')))ledger.session.setChoiceMethodOverride(params.get('method'));
+function make(station,turn){
+  const s={station,turn,turnTarget:turn,phase:'setup',feed:0,frame:null,pull:0,pullTarget:0,
+    reel:1,prior:1,travel:0,lower:0,stopAt:0,pressed:'',blink:false};
+  s.advance=movement(s);return s;
+}
+const table={station,position:Number(station==='choice'),dice:make('dice',2),choice:make('choice',3)};
+const current=()=>table[table.station];
+const finish=deskFinish();
+const model=studio(()=>notice('顯示器中斷，請重新整理。'),finish);
+const rows={};
+let dirty=true,playing=false,pan=null,last=performance.now(),next=0,timer;
+const invalidate=()=>{dirty=true;};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const wrap=diff=>((diff%7)+10)%7-3;
+function notice(text){
+  $('#notice').textContent=text;
+  clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2450);
+}
+function sync(){
+  const {dice:d,choice:c}=table;
+  const {session:s,plan}=ledger;
+  const pool=s.getDicePool();
+  Object.assign(d,{kind:ledger.kind.toUpperCase(),count:s.diceCounts[ledger.kind],
+    counts:Object.values(s.diceCounts),mixed:ledger.mixed,pool:poolText(pool),
+    total:bodies(pool),mod:s.diceModifier});
+  d.turnTarget+=wrap(ledger.selected-d.turnTarget);
+  Object.assign(c,{kind:plan.dice.die.toUpperCase(),count:s.choiceCount,turnTarget:s.choiceCount,
+    total:s.choiceCount,mixed:plan.method==='slot',suggestSlot:plan.recommended==='slot'});
+  if(table.station==='dice'||!c.mixed)finish.specimens().then(invalidate).catch(()=>notice('無法載入骰子，請檢查連線。'));
+}
+sync();
+table.choice.cover=Number(table.choice.mixed);
+
+const paper=stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose(){
+  current().reading=false;notify();
+}});
+const locked=()=>!!(playing||pan||paper.open||guide.open);
+const run=player(ledger,notify);
+const phases={rolling:'運作中',reject:'不計 · 重擲',number:'中選號碼',name:'中選項目',
+  printing:'出紙中',individual:'個別點數',sum:'小計',result:'已開單',pulling:'啟動',review:'重播'};
+function labels(){
+  const c=table.station==='choice',result=current().phase==='result';
+  return {cross:c?'切換至擲骰機':'切換至選擇機',files:'抽出存根夾',mode:c?'切換骰子與滾輪':'切換單擲與混擲',
+    query:result?'查詢明細':c?'查詢名單':'查詢骰池',screen:'液晶查詢',
+    dial:c?'選項數量旋鈕':'選骰旋鈕',fire:c?'拉桿抽選':'擲骰',paper:'查看明細',
+    ...(c?{list:'填寫選項'}:{sub:'數量減少',add:'數量增加',down:'調整值減少',up:'調整值增加'})};
+}
+function usable(id){
+  if(locked())return false;
+  const s=current();
+  if(id==='paper')return s.phase==='result';
+  if(id==='fire')return s.total>0;
+  if(id==='list')return s===table.choice;
+  if(['add','sub','up','down'].includes(id))return s===table.dice;
+  return true;
+}
+function visible(){
+  return table.station==='dice'?['dice']:view==='all'?Object.keys(titles):[view];
+}
+function row(id){
+  const fig=document.createElement('figure');
+  fig.innerHTML='<figcaption><b></b><span></span><small>K2 · 18 FPS</small></figcaption><div class="glass"><canvas aria-hidden="true"></canvas></div>';
+  fig.dataset.viewId=id;
+  fig.querySelector('b').textContent=id==='dice'?'JC–88':'JC–89 '+id.toUpperCase();
+  fig.querySelector('span').textContent=titles[id]||'擲骰裝置';
+  shop.append(fig);
+  return {fig,area:fig.querySelector('.glass'),canvas:fig.querySelector('canvas'),keys:{}};
+}
+for(const id of ['dice',...Object.keys(titles)])rows[id]=row(id);
+function notify(){
+  const s=current(),isChoice=s===table.choice,result=s.phase==='result';
+  const active=visible();
+  shop.dataset.station=s.station;shop.dataset.phase=s.phase;
+  shop.dataset.mode=isChoice?(s.mixed?'slot':'dice'):(s.mixed?'mixed':'single');
+  shop.dataset.serial=s.ticket?.serial??'';
+  shop.dataset.count=s.count;
+  shop.dataset.history=ledger.history.length;
+  shop.classList.toggle('compare',active.length>1);
+  for(const [id,r] of Object.entries(rows)){
+    r.fig.hidden=!active.includes(id);
+    if(r.fig.hidden)continue;
+    for(const [action,text] of Object.entries(labels())){
+      let key=r.keys[action];
+      if(!key){
+        key=document.createElement('button');key.dataset.control=action;
+        key.onclick=e=>{if(!e.detail&&usable(action))act(action);};
+        r.area.append(key);r.keys[action]=key;
+      }
+      key.setAttribute('aria-label',text);
+      key.disabled=!usable(action);
+      if(action==='mode')key.setAttribute('aria-pressed',s.mixed);
+    }
+  }
+  for(const b of buttons){
+    b.setAttribute('aria-pressed',isChoice&&b.dataset.view===view);
+    b.disabled=!!pan||paper.open||guide.open||(!isChoice&&playing);
+  }
+  $('#play').disabled=locked()||!result;
+  $('#files').disabled=locked();
+  $('#files b').textContent=number(ledger.history.length);
+  $('#menu').disabled=playing||!!pan;
+  const desc=isChoice?s.count+' 選 1　'+(s.mixed?'滾輪':s.kind):(s.pool||'空池')+' '+signed(s.mod);
+  $('#state').textContent=pan?'換機中':result?(isChoice?'第 '+number(s.index)+' 號':'合計 '+s.roll.total):
+    s.phase==='setup'?desc:phases[s.phase]||'準備中';
+  $('#tip').textContent=pan?'吉成電機行':result?(isChoice?s.label:'點紙條查明細'):playing?desc:
+    isChoice?'轉鈕選數量，拉桿抽選':s.total?'亮紅燈即可擲骰':'按 ＋ 加入骰子';
+  table.choice.blocked=table.dice.blocked=locked();
+  dirty=true;
+}
+const gestures=controls({shop,current,act,usable,invalidate,locked,model});
+function reset(s){
+  Object.assign(s,{phase:'setup',ticket:null,take:null,frame:null,events:null,roll:null,
+    label:'',index:null,feed:0,reel:1,raw:null,batch:0,reading:false});
+}
+function to(target){
+  if(target===table.station)return notify();
+  gestures.cancel();
+  pan={from:table.position,to:Number(target==='choice'),target,start:performance.now()};
+  sound('cross');notify();
+}
+function restore(entry){
+  ledger.restore(entry.setup);
+  reset(table[entry.kind]);sync();
+  to(entry.kind);notice('已照單設定　NO.'+number(entry.serial,4));
+}
+function history(single=false){
+  current().reading=true;
+  const items=ledger.history.slice();
+  const index=single?items.indexOf(current().ticket):0;
+  // A parked machine can still show a ticket that aged out of the shared clip.
+  if(index<0)items.splice(0,items.length,current().ticket);
+  paper.read(items.map(documentFor),{index:Math.max(0,index),origin:single?'ticket':'stack',
+    changed:i=>ledger.differs(items[i].setup),restore:i=>restore(items[i])});
+  notify();
+}
+function settings(edit=false){
+  const s=current(),setup=ledger.setup(s.station);
+  s.reading=true;
+  if(edit){
+    paper.edit({title:'抽選登記表',values:setup.names.slice(0,s.count),placeholder:i=>'選項 '+(i+1),
+      change(i,value){
+        ledger.session.setChoiceLabel(i+1,value);
+        if(s.ticket){reset(s);s.reading=true;}
+      }});
+  }else{
+    const choice=s===table.choice;
+    const lines=choice?Array.from({length:s.count},(_,i)=>[number(i+1),nameAt(setup,i+1),'name']):
+      [...kinds.map((k,i)=>[k.toUpperCase(),'× '+s.counts[i]]),['調整',signed(s.mod)]];
+    paper.read([{title:choice?'抽選名單':'骰池明細',code:choice?'JC-89':'JC-88',
+      time:choice?s.count+' 選 1':s.mixed?'混擲':'單擲',rows:lines,seed:0}]);
+  }
+  notify();
+}
+async function start(review=false,latched=false){
+  if(locked()||!current().total)return;
+  const s=current(),isChoice=s===table.choice;
+  playing=true;
+  s.phase=review?'review':'pulling';
+  notify();
+  try{
+    if(!review&&isChoice){
+      s.pullTarget=1;
+      if(!latched){
+        await wait(reduced.matches?0:145);sound('catch');
+      }
+      await wait(reduced.matches?0:55);
+      s.pullTarget=0;sound('release');
+    }else if(!review)sound('pull');
+    await run(s,review);
+  }catch(error){
+    console.error(error);reset(s);
+    notice('未完成，請檢查連線後再試。');
+  }finally{
+    playing=false;s.pullTarget=0;notify();
+  }
+}
+function act(id,dir=1,latched=false){
+  if(!usable(id))return;
+  const s=current(),choice=s===table.choice;
+  if(id==='cross')return to(choice?'dice':'choice');
+  if(id==='fire')return start(false,latched);
+  if(id==='files')return history();
+  if(id==='list')return settings(true);
+  if(['paper','query','screen'].includes(id))return s.ticket?history(true):settings();
+  if(id==='mode'){
+    if(choice)ledger.session.setChoiceMethodOverride(s.mixed?'dice':'slot');
+    else ledger.switchBank();
+    sound('slide');
+  }else if(id==='dial'){
+    if(choice){
+      ledger.changeCount(dir);
+      if(s.count===ledger.session.choiceCount)return notice('選項數量為 2–20');
+    }else{
+      const moved=ledger.turn(dir);
+      if(moved!==dir)notice('D100 最多 25 顆，請先減少數量');
+      if(!moved)return;
+      s.turnTarget+=moved;
+    }
+    sound('dial');
+  }else{
+    const warning=ledger.adjust(id);
+    if(warning){sound('invalid');return notice(warning);}
+    sound('key');
+  }
+  reset(s);sync();notify();
+}
+for(const b of buttons)b.onclick=()=>{
+  if(gestures.holding())return;
+  view=b.dataset.view;to('choice');shop.scrollLeft=0;
+};
+$('#files').onclick=()=>{if(!gestures.holding())history();};
+$('#play').onclick=()=>{if(!gestures.holding())start(true);};
+$('#menu').onclick=()=>{gestures.cancel();guide.showModal();notify();};
+$('#close').onclick=()=>guide.close();
+guide.onclose=notify;
+$('#clear').onclick=()=>{
+  ledger.clear(table.station);reset(current());sync();guide.close();
+};
+$('#reset').onclick=()=>{if(confirm('清除兩台設定和所有存根？'))location.reload();};
+const mute=$('#mute');
+mute.innerHTML=icon('sound');
+mute.onclick=()=>{
+  audio.toggleMuted();mute.innerHTML=icon(audio.isMuted?'muted':'sound');
+  mute.setAttribute('aria-pressed',audio.isMuted);if(!audio.isMuted)sound('key');
+};
+
+function draw(){
+  for(const id of visible()){
+    const r=rows[id],s=current();
+    const params={...profile,variant:id==='dice'?(view==='all'?'a':view):id};
+    model.view(0,profile.camera);
+    table.phase=s.phase;table.frame=s.frame?.ms??-1;
+    model.draw(r.canvas,params,table);
+    r.canvas.classList.toggle('enlarge',r.canvas.clientWidth>profile.width);
+    const {width,height}=r.area.getBoundingClientRect();
+    for(const {id:action,x,y,w,h} of model.projected(width,height)){
+      const key=r.keys[action];
+      if(!key)continue;
+      Object.assign(key.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    }
+  }
+  $('#loading').hidden=true;
+}
+function tick(now){
+  const dt=Math.min(70,now-last);last=now;
+  if(pan){
+    const t=reduced.matches?1:Math.min(1,(now-pan.start)/450);
+    table.position=pan.from+(pan.to-pan.from)*t*t*(3-2*t);
+    if(t>=1){
+      table.station=pan.target;pan=null;next=0;sync();notify();shop.scrollLeft=0;
+    }
+  }
+  for(const s of [table.dice,table.choice]){
+    const blink=Math.floor(now/520)%2===0;
+    if(s.blink!==blink){s.blink=blink;invalidate();}
+    if(s.advance(now,profile))dirty=true;
+  }
+  const c=table.choice;
+  const lower=Number(c.feed>0||c.phase==='printing');
+  for(const [name,target,ms] of [['pull',c.pullTarget,125],['cover',+c.mixed,295],['lower',lower,180]]){
+    const distance=target-c[name];
+    if(!distance)continue;
+    c[name]+=Math.sign(distance)*Math.min(Math.abs(distance),reduced.matches?1:dt/ms);
+    dirty=true;
+  }
+  c.hideSample=c.mixed||c.cover>.05;
+  c.travel=!reduced.matches&&c.phase==='rolling'&&c.tickAt?Math.max(0,1-(now-c.tickAt)/95):0;
+  const t=now-c.stopAt;
+  const bounce=t<280&&!reduced.matches?.14*Math.sin(t*.044)*(1-t/280):0;
+  if(c.bounce!==bounce){c.bounce=bounce;dirty=true;}
+  if((playing||dirty||pan)&&now>=next){
+    draw();dirty=false;
+    next=now+1000/profile.fps-Math.min(9,now-next);
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener('resize',invalidate);
+notify();draw();requestAnimationFrame(tick);

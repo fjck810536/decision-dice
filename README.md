@@ -4,6 +4,10 @@
 
 這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
 
+## 實驗分支 · 吉成電機雙機工作桌 2.3
+
+雙擊 [吉成電機雙機台.command](吉成電機雙機台.command) 或執行 `npm run desk`。先開[選擇機](http://127.0.0.1:5183/lab/machine/desk/?method=slot)，轉左下旋鈕、點亮紅的握把。點上方木牌換到擲骰機，從側邊抽出共用存根。電腦可[並排比較三款機構](http://127.0.0.1:5183/lab/machine/desk/?view=all&method=slot)，手機用 `npm run desk:phone`。[圖解與操作紀錄](docs/desk.md)
+
 ## 實驗分支 · 吉成電機 2.2
 
 雙擊 [吉成電機操作台.command](吉成電機操作台.command) 或執行 `npm run controls`，打開[燈鍵操作台](http://127.0.0.1:5183/lab/machine/controls/)。手機用 `npm run controls:phone`。先切「純試玩」，轉旋鈕換骰型，亮紅燈就能直接擲。按右側「查詢」看骰池或明細，再按一次返回。[操作、燈鍵對照與下一輪規劃](docs/controls.md)

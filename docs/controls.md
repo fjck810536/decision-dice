@@ -1,5 +1,7 @@
 # 吉成電機 JC-88｜燈鍵操作台 2.2
 
+下一輪在[雙機工作桌 2.3](desk.md)試玩 JC-89 與共用存根。這一頁保留 2.2 的燈鍵調校方式。
+
 [本機試玩](http://127.0.0.1:5183/lab/machine/controls/) · [原 D2 試色台](http://127.0.0.1:5183/lab/machine/refine/?set=d) · [設計決策](ui-decisions.md) · [iPhone 實測紀錄](iphone-checklist.md)
 
 雙擊 [吉成電機操作台.command](../吉成電機操作台.command) 或執行 `npm run controls`。手機在同一個可信任的 Wi-Fi 下使用 `npm run controls:phone`，掃描終端機的 QR Code。若 5183 已被占用，請以終端機顯示的網址為準。

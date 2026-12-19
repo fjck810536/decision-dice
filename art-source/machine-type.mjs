@@ -62,7 +62,7 @@ function fromTTF(data){
 await mkdir(dest,{recursive:true});
 for(const [name,repo,path] of inputs){
   if(name==='micro'&&bdfOnly)continue;
-  const letters=name==='micro'?alphabet:new Set([...alphabet,...'混詢']);
+  const letters=name==='micro'?alphabet:new Set([...alphabet,...'混詢滾填寫項名單抽選幾選一票存根夾歷史登記查看明細照單設定收回計不採用中選結果次拉到底放開拉桿方法進行中請再試作業直接啟動準備運轉新舊筆張熱感機構轉鈕顯示器開獎進入抽取查詢轉動捲筒電腦叫號複合式捲動樣本裝填按鍵投籤工作臺停止綠燈第種備查抽籤盤後取牌目搖桿數據配對表頭傳送收執聯建議印製拉動']);
   const license=await (await pinned(repo+'OFL.txt')).text();
   const face=await pinned(repo+path);
   const glyphs=name==='micro'?fromTTF(await face.arrayBuffer()):fromBDF(await face.text(),letters);

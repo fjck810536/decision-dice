@@ -35,7 +35,7 @@ export function active(s,id){
 
 // Lock the gesture after the initial slop. A tangent on the rim follows the
 // shaft, while a stroke starting on the handle advances by CSS pixels.
-export function grip(rect,startX,startY,stride){
+export function grip(rect,startX,startY,stride,detents=7){
   const x0=rect.left+rect.width/2,y0=rect.top+rect.height/2;
   const sx=(startX-x0)*2/rect.width,sy=(startY-y0)*2/rect.height;
   let angle=Math.atan2(sy,sx),travel=0,steps=0,axis;
@@ -50,7 +50,7 @@ export function grip(rect,startX,startY,stride){
       }
       if(axis==='arc'){
         const a=Math.atan2((y-y0)/rect.height,(x-x0)/rect.width);
-        travel+=Math.atan2(Math.sin(a-angle),Math.cos(a-angle))*7/(2*Math.PI);
+        travel+=Math.atan2(Math.sin(a-angle),Math.cos(a-angle))*detents/(2*Math.PI);
         angle=a;
       }else travel=(axis==='x'?dx:-dy)/stride;
       const offset=travel-steps;
@@ -69,7 +69,7 @@ export function movement(s){
   return (now,p)=>{
     const dt=Math.min(64,Math.max(0,now-last));
     last=now;
-    const on=canRoll(s);
+    const on=canRoll(s)&&!s.blocked;
     let changed=false;
     if(on!==power){
       power=on;energized=now;from=s.heat;changed=true;

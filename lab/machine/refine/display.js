@@ -9,7 +9,7 @@ const glass={
 };
 // Keep the electrodes dark while changing the brightness of the reflector.
 // The two tints have similar relative luminance at the same drive level.
-function nightLCD({tint,lcd}){
+export function nightLCD({tint,lcd}){
   const t=tint/100;
   const channel=(a,b)=>Math.round((a+(b-a)*t)*lcd/100);
   const r=channel(168,108),g=channel(182,195),b=channel(138,161);
@@ -18,7 +18,7 @@ function nightLCD({tint,lcd}){
   return {bg:plate(.94),strip:plate(1.15),ink:'#040b07',dim:'#0d1a11',ghost:plate(.87)};
 }
 const segments=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
-function digits(p,value,x,y,places,c){
+export function digits(p,value,x,y,places,c){
   const text=String(value).padStart(places,' ');
   // The small break at each junction is part of the electrode.
   const h=[[2,0],[14,0],[11,3],[5,3]];
@@ -130,7 +130,7 @@ function page(p,s,c,tube){
 
 // Spread light one texel outside the lit phosphor. Keep the hot core intact.
 // LCD glass only has an edge falloff and a little light leaking along the seal.
-function expose(p,tube,lit,scan){
+export function expose(p,tube,lit,scan){
   const pixels=p.ctx.getImageData(0,0,p.w,p.h),out=pixels.data;
   const src=tube?out.slice():out;
   for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){

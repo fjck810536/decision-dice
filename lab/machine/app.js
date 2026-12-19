@@ -1,4 +1,5 @@
 import {studio} from './render.js';
+import {GeometryRegistry} from '../../src/dice/geometry-registry.js';
 import {signed} from './print.js';
 import {createTake,release} from '../take.js';
 import {SessionState} from '../../src/state/session-state.js';
@@ -51,7 +52,7 @@ const prefs=tuning($('#panel'),()=>{dirty=true;},notice);
 const model=studio(()=>{
   $('#loading').hidden=false;
   $('#loading').textContent='顯示器中斷，請重新整理。';
-},finish);
+},finish,new GeometryRegistry());
 const showing=()=>mode==='all'?profiles:[mode];
 const reviewing=()=>['rolling','individual','sum','printing','result'].includes(state.phase);
 const canSeek=()=>!!take?.result&&(reviewing()||(refined&&state.phase==='setup'));

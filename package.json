@@ -16,6 +16,8 @@
     "refine:phone": "node tools/preview.mjs --refine --phone",
     "controls": "node tools/preview.mjs --controls",
     "controls:phone": "node tools/preview.mjs --controls --phone",
+    "desk": "node tools/preview.mjs --desk",
+    "desk:phone": "node tools/preview.mjs --desk --phone",
     "test:lab": "playwright test --config lab/playwright.config.js",
     "test": "node --test tests/*.test.js",
     "test:ui": "playwright test",

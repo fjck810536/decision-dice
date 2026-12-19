@@ -27,7 +27,7 @@ void main(){
 
 // One WebGL scene for all profiles, one offscreen target. The original physics
 // context only supplies die geometry and transform snapshots to this scene.
-export function studio(onLost,finish){
+export function studio(onLost,finish,registry){
   const gl=new T.WebGLRenderer({antialias:false,alpha:false});
   gl.domElement.addEventListener('webglcontextlost',onLost);
   gl.setPixelRatio(1);
@@ -35,7 +35,7 @@ export function studio(onLost,finish){
   gl.shadowMap.type=T.BasicShadowMap;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.2,100);
   const snap={value:new T.Vector3(1,1,0)};
-  const hardware=buildMachine(scene,snap,finish);
+  const hardware=finish?.room?finish.room(scene,snap):buildMachine(scene,snap,finish,registry);
   const hemi=new T.HemisphereLight(0xb9d7ea,0x7a4933,1.14);
   scene.add(hemi);
   const sun=new T.DirectionalLight(0xffd79a,2.5);

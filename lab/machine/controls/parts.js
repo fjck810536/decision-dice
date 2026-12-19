@@ -38,7 +38,7 @@ function lensMould(){
   return g;
 }
 
-export function panel({body,hood,group,mesh,box,cyl,cast,label,mat,control,texture,controls}){
+export function selectorParts({body,hood,group,box,cyl,cast,label,mat,control,controls},choice=false){
   const brass=mat(0x997244,{specular:0xb48e5c,shininess:18});
   const ivory=0xf9cc7d;
   // A ridged two-stop slide, lettering on the stationary part.
@@ -49,7 +49,7 @@ export function panel({body,hood,group,mesh,box,cyl,cast,label,mat,control,textu
   const handle=group(mode,-.51,.26,0);
   box(handle,0,.05,0,1.02,.32,.81,0x28251f);
   for(let i=-2;i<=2;i++)box(handle,i*.17,.23,0,.095,.065,.68,i?0x786349:new T.MeshBasicMaterial({color:ivory}));
-  const type=sticker('單擲 混擲','#2c1f11','#d6b580','terminal');
+  const type=sticker(choice?'骰子 滾輪':'單擲 混擲','#2c1f11','#d6b580','terminal');
   const sign=label(mode,0,.055,-.915,2.71,.73,type);
   sign.material.emissiveMap=sign.material.map;
   sign.material.emissive.setHex(0x828270);
@@ -79,10 +79,12 @@ export function panel({body,hood,group,mesh,box,cyl,cast,label,mat,control,textu
   cyl(hub,0,.063,0,1.77,1.83,.16,brass,28);
   cyl(hub,0,.16,0,1.70,1.75,.08,0x241c17,28);
   const scale=art(144,144);
-  for(let i=0;i<7;i++){
-    const a=(i-3)*Math.PI*2/7;
+  const stops=choice?19:7;
+  for(let i=0;i<stops;i++){
+    const a=choice?(i-9)*Math.PI/12:(i-3)*Math.PI*2/7;
     const at=r=>[72+Math.sin(a)*r,72-Math.cos(a)*r];
-    scale.line(...at(50),...at(67),'#f5ce86',3);
+    scale.line(...at(choice&&i%3?57:50),...at(67),'#f5ce86',3);
+    if(choice)continue;
     for(const j of [-1,1]){
       const b=a+j*.145;
       scale.line(72+Math.sin(b)*59,72-Math.cos(b)*59,72+Math.sin(b)*66,72-Math.cos(b)*66,'#b99c63',2);
@@ -102,7 +104,18 @@ export function panel({body,hood,group,mesh,box,cyl,cast,label,mat,control,textu
   box(dial,0,1.105,-.19,.17,.03,1.56,new T.MeshBasicMaterial({color:ivory}),false);
   box(dial,0,1.075,-1.004,.17,.126,.064,ivory,false);
   control('dial',-3.68,2.89,7.14,3.54,3.54);
+  return s=>{
+    jewel.emissive.setHex(s.reading||['pool','details'].includes(s.phase)?0xffaf27:0);
+    handle.position.x=(s.lever-.5)*1.02;
+    dial.rotation.y=choice?-(s.turn-11)*Math.PI/12:-(s.turn-3)*Math.PI*2/7;
+    dial.position.y=-.06*(s.depth.dial||0);
+  };
+}
 
+export function panel(parts){
+  const {body,group,mesh,cyl,label,mat,control,texture}=parts;
+  const paintSelector=selectorParts(parts);
+  const brass=mat(0x997244,{specular:0xb48e5c,shininess:18});
   // The rim stays on the deck. Only the lens, lettering and its local light travel.
   const socket=group(body,3.68,2.04,7.03);
   cyl(socket,0,.04,0,1.739,1.82,.20,0x281916,28);
@@ -134,10 +147,7 @@ export function panel({body,hood,group,mesh,box,cyl,cast,label,mat,control,textu
     spill.distance=2.92*p.reach/100;
     spill.intensity=heat*5.6;
     legend.material.emissiveIntensity=.64+.35*s.heat;
-    jewel.emissive.setHex(['pool','details'].includes(s.phase)?0xffaf27:0);
-    handle.position.x=(s.lever-.5)*1.02;
-    dial.rotation.y=-(s.turn-3)*Math.PI*2/7;
-    dial.position.y=-.06*(s.depth.dial||0);
+    paintSelector(s);
   }
   return {legend,paint};
 }
