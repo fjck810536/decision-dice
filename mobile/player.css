@@ -1,0 +1,7 @@
+/* The artwork is touchable. Text editing belongs to the name sheet. */
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body[data-touch] :is(button,summary):focus{outline:none}
+body:not([data-touch]) :is(button:not([data-enter]),summary):focus-visible{
+  outline:2px solid #bef6a7;outline-offset:-3px
+}

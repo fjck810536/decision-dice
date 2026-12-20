@@ -6,6 +6,10 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "web": "npm run build:site && vite preview --host 127.0.0.1 --outDir dist/site",
+    "build:site": "npm run player && node tools/web/build.mjs",
+    "test:site": "node tools/web/test.mjs",
+    "test:entry": "node tools/mobile/test-entry.mjs",
     "player": "node tools/mobile/player.mjs",
     "test:player": "npm run player && node tools/mobile/test-player.mjs",
     "sound": "node tools/preview.mjs --sound",
@@ -37,7 +41,7 @@
     "test:lab": "playwright test --config lab/playwright.config.js",
     "test": "node --test tests/*.test.js",
     "test:ui": "playwright test",
-    "test:public": "PREVIEW_URL=https://fjck810536.github.io/decision-dice/ playwright test",
+    "test:public": "node tools/web/test.mjs --public",
     "check": "npm test && npm run test:ui",
     "publish:preview": "node tools/publish.mjs"
   },
@@ -46,6 +50,7 @@
     "cannon-es": "0.20.0",
     "es-module-lexer": "3.0.6",
     "esbuild": "0.27.7",
+    "pngjs": "5.0.0",
     "qrcode": "1.5.4",
     "three": "0.179.1",
     "vite": "8.4.4"

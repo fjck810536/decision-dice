@@ -4,6 +4,14 @@
 
 這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
 
+## 3.0.1 · 加到 iPhone 主畫面
+
+1. 用 Safari 開啟[擲骰與選擇](https://fjck810536.github.io/decision-dice/)，點分享，選「加入主畫面」。
+2. 開啟「打開為網頁 App」並點「加入」。舊版 iOS 沒有這個開關時，直接加入即可。
+3. 從主畫面圖示連網開一次。左上「選單」的操作說明顯示「已可離線使用」後就可以斷網。這個圖示不需要開發簽署。清掉網站資料或系統回收儲存空間後，請再連網開啟一次。
+
+這一版使用四輪定案的[機械聲音](docs/mobile.md)。手機直向滑動桌面可以換機，點上方液晶可選骰型，點紙條看明細。加入主畫面的步驟見 [Apple 說明](https://support.apple.com/zh-tw/guide/iphone/iphea86e5236/ios)及[網頁版驗收](docs/web-app.md)。
+
 ## 實驗分支 · 映像管封面 2.9
 
 執行 `npm run cover -- --finish`，手機用 `npm run cover:phone -- --finish`。[試玩 E2](http://127.0.0.1:5183/lab/machine/cover/?preset=e2) · [三格線稿與陰極厚字](http://127.0.0.1:5183/lab/machine/cover/?preset=e2&wire=1&depth=4) · [E0 原調校](http://127.0.0.1:5183/lab/machine/cover/?tools=1&preset=e0)。點液晶選骰，拖動骰盤或鼓輪換機。握把、桿身、滑槽都能下拉，卡住後放開抽選。結算時可點「看結果」直接出單。[操作和比較圖](docs/finish.md)收錄三款入口、三種玻璃、混合骰與同拍比較連結。
@@ -50,7 +58,7 @@
 
 雙擊 [設計實驗室.command](設計實驗室.command) 或執行 `npm run lab`。電腦上可並排操作舊店決策器與私人軟體，兩邊共用同一次物理擲骰。手機請用 [實驗室手機版.command](實驗室手機版.command) 或 `npm run lab:phone`。
 
-在 [設計準則與試玩方式](docs/ui-lab.md) 查看調校項目、元件用法與素材來源。用 `npm run test:lab` 驗證候選版。兩款都保留在 `experiment/ui-lab-v1`，公開試玩連結仍是原版。
+在 [設計準則與試玩方式](docs/ui-lab.md) 查看調校項目、元件用法與素材來源。用 `npm run test:lab` 驗證候選版。兩款都保留在 `experiment/ui-lab-v1`，公開試玩連結提供無開發工具的玩家版。
 
 ## 在這台 Mac 上試玩
 
@@ -63,40 +71,45 @@
 
 手機模式會將開發伺服器開放給該區網，請避免在公共網路使用。若掃碼連不上，確認沒有使用會隔離裝置的訪客網路。若 Mac 有多個網路介面，可用 `PHONE_IP=你的區網IP npm run phone` 指定其中一個本機私有 IPv4 位址。
 
-網頁從 jsDelivr 載入固定版本的 Three.js 與 cannon-es，首次預覽需連網。請用上面的網址或捷徑開啟，直接雙擊 HTML 會受瀏覽器模組載入限制。
+傳統 M6 預覽從 jsDelivr 載入固定版本的 Three.js 與 cannon-es，首次預覽需連網。請用上面的網址或捷徑開啟，直接雙擊 HTML 會受瀏覽器模組載入限制。
 
 ## 在另一台 Mac 恢復環境
 
 使用 Node.js 22.12 以上、npm、Git、GitHub CLI 與 Google Chrome。以下指令適用於新目錄。
 
 ```sh
-git clone --branch dev/mac-workbench https://github.com/fjck810536/decision-dice.git
+git clone --branch main https://github.com/fjck810536/decision-dice.git
 cd decision-dice
 npm ci
 npx playwright install webkit
-npm run dev
+npm run web
 ```
 
 ## 開發與測試
 
 | 指令 | 功能 |
 | --- | --- |
-| `npm run dev` | 本機預覽，預設使用 5173 埠。 |
+| `npm run web` | 建置並在本機開啟同一份主畫面網頁 App，終端機會顯示網址。 |
+| `npm run build:site` | 產生 `dist/site/` 的 Pages 成品與 `dist/player/` 的手機內嵌版。 |
+| `npm run test:site` | 在本機驗證 Pages 子路徑、離線快取和重開後實際操作。 |
+| `npm run test:player` | 驗證手機包的音效和純玩家介面。 |
+| `npm run test:entry` | 量測建置後玩家包的繪圖與音訊預備工作。 |
+| `npm run dev` | M6 本機預覽，預設使用 5173 埠。 |
 | `npm run phone` | 區網預覽及 QR Code，預設使用 5174 埠。 |
 | `npm test` | 測試骰值、選項分配、滾輪、狀態與發布檔案清單。 |
 | `npm run test:ui` | 使用獨立的 4173 埠，以 Chrome 和 WebKit 模擬手機觸控操作。 |
 | `npm run check` | 執行上述兩組測試。 |
-| `npm run test:public` | 直接對公開網址執行相同的手機操作測試。 |
+| `npm run test:public` | 核對已部署版本，在兩個瀏覽器斷網後重新開啟並遊玩。 |
 
 本機和公開版的截圖分別存於 `test-results/local/` 與 `test-results/public/`，下一次同類測試會更新。若測試失敗，使用 `npx playwright show-trace 路徑/trace.zip` 檢查操作紀錄。WebKit 模擬通過後仍需在 iPhone 上確認手感、安全區與瀏覽器工具列。
 
 ## 備份與手動發布
 
-日常開發在 `dev/mac-workbench` 分支進行。確認差異、提交後用 `git push` 備份。此 repo 是公開的，提交前請確認沒有個資或密鑰。一般推送工作分支不會更新試玩網站。
+日常開發沿用 `experiment/ui-lab-v1`，驗收後再將選定版本整合到 `main`。確認差異、提交後用 `git push` 備份。此 repo 是公開的，提交前請確認沒有個資或密鑰。一般推送工作分支不會更新試玩網站。
 
-1. 執行 `npm run publish:preview -- --dry-run` 只列出發布檔案。
+1. 執行 `npm run publish:preview -- --dry-run` 建置並列出發布檔案，不會上傳。
 2. 指定要更新公開版時，確認 `gh auth status` 已登入，執行 `npm run publish:preview`。指令會檢查工作區乾淨且已備份，再跑完整測試。
-3. 指令從已提交的 `index.html` 追蹤 CSS、素材及模組，原樣發布到獨立的 `gh-pages` 分支。這個流程不需要編譯，也不會合併 PR 或更新 `main`。
+3. 發布指令核對目前內容與遠端 `main` 一致，從 `dist/site/` 只取八個發布檔到 `gh-pages`，不會上傳工作目錄、調校頁或安裝包。原始碼根目錄的 `index.html` 保留 M6 相容性測試。
 4. 等 [Pages 部署](https://github.com/fjck810536/decision-dice/actions) 成功後，執行 `npm run test:public`，並在 iPhone Safari 開啟試玩網址。
 
 如需回復舊版，在工作分支以 `git revert` 撤銷指定修改，重新備份並發布。每次更新都會保留發布歷史。

@@ -398,5 +398,32 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 window.addEventListener('resize',invalidate);
-if(edition?.ready)await edition.ready();
-notify();draw();requestAnimationFrame(tick);
+
+if(import.meta.env.PLAYER_ONLY){
+  // The remote lab still loads geometry on demand. The player already ships
+  // these modules locally. No DiceEngine, throw or random outcome is created.
+  audio.prepare();
+  const {prepareTransition}=await import('../../sound/foley.js');
+  await Promise.all([edition.ready(),prepareTransition(),finish.specimens()]);
+  notify();
+  table.choice.hideSample=table.choice.mixed;
+  draw();
+  const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  const scratch=document.createElement('canvas');
+  // The arrival and both travelling directions use different light counts
+  // and materials. Draw them once offscreen without moving the real table.
+  for(const position of [0,.15,.5,.85,1]){
+    await nextFrame();
+    model.view(0,profile.camera);
+    model.draw(scratch,{...profile,variant:'a'},{...table,position,overview:0,home:false});
+  }
+  await nextFrame();
+  draw();
+  edition.primeCover(rows[visible()[0]].canvas);
+  await nextFrame();
+  last=performance.now();
+}else{
+  if(edition?.ready)await edition.ready();
+  notify();draw();
+}
+requestAnimationFrame(tick);

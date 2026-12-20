@@ -34,6 +34,16 @@ function prepare(){
   });
 }
 export const ready=()=>preparing;
+
+// Warm the background dice, type and CRT compositor on the actual GPU.
+// Use the wire screen as a curtain and keep the title clock at zero.
+export function primeCover(source){
+  const time=elapsed;
+  elapsed=1600;
+  compose(panes[0],p,source,1);
+  elapsed=time;
+  compose(panes[0],p,source,1);
+}
 export const duration=()=>p.push;
 
 let elapsed=0,paused=false,compare=false,moving=false,hover=-1,pick;
@@ -89,6 +99,7 @@ export function bind(api){
   const audio=import.meta.env.PLAYER_ONLY?'sample':new URLSearchParams(location.search).get('audio');
   selectSound(['classic','synth'].includes(audio)?audio:'sample',enhanced,api.mechanics?.reel,!!api.mechanics?.watch);
   quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,
+    status:import.meta.env.PLAYER_ONLY?$('#offline'):null,
     credits:import.meta.env.PLAYER_ONLY?$('#recordings').textContent.split('\n'):null,
     additionalHints:enhanced()?[
     '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把',
@@ -233,7 +244,7 @@ function compose(ctx,settings,source,alpha){
     const a=face==='c'?beat(elapsed,1300+i*130,1470+i*130):1;
     ctx.globalAlpha=alpha*a;
     if(letters[entry])phosphor(ctx,settings,i,x,shot.y,shot.levels[i],pressed===i,
-      entries[i].matches(':focus-visible'));
+      entries[i].matches(':focus-visible')&&!document.body.hasAttribute('data-touch'));
     else entrance(ctx,entry,i,on,x,shot.y);
   });
   ctx.restore();

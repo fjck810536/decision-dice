@@ -53,6 +53,11 @@ for(const kind of [chromium,webkit]){
     await state('home');
     await p.waitForTimeout(1600);await shot('home');
     assert.equal(await p.locator('aside,#play,#compare,#versions,#inspector').count(),0);
+    await p.keyboard.press('Tab');
+    // Mobile WebKit may send Tab to browser chrome. Exercise keyboard
+    // modality independently of the browser's full keyboard access setting.
+    await p.locator('#menu').focus();
+    assert.equal(await p.locator('#menu').evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
     await tap('#menu');await p.waitForSelector('dialog[open]');
     assert(!/開發工具/.test(await p.locator('dialog[open]').innerText()));
     await tap('.credits summary');
@@ -91,8 +96,18 @@ for(const kind of [chromium,webkit]){
       assert.equal(await p.locator('#shop').getAttribute('data-history'),name==='choice'?'1':'2');
     }
     await control('paper');await p.waitForSelector('dialog[open]');
+    const receipt=p.locator('.sheet');
+    await receipt.evaluate(node=>node.closest('.stack').getAnimations()[0]?.finished);
+    assert.equal(await receipt.evaluate(node=>getComputedStyle(node).userSelect),'none');
+    const rect=await receipt.boundingBox();
+    await p.mouse.move(rect.x+15,rect.y+35);
+    await p.mouse.down();
+    await p.mouse.move(rect.x+rect.width-15,rect.y+rect.height-25,{steps:8});
+    await p.mouse.up();
+    assert.equal(await p.evaluate(()=>String(getSelection())), '');
     assert((await take()).length>=4,'F3');
     await tap('.reader .return');await p.waitForSelector('dialog[open]',{state:'hidden'});
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none');
     await control('fire');await p.waitForSelector('#resultNow',{timeout:30000});
     await p.touchscreen.tap(7,8);
     await p.waitForSelector('#shop[data-phase=result]',{timeout:800});

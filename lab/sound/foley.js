@@ -37,6 +37,16 @@ export function selectSound(id,active=()=>true,reels,physical=false){
     };
   }
 }
+// Safari permits decoding in an offline context before a user gesture.
+export async function prepareTransition(){
+  if(!pending)return;
+  const bytes=await pending;
+  if(bytes){
+    const offline=new OfflineAudioContext(1,128,48000);
+    buffer=await offline.decodeAudioData(bytes);
+    pending=null;
+  }
+}
 export async function ready(){
   const ctx=engine.context;
   if(!ctx||mode==='classic'||!enabled())return;
@@ -48,7 +58,7 @@ export async function ready(){
     const trim=ctx.createGain();trim.gain.value=.32;
     mix.connect(trim);trim.connect(target);
   }
-  if(mode==='sample'&&!loading){
+  if(mode==='sample'&&!buffer&&!loading){
     loading=pending.then(bytes=>bytes&&ctx.decodeAudioData(bytes.slice(0))).then(b=>{buffer=b;}).catch(()=>{buffer=null;});
   }
   return loading;

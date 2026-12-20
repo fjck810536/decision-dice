@@ -42,7 +42,7 @@ const section=(start,end)=>{
   if(a<0||b<0)throw Error(start);
   return original.slice(a,b);
 };
-const css=(await Promise.all(['../quiet/quiet.css','cover.css','../../kit/thermal.css'].map(s=>read(cover+s)))).join('\n');
+const css=(await Promise.all(['../quiet/quiet.css','cover.css','../../kit/thermal.css','../../../mobile/player.css'].map(s=>read(cover+s)))).join('\n').replaceAll('1px dashed #bef6a7','none');
 const licenses=await Promise.all(['node_modules/three/LICENSE','node_modules/cannon-es/LICENSE','lab/machine/type/press-OFL.txt','lab/machine/type/micro-OFL.txt','lab/machine/type/terminal-OFL.txt','lab/sound/CREDITS.md'].map(async f=>f+'\n'+await read(f)));
 const doc=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -56,10 +56,15 @@ ${section('<body data-cover','<aside')}
 <script>
 const wire=document.getElementById('wire'),frame=document.getElementById('frame'),next=document.getElementById('nextDie'),dice=next.querySelectorAll('[data-die]');
 frame.inert=true;
+const editable=target=>target instanceof Element&&target.closest('input,textarea,[contenteditable="true"]');
+document.addEventListener('selectstart',event=>{if(!editable(event.target))event.preventDefault();});
+document.addEventListener('contextmenu',event=>{if(!editable(event.target))event.preventDefault();});
+document.addEventListener('pointerdown',()=>document.body.setAttribute('data-touch',''),true);
+document.addEventListener('keydown',()=>document.body.removeAttribute('data-touch'),true);
 let n=0;
 next.onclick=()=>{dice[n].classList.remove('on');n=(n+1)%dice.length;dice[n].classList.add('on');next.setAttribute('aria-label',dice[n].dataset.die+'，點一下切換骰子');};
 function failed(){if(!wire.hidden){next.textContent='無法啟動，輕點重試';next.onclick=()=>location.reload();}}
-window.addEventListener('error',failed);
+window.addEventListener('error',event=>{if(event.target===window||event.target?.tagName==='SCRIPT')failed();},true);
 window.addEventListener('unhandledrejection',failed);
 </script>
 <script type="text/plain" id="recordings">${audio.credits.join('\n')}</script>
@@ -68,7 +73,7 @@ ${js}
 document.getElementById('wire').hidden=true;
 document.getElementById('frame').inert=false;
 </script><script type="text/plain" id="credits">${licenses.join('\n\n')}</script></body></html>`;
-for(const term of ['<aside','開發工具','封面調校','重播進場','data-preset=','cdn.jsdelivr.net','?tools=','封面版本','調校項目','near-config','near-ready','near-trace','mechanism','盲聽比較','分層試音','偏好紀錄']){
+for(const term of ['<aside','開發工具','封面調校','重播進場','data-preset=','cdn.jsdelivr.net','?tools=','封面版本','調校項目','near-config','near-ready','near-trace','mechanism','盲聽比較','分層試音','偏好紀錄','dashed #']){
   if(doc.includes(term))throw Error('Unexpected player content '+term);
 }
 await writeFile(output+'/index.html',doc);
