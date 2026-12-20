@@ -1,49 +1,760 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c0d0b">
-  <title>擲骰與選擇障礙輔助裝置</title>
-  <link rel="stylesheet" href="./src/styles.css">
-  <link rel="stylesheet" href="./src/choice.css">
-  <link rel="stylesheet" href="./src/result/result-sequencer.css">
-  <link rel="stylesheet" href="./src/result/settlement-presenter.css">
-  <link rel="stylesheet" href="./src/system-controls.css">
-  <link rel="stylesheet" href="./src/mobile-interaction.css">
-  <link rel="stylesheet" href="./src/formal-ui.css">
-  <link rel="stylesheet" href="./src/p0-roll-stage.css">
-  <link rel="stylesheet" href="./src/dice-art-director.css">
-  <link rel="stylesheet" href="./src/home-art-director.css">
-  <link rel="stylesheet" href="./src/dice-preview.css">
-  <link rel="stylesheet" href="./src/boot-loading.css">
-  <link rel="stylesheet" href="./src/armed-chassis.css">
-  <link rel="stylesheet" href="./src/home-mode-hardware.css">
-  <link rel="stylesheet" href="./src/settlement-stage.css">
-  <link rel="stylesheet" href="./src/system-chassis.css">
-  <link rel="stylesheet" href="./src/interface-cleanup.css">
-  <link rel="stylesheet" href="./src/choice-instrument-console.css">
-  <link rel="stylesheet" href="./src/dice-setup-console.css">
-  <link rel="stylesheet" href="./src/macro-chassis-home.css">
-  <link rel="stylesheet" href="./src/home-cabinet-composition-v2.css">
-  <link rel="stylesheet" href="./src/macro-chassis-function.css">
-  <link rel="stylesheet" href="./src/setup-commit-hardware.css">
-  <link rel="stylesheet" href="./src/dice-stage-readout.css">
-</head>
-<body>
-  <div class="boot-loader" id="boot-loader" aria-live="polite" aria-label="裝置啟動中">
-    <div class="boot-loader-inner">
-      <div class="boot-d20" aria-hidden="true"></div>
-      <div class="boot-copy">
-        <strong>INITIALIZING DEVICE</strong>
-        <span>DECISION AUXILIARY SYSTEM / BOOT</span>
-      </div>
-      <div class="boot-track" aria-hidden="true"></div>
-    </div>
-  </div>
-  <main id="app" class="app-shell home-view"></main>
-  <div class="orientation-block">目前僅支援直向使用</div>
-  <noscript>此裝置需要 JavaScript 才能運作。</noscript>
-  <script type="module" src="./src/app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050606">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; connect-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'self' 'unsafe-inline'; media-src blob: data:">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="擲骰與選擇">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="轉旋鈕、擲骰子、拉桿抽選。把這兩台機器加入主畫面，離線也能玩。">
+<title>擲骰與選擇障礙輔助裝置</title><style>*{box-sizing:border-box}
+[hidden],figcaption{display:none!important}
+:root{background:#070b09;color:#92d999;color-scheme:dark}
+body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body:has(aside:not([hidden])){--tools:48px}
+button,a{border:0;border-radius:0;padding:0;background:none;cursor:pointer;color:inherit;min-width:44px;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:none;outline-offset:-1px}
+#frame{position:relative;flex:none;width:min(100%,max(320px,(100svh - var(--tools,0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*2/3),750px);aspect-ratio:2/3;isolation:isolate;box-shadow:0 0 55px #0009}
+#shop,figure,.glass,.glass canvas{display:block;margin:0;width:100%;height:100%;position:absolute;inset:0}
+.glass{touch-action:pan-y pinch-zoom}
+.glass .enlarge{image-rendering:pixelated}
+.glass button{position:absolute;transform:translate(-50%,-50%);touch-action:none}
+.glass button:disabled{pointer-events:none}
+#frame>button{position:absolute}
+#cross{top:.4%;padding:0 12px}
+#files{width:max(44px,11%);height:25%;top:12.5%;touch-action:none}
+
+#shop[data-station=choice]~:is(#cross,#files){left:0}
+#shop[data-station=dice]~:is(#cross,#files){right:0}
+#frame.moving button{opacity:0;pointer-events:none}
+#menu,#mute{bottom:0;padding:0 13px}
+#menu{left:0}
+#mute{right:0}
+#notice,#loading{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#loading{background:#070b09;padding:12px;width:min(100%,280px);image-rendering:pixelated}
+#loading:has(a){pointer-events:auto;font:16px/1.7 system-ui}
+#loading a{display:block;text-decoration:underline}
+#notice{bottom:8%;background:#050c07e8;max-width:98%;width:max-content;transition:opacity .18s,translate .2s;opacity:0;translate:0 5px}
+#notice.on{padding:4px 9px;opacity:1;translate:0}
+#source{position:fixed;visibility:hidden;left:-10000px;width:360px;height:360px;pointer-events:none}
+aside{display:flex;align-items:center;justify-content:center;gap:1px;color:#b4bdb8;font:13px/1.2 system-ui;height:48px}
+aside strong{padding:0 7px}
+aside button,aside a{font:inherit;display:grid;place-items:center;text-decoration:none}
+aside button[aria-pressed=true]{background:#21382b;color:#c7f7be}
+aside button:disabled{opacity:.4}
+@media(max-width:350px){aside strong{display:none}}
+@media(min-width:600px) and (min-height:850px){
+ #cross{scale:1.5;transform-origin:top left;top:1%}
+ #shop[data-station=dice]~#cross{transform-origin:top right}
+ #menu,#mute{bottom:1.2%}
+}
+
+:root{background:#050606;color:#cbcabc}
+#frame{background:black;box-shadow:none;outline:none}
+#prints{position:absolute;inset:0;display:flex;pointer-events:none}
+#prints canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#frame>[data-enter]{padding:0;top:var(--top);left:var(--left);width:var(--width);height:var(--height);touch-action:manipulation}
+#frame>button:focus-visible{outline-offset:-3px}
+#shop[data-stop=home]{pointer-events:none}
+#shop[data-stop=home]~#menu canvas{filter:grayscale(1);opacity:.64}
+#shop[data-stop=home]~#menu:hover canvas{opacity:1}
+#frame #cross{width:45%;height:9.3%;top:0;scale:none;transform:none;padding:0;font-size:0;color:transparent}
+#frame #files{width:max(44px,12.5%);top:9.35%;height:28%}
+#loading{background:#000}
+#frame .skip{position:absolute;inset:0;width:100%;height:55%}
+body:has(aside:not([hidden])){--tools:138px}
+aside{color:#ccc9bd;display:flex;align-items:stretch;flex-direction:column;justify-content:start;height:var(--tools);width:min(100%,560px);padding:0 6px;background:#101312;overflow:auto;gap:0;overscroll-behavior:contain}
+aside header,#versions,#actions,.quick{display:flex;align-items:center;min-height:44px;gap:3px}
+aside header{font-size:15px;letter-spacing:.12em}
+#restore{margin-left:auto}
+aside button{min-height:44px;flex:1;padding:0 3px;white-space:nowrap}
+aside button:enabled:hover{color:#fff;background:#2d332f}
+aside header button{flex:0 0 auto;font-size:13px}
+aside button[aria-pressed=true]{background:#283731;box-shadow:inset 0 -2px #e29268;color:#f6ecd1}
+#clock{font:12px ui-monospace,monospace;color:#9ea89e;min-width:57px;text-align:right}
+#actions{border-block:1px solid #282b28}
+#controls{display:flex;gap:6px;min-height:47px;align-items:center}
+#topic{width:102px}
+#inspector{min-width:0;flex:1}
+aside fieldset{border:0;padding:0;min-width:0;margin:0;display:flex;gap:12px;overflow:auto}
+aside legend,.quick{display:none}
+aside label{min-height:44px;display:flex;align-items:center;gap:8px;flex:0 0 97%;white-space:nowrap}
+aside label>span{min-width:66px}
+aside input,aside select{border:none;background:#1b211f;color:#c4d4c9;font:inherit;accent-color:#e3b38b;height:44px;margin:0}
+aside input[type=range],aside label select{min-width:44px;flex:1;width:44px}
+aside input[type=checkbox]{width:22px}
+aside output{font-variant-numeric:tabular-nums;min-width:43px;text-align:right}
+@media(min-width:920px) and (min-height:640px){
+  body:has(aside:not([hidden])){--tools:0px;flex-direction:row;gap:22px}
+  body:has(aside:not([hidden])) #frame{max-width:calc(100vw - 360px)}
+  aside{width:320px;height:auto;max-height:96svh;padding:4px 12px 12px}
+  #topic{display:none}
+  #controls{display:block;overflow:auto;min-height:0;scrollbar-width:thin}
+  aside fieldset{display:block;border-top:1px solid #353632;margin:10px 0;overflow:visible}
+  aside legend{display:block;color:#e1b08b;padding:6px 14px 6px 0;font-size:12px;letter-spacing:.12em}
+  .quick{display:flex}
+  aside label{min-height:36px}
+  aside input,aside select{height:34px}
+}
+@media(min-width:640px) and (min-height:640px){
+  body.comparing:has(aside:not([hidden])) #frame{width:min(calc(100vw - 360px),182svh);aspect-ratio:2/1;margin-bottom:24px}
+  .comparing #shop{width:33.3333%;opacity:0}
+  .comparing #prints button{pointer-events:auto;position:relative;width:33.3333%;height:100%;overflow:visible}
+  .comparing #prints button:focus-visible{outline-offset:-2px}
+  .comparing #prints button:hover{box-shadow:inset 0 -2px #cca58a}
+  .comparing #prints button span{position:absolute;top:100%;left:0;right:0;font:13px/24px system-ui;letter-spacing:.08em;color:#bbbeac}
+}
+@media(min-width:640px) and (max-width:919px) and (min-height:640px){
+  body.comparing:has(aside:not([hidden])) #frame{width:min(100%,(100svh - 170px)*2)}
+}
+@media(max-width:639px),(max-height:639px){#compare{display:none}}
+@media(pointer:coarse){aside label,aside input,aside select{min-height:44px}}
+
+#shop[data-stop=home]~#menu.raised{bottom:auto;top:0}
+#prints button canvas{pointer-events:none}
+@media(max-width:919px),(max-height:639px){
+  aside{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 44px 48px}
+  aside header{grid-column:2;grid-row:1;font-size:0}
+  aside header button{padding:0 1px}
+  #versions{grid-row:1;grid-column:1;font-size:12px}
+  #actions,#controls{grid-column:1/-1}
+  #actions{grid-row:2}
+  #controls{grid-row:3}
+
+  aside label>span{display:none}
+  aside label{flex:1}
+  #topic{width:42%}
+}
+
+@media(max-height:617px) and (orientation:portrait){
+  body:has(aside:not([hidden])) #frame:has([data-stop="home"]){width:calc((100svh - var(--tools) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*2/3)}
+}
+
+#shop[data-stop=home]~#menu{padding-inline:4px}
+body:has(#shop[data-stop=dice],#shop[data-stop=choice]) aside{height:auto;display:flex;flex-direction:row;justify-content:space-between}
+@media(max-width:919px),(max-height:639px){
+  body:has(aside:not([hidden])):has(#shop[data-stop=dice],#shop[data-stop=choice]){--tools:46px}
+}
+
+#series{width:138px;font:13px system-ui;cursor:pointer}
+@media(max-width:919px),(max-height:639px){
+  #series{width:clamp(48px,100vw - 272px,116px);font-size:12px}
+  #versions button[data-preset^="d"]{font-size:0}
+  #versions button[data-preset^="d"]:before{content:attr(data-preset);text-transform:uppercase;font:14px ui-monospace,monospace}
+  #versions{gap:0}
+  aside header{gap:0}
+  aside{padding-inline:2px}
+}
+
+/* The light behind each proof is a downsample of that proof. */
+#prints .spill,#prints .lines{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#prints .spill{filter:blur(21px);image-rendering:auto;z-index:-1}
+#prints .lines{background:linear-gradient(transparent 0 50%,#000 50% 100%);background-repeat:repeat-y}
+#prints,#prints button{isolation:isolate}
+.finish #frame>[data-enter]:focus-visible{outline:none}
+.finish #frame[data-focus=legacy]>[data-enter]:focus-visible{outline:none}
+@media(max-width:919px),(max-height:639px){
+  #versions button[data-preset^="e"]{font-size:0}
+  #versions button[data-preset^="e"]:before{content:attr(data-preset);text-transform:uppercase;font:14px ui-monospace,monospace}
+  .finish #topic{width:37%}
+}
+
+/* Keep browser pinch zoom while a single finger operates the table. */
+.finish .glass{touch-action:pinch-zoom}
+.finish #shop.tracking~:is(#menu,#files,#mute,#cross){pointer-events:none;opacity:0}
+/* Both targets reach beyond the portrait frame into the letterbox. */
+#frame:has(#resultNow:not([hidden])){z-index:3}
+#resultNow{inset:auto 25% 0;height:8%;z-index:5;touch-action:pinch-zoom}
+/* A filter on the button would re-anchor the fixed hit area on hover. */
+#resultNow.cue{filter:none}
+#resultNow.cue:is(:hover,:active,:focus-visible) canvas{filter:brightness(1.45) drop-shadow(0 0 2px #4ee58255)}
+#resultNow::before,#nextDie::before{content:"";position:fixed;inset:0}
+#enterCover{position:relative;z-index:1}
+#nextDie{touch-action:pinch-zoom}
+
+/* The three exposures are baked into the first response. */
+#wire{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;background:#050706;color:#bedf91}
+#nextDie{width:clamp(150px,42vw,204px);line-height:0}
+#nextDie svg{width:100%;display:block}
+#nextDie:active{color:#edffd4}
+#wire [data-die]:not(.on){display:none}
+#wire .turn path{animation:wire-turn .54s steps(1,end) infinite}
+#wire .turn path:nth-child(2){animation-delay:-.36s}
+#wire .turn path:nth-child(3){animation-delay:-.18s}
+@keyframes wire-turn{0%{opacity:1}33.333%,100%{opacity:0}}
+#wire .progress{height:44px;display:flex;gap:7px;align-items:center}
+#wire i{width:4px;height:4px;background:currentColor;opacity:.25;animation:wire-pulse .9s steps(1,end) infinite}
+#wire i:nth-child(2){animation-delay:.3s}
+#wire i:nth-child(3){animation-delay:.6s}
+@keyframes wire-pulse{0%{opacity:1}33.333%,100%{opacity:.25}}
+#wire:has(#enterCover:not([hidden])) .progress{display:none}
+#enterCover{width:90px;image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){
+  #wire .turn path,#wire i{animation:none}
+  #wire .turn path:not(:first-child){display:none}
+}
+
+.spoken{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cue{display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s,filter .14s;animation:light-up .19s steps(4)}
+.cue canvas,.reader canvas{display:block;image-rendering:pixelated;pointer-events:none}
+.cue canvas{filter:drop-shadow(0 1px #01160d) drop-shadow(0 0 2px #4ee58255)}
+[data-glow=g2] .cue canvas{filter:drop-shadow(0 0 2px #71ff7aaf) drop-shadow(0 0 6px #46fc7077)}
+[data-glow=g3] .cue canvas{filter:drop-shadow(-2px 1px #26d78644);transition:filter .32s steps(4)}
+[data-glow=g3] button.cue:active canvas{filter:drop-shadow(3px 0 #61ff7977);transition:none}
+.cue .pointer{transition:translate .17s steps(3)}
+button.cue:is(:hover,:active,:focus-visible):enabled{filter:brightness(1.45)}
+button.cue:is(:hover,:active,:focus-visible):enabled .left{translate:-4px 0}
+button.cue:is(:hover,:active,:focus-visible):enabled .right{translate:4px 0}
+button.cue:is(:hover,:active,:focus-visible):enabled .down{translate:0 3px}
+.cue:disabled{opacity:.3}
+.reader{position:fixed;inset:0 auto auto 0;width:100%;max-width:none;height:100dvh;max-height:none;border:none;padding:max(4px,env(safe-area-inset-top)) 0 max(4px,env(safe-area-inset-bottom));margin:0;background:none;overflow:hidden;overscroll-behavior:contain}
+.reader[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;perspective:900px}
+.reader::backdrop{background:#030904b8;backdrop-filter:blur(2px);animation:veil .2s ease-out}
+.reader.leaving::backdrop{opacity:0;transition:opacity .2s}
+.reader.leaving :is(.folio,.actions){opacity:0}
+.reader.leaving{pointer-events:none}
+.reader.leaving::backdrop{pointer-events:auto}
+.folio,.actions{display:flex;align-items:center;justify-content:center;gap:0 16px;flex-wrap:wrap;max-width:min(355px,100%);transition:opacity .17s}
+.folio:empty,.folio:has(.duplicate[hidden]){display:none}
+.folio button{gap:0}
+.actions button{padding:0 6px}
+.actions .message{flex-basis:100%}
+.actions .secondary:not(:hover,:focus-visible){opacity:.74}
+.stack{position:relative;min-height:0;max-width:calc(100% - 32px);perspective:680px;display:flex;flex-direction:column}
+.under,.sheet{background:#f2dfb4;padding:10px 12px 13px;box-shadow:0 2px 1px #442813,0 7px 17px #0204017a;image-rendering:pixelated;color:#352817}
+.under{position:absolute;inset:3px 0 -4px;rotate:-2deg;translate:3px 0;box-shadow:3px 2px 0 #a1885b,5px 4px 0 #c7ae89;overflow:hidden}
+.sheet{position:relative;width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y pinch-zoom;transform-origin:50% 80%}
+.sheet:focus{outline:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet .credits summary{display:block;cursor:pointer;min-height:44px}
+.sheet .credits summary::-webkit-details-marker{display:none}
+.sheet canvas,.under canvas{max-width:100%}
+.sheet::after{content:'';position:absolute;top:0;right:0;width:16px;height:16px;background:#b09169;clip-path:polygon(0 0,100% 100%,0 100%)}
+.entry{position:relative;display:block;min-height:44px}
+.entry .mirror,.entry input{position:absolute;inset:0 0 0 41px}
+.entry .mirror{display:flex;align-items:center}
+.entry input{width:calc(100% - 41px);height:44px;font:16px/1.5 sans-serif;appearance:none;border:none;border-radius:0;outline:none;color:#2a1c15;background:none;opacity:0;touch-action:manipulation}
+.entry:focus-within input{opacity:1;box-shadow:inset 0 -2px #944126}
+.entry:focus-within .mirror{visibility:hidden}
+@keyframes light-up{from{opacity:0}to{opacity:1}}
+@keyframes veil{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cue,.cue canvas,.cue .pointer,.reader::backdrop{animation:none!important;transition:none!important}}
+
+/* The artwork is touchable. Text editing belongs to the name sheet. */
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body[data-touch] :is(button,summary):focus{outline:none}
+body:not([data-touch]) :is(button:not([data-enter]),summary):focus-visible{
+  outline:2px solid #bef6a7;outline-offset:-3px
+}
+</style></head>
+<body data-cover data-home data-glow="g1">
+  <section id="frame" aria-label="雙機工作桌">
+    <h1 class="spoken">擲骰與選擇障礙輔助裝置</h1>
+    <main id="shop"></main>
+    <div id="prints" aria-hidden="true"></div>
+    <button data-enter="dice" aria-label="進入擲骰機" disabled></button>
+    <button data-enter="choice" aria-label="進入選擇機" disabled></button>
+    <button id="cross" hidden data-spatial></button>
+    <button id="files" aria-label="抽出存根夾"></button>
+    <button id="menu" class="cue" aria-label="操作說明與設定"></button>
+    <button id="mute" class="cue"></button>
+    <button id="resultNow" hidden aria-label="看結果"></button>
+    <div id="notice" role="status"></div>
+    <div class="spoken" role="status"><strong id="state"></strong> <span id="tip"></span></div>
+  </section>
+  
+<div id="source" aria-hidden="true"></div><div id="loading" hidden></div>
+<div id="wire"><button id="nextDie" aria-label="點一下切換骰子"><!-- wire:start --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><g data-die="D6" class="on"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M61 90h2M61 92h2M63 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M82 24 88 62M70 12 82 24M38 60 32 22M44 34 32 22M50 72 38 60M50 72 44 34M32 22 70 12M44 34 82 24M50 72 88 62"/><path d="M85 19 92 56M56 13 85 19M35 65 28 28M58 34 28 28M35 65 64 71M58 34 64 71M56 13 28 28M58 34 85 19M64 71 92 56"/><path d="M81 14 87 52M42 16 81 14M39 70 33 32M33 32 72 30M39 70 78 68M72 30 78 68M42 16 33 32M72 30 81 14M78 68 87 52"/></g></g>
+<g data-die="D8"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M61 90h2M65 90h2M61 92h2M63 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M55 10 71 53M71 53 93 33M55 10 93 33M65 74 71 53M65 74 93 33M55 10 27 51M27 51 65 74M27 51 71 53"/><path d="M55 10 86 47M83 29 86 47M55 10 83 29M65 74 86 47M55 10 34 37M37 55 34 37M55 10 37 55M37 55 65 74M37 55 86 47"/><path d="M55 10 94 40M65 74 94 40M26 44 65 74M55 10 26 44M53 56 26 44M55 10 53 56M53 56 65 74M53 56 94 40"/></g></g>
+<g data-die="D10"><path stroke-width="2" d="M49 88h2M51 88h2M49 90h2M53 90h2M49 92h2M53 92h2M49 94h2M53 94h2M49 96h2M51 96h2M59 88h2M57 90h2M59 90h2M59 92h2M59 94h2M57 96h2M59 96h2M61 96h2M65 88h2M67 88h2M69 88h2M65 90h2M69 90h2M65 92h2M69 92h2M65 94h2M69 94h2M65 96h2M67 96h2M69 96h2"/><g class="turn"><path d="M55 11 93 31M55 11 27 39M27 39 27 53M37 51 27 53M55 11 37 51M58 57 37 51M58 57 78 45M55 11 78 45M78 45 93 45M93 45 93 31M65 73 93 45M27 53 65 73M58 57 65 73"/><path d="M55 11 87 28M55 11 25 44M33 56 25 44M50 51 33 56M55 11 50 51M50 51 73 54M73 54 88 41M55 11 88 41M88 41 95 40M87 28 95 40M65 73 95 40M33 56 65 73M65 73 73 54"/><path d="M55 11 35 34M35 34 26 48M28 48 26 48M55 11 28 48M44 58 28 48M44 58 65 49M55 11 65 49M65 49 85 50M85 50 94 36M55 11 94 36M26 48 65 73M44 58 65 73M65 73 85 50"/></g></g>
+<g data-die="D20"><path stroke-width="2" d="M49 88h2M51 88h2M49 90h2M53 90h2M49 92h2M53 92h2M49 94h2M53 94h2M49 96h2M51 96h2M57 88h2M59 88h2M61 88h2M61 90h2M57 92h2M59 92h2M61 92h2M57 94h2M57 96h2M59 96h2M61 96h2M65 88h2M67 88h2M69 88h2M65 90h2M69 90h2M65 92h2M69 92h2M65 94h2M69 94h2M65 96h2M67 96h2M69 96h2"/><g class="turn"><path d="M37 55 66 34M38 19 66 34M38 19 37 55M66 34 73 10M38 19 73 10M48 16 73 10M48 16 38 19M38 19 26 44M37 55 26 44M66 34 94 40M73 10 94 40M37 55 72 68M66 34 72 68M47 74 26 44M47 74 37 55M72 68 94 40M72 68 82 65M82 65 94 40M47 74 72 68"/><path d="M54 56 79 29M43 21 79 29M54 56 43 21M68 8 79 29M43 21 68 8M35 21 68 8M43 21 35 21M35 21 26 50M43 21 26 50M54 56 26 50M79 29 94 34M68 8 94 34M54 56 85 63M79 29 85 63M52 76 26 50M54 56 52 76M85 63 94 34M52 76 85 63"/><path d="M72 53 86 23M52 22 86 23M52 22 72 53M59 7 86 23M59 7 52 22M59 7 28 27M52 22 28 27M36 55 28 27M52 22 36 55M36 55 72 53M72 53 92 57M86 23 92 57M36 55 61 77M61 77 72 53M34 61 28 27M36 55 34 61M61 77 92 57M34 61 61 77"/></g></g>
+<g data-die="D100"><path stroke-width="2" d="M45 88h2M47 88h2M45 90h2M49 90h2M45 92h2M49 92h2M45 94h2M49 94h2M45 96h2M47 96h2M55 88h2M53 90h2M55 90h2M55 92h2M55 94h2M53 96h2M55 96h2M57 96h2M61 88h2M63 88h2M65 88h2M61 90h2M65 90h2M61 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2M69 88h2M71 88h2M73 88h2M69 90h2M73 90h2M69 92h2M73 92h2M69 94h2M73 94h2M69 96h2M71 96h2M73 96h2"/><g class="turn"><path d="M34 15 59 36M14 30 34 15M14 30 9 40M13 40 9 40M13 40 34 15M26 48 13 40M26 48 41 43M34 15 41 43M41 43 54 46M54 46 59 36M34 61 54 46M34 61 9 40M34 61 26 48M78 25 106 33M78 25 61 50M66 59 61 50M75 54 66 59M78 25 75 54M75 54 92 55M92 55 103 44M78 25 103 44M103 44 111 42M106 33 111 42M94 67 111 42M66 59 94 67M92 55 94 67"/><path d="M34 15 57 33M9 33 34 15M11 43 9 33M21 42 11 43M21 42 34 15M21 42 36 48M36 48 51 42M34 15 51 42M51 42 59 43M57 33 59 43M34 61 59 43M34 61 11 43M34 61 36 48M78 25 99 32M78 25 62 54M73 60 62 54M85 52 73 60M85 52 78 25M85 52 101 51M101 51 108 39M78 25 108 39M108 39 110 38M99 32 110 38M94 67 110 38M73 60 94 67M94 67 101 51"/><path d="M34 15 51 30M9 37 34 15M17 46 9 37M31 43 17 46M31 43 34 15M31 43 46 48M46 48 57 39M34 15 57 39M57 39 59 39M51 30 59 39M34 61 59 39M34 61 17 46M34 61 46 48M78 25 64 46M64 46 63 57M67 55 63 57M78 25 67 55M82 58 67 55M82 58 95 48M78 25 95 48M95 48 108 46M108 46 109 35M78 25 109 35M63 57 94 67M82 58 94 67M94 67 108 46"/></g></g>
+<g data-die="D3"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M65 90h2M61 92h2M63 92h2M65 92h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M80 35 91 60M66 7 80 35M40 49 29 24M43 52 29 24M54 77 40 49M54 77 43 52M29 24 66 7M43 52 80 35M54 77 91 60"/><path d="M80 35 94 38M49 12 80 35M63 15 94 38M49 12 63 15M57 69 26 46M57 69 71 72M49 12 26 46M57 69 80 35M71 72 94 38"/><path d="M80 35 84 18M39 30 80 35M44 12 84 18M44 12 39 30M36 66 76 72M76 72 81 54M39 30 36 66M76 72 80 35M81 54 84 18"/></g></g>
+<g data-die="D4"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M65 88h2M61 90h2M65 90h2M61 92h2M63 92h2M65 92h2M65 94h2M65 96h2"/><g class="turn"><path d="M35 70 85 38M41 9 85 38M41 9 35 70M79 51 85 38M35 70 79 51"/><path d="M53 79 85 38M27 24 85 38M53 79 27 24M27 24 75 26M75 26 85 38"/><path d="M70 72 85 38M25 48 85 38M25 48 70 72M60 10 25 48M60 10 85 38"/></g></g></svg></button>
+<div class="progress" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<script>
+const wire=document.getElementById('wire'),frame=document.getElementById('frame'),next=document.getElementById('nextDie'),dice=next.querySelectorAll('[data-die]');
+frame.inert=true;
+const editable=target=>target instanceof Element&&target.closest('input,textarea,[contenteditable="true"]');
+document.addEventListener('selectstart',event=>{if(!editable(event.target))event.preventDefault();});
+document.addEventListener('contextmenu',event=>{if(!editable(event.target))event.preventDefault();});
+document.addEventListener('pointerdown',()=>document.body.setAttribute('data-touch',''),true);
+document.addEventListener('keydown',()=>document.body.removeAttribute('data-touch'),true);
+let n=0;
+next.onclick=()=>{dice[n].classList.remove('on');n=(n+1)%dice.length;dice[n].classList.add('on');next.setAttribute('aria-label',dice[n].dataset.die+'，點一下切換骰子');};
+function failed(){if(!wire.hidden){next.textContent='無法啟動，輕點重試';next.onclick=()=>location.reload();}}
+window.addEventListener('error',event=>{if(event.target===window||event.target?.tagName==='SCRIPT')failed();},true);
+window.addEventListener('unhandledrejection',failed);
+</script>
+<script type="text/plain" id="recordings">Freesound · 單聲道節錄、裁切、濾波、變速及分層混音
+CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+古董拉霸機拉桿
+designerschoice · CC BY 4.0
+https://freesound.org/people/designerschoice/sounds/808161/
+紙面骰盤 · 近收音
+andresix · CC0 1.0
+https://freesound.org/people/andresix/sounds/347807/
+書頁與書背
+Vrymaa · CC0 1.0
+https://freesound.org/people/Vrymaa/sounds/734547/
+木板上的旋轉開關
+kamgam · CC0 1.0
+https://freesound.org/people/kamgam/sounds/788043/
+雙骰 · 手中互敲
+vartian · CC0 1.0
+https://freesound.org/people/vartian/sounds/560085/
+八面骰 · 木桌
+aunrea · CC0 1.0
+https://freesound.org/people/aunrea/sounds/485949/
+二十面骰 · 桌面
+SeanMPorio · CC0 1.0
+https://freesound.org/people/SeanMPorio/sounds/441841/
+單張翻頁
+OwlStorm · CC0 1.0
+https://freesound.org/people/OwlStorm/sounds/151220/
+Epson LX-400
+viertelnachvier · CC0 1.0
+https://freesound.org/people/viertelnachvier/sounds/181420/
+小型街機按鍵
+Sadiquecat · CC0 1.0
+https://freesound.org/people/Sadiquecat/sounds/737420/
+Aristocrat Olympia
+YleArkisto · CC BY 4.0
+https://freesound.org/people/YleArkisto/sounds/316887/
+素描簿厚紙
+OwlStorm · CC0 1.0
+https://freesound.org/people/OwlStorm/sounds/320148/
+Kodak 投影機按鍵
+GreekIrish · CC0 1.0
+https://freesound.org/people/GreekIrish/sounds/254713/
+按鍵下壓與回彈
+xkeril · CC0 1.0
+https://freesound.org/people/xkeril/sounds/613919/
+實體分段旋鈕
+el_boss · CC0 1.0
+https://freesound.org/people/el_boss/sounds/643563/
+拉霸機轉輪
+aghirlandaio · CC0 1.0
+https://freesound.org/people/aghirlandaio/sounds/415074/
+紙張摩擦
+Breviceps · CC0 1.0
+https://freesound.org/people/Breviceps/sounds/447932/
+六面骰 · 木桌
+aunrea · CC0 1.0
+https://freesound.org/people/aunrea/sounds/485950/
+木板上的滑動開關
+kamgam · CC0 1.0
+https://freesound.org/people/kamgam/sounds/788044/
+金屬彈片開關
+cookies+policy · CC0 1.0
+https://freesound.org/people/cookies%2Bpolicy/sounds/556630/
+Kenney · CC0 1.0
+Casino Audio · cardShove1
+https://kenney.nl/</script>
+<output id="offline" data-state="pending" hidden>正準備離線檔案</output>
+<script type="module" src="./player.js?v=49e09cbf59bf9d4b"></script>
+<script type="module">// The Home Screen app can have a different storage partition from Safari.
+// Report readiness here only after an active worker confirms its own files.
+const status=document.querySelector('#offline');
+function report(state,text){
+  status.dataset.state=state;
+  status.textContent=text;
+}
+async function offline(){
+  if(!('serviceWorker' in navigator))throw Error();
+  const service=navigator.serviceWorker;
+  service.addEventListener('message',event=>{
+    if(event.source===service.controller&&event.data==='dice-cached'){
+      report('ready','已可離線使用');
+    }
+  });
+  const check=()=>service.controller?.postMessage('dice-check');
+  service.addEventListener('controllerchange',check);
+  addEventListener('pageshow',check);
+  const registration=await service.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  const worker=registration.installing;
+  worker?.addEventListener('statechange',()=>{
+    if(worker.state==='redundant'&&!service.controller)report('retry','離線未備妥，請連網重開');
+  });
+  await service.ready;
+  check();
+}
+offline().catch(()=>report('retry','離線未備妥，請連網重開'));
+</script><script type="text/plain" id="credits">node_modules/three/LICENSE
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+node_modules/cannon-es/LICENSE
+/*
+ * Copyright (c) 2015 cannon.js Authors
+ *
+ * Permission is hereby granted, free of charge, to any person
+ * obtaining a copy of this software and associated documentation
+ * files (the "Software"), to deal in the Software without
+ * restriction, including without limitation the rights to use, copy,
+ * modify, merge, publish, distribute, sublicense, and/or sell copies
+ * of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+ * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ * WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+
+lab/machine/type/press-OFL.txt
+Copyright (c) 2025, yzdnn (https://github.com/yzdnn),
+Copyright (c) 1990-2015, Keitarou Hiraki, Font Silo. (http://hp.vector.co.jp/authors/VA000874/),
+Copyright (c) 2014-2022, 自家製フォント工房 (http://jikasei.me/font/kh-dotfont/)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+lab/machine/type/micro-OFL.txt
+[Cubic 11]
+These fonts are free software.
+Unlimited permission is granted to use, copy, and distribute them, with or without modification, either commercially or noncommercially.
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+此字型是免費的。
+無論您是否進行對本字型進行商業或非商業性修改，均可無限制地使用，複製和分發它們。
+本字型的衍生品之授權必須與此字型相同，且不作任何擔保。
+[JF Dot M+H 12]
+Copyright(c) 2005 M+ FONTS PROJECT
+[M+ BITMAP FONTS]
+Copyright (C) 2002-2004 COZ
+These fonts are free software.
+Unlimited permission is granted to use, copy, and distribute it, with or without modification, either commercially and noncommercially.
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+これらのフォントはフリー（自由な）ソフトウエアです。
+あらゆる改変の有無に関わらず、また商業的な利用であっても、自由にご利用、複製、再配布することができますが、全て無保証とさせていただきます。
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+lab/machine/type/terminal-OFL.txt
+Copyright 2026, yzdnn (https://github.com/yzdnn),
+Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+lab/sound/CREDITS.md
+# Sound credits
+
+Kenney (https://kenney.nl/) · CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+
+Samples from the CC0 Sounds collection (https://github.com/rowink/CC0-Sounds-Web), trimmed, filtered and mixed into workshop.wav.
+
+- [Casino Audio](https://cc0-sounds.exi.software/collection/kenney_casinoaudio/) — dieThrow1, diceThrow1, cardShove1
+- [RPG Audio](https://cc0-sounds.exi.software/collection/kenney_rpgaudio/) — bookFlip3, metalLatch, metalClick
+- [UI Audio](https://cc0-sounds.exi.software/collection/kenney_uiaudio/) — switch6, switch18, switch22
+- [Interface Sounds](https://cc0-sounds.exi.software/collection/kenney_interfacesounds/) — tick_001
+- [Impact Sounds](https://cc0-sounds.exi.software/collection/kenney_impactsounds/) — impactWood_medium_002
+
+Run `python3 art-source/sound/bake.py` with ffmpeg installed to regenerate the reel. A directory containing the source OGGs may be supplied as its first argument.
+</script></body></html>
