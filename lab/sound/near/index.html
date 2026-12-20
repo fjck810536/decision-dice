@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101514">
+<link rel="icon" href="data:,">
+<title>機械近聽室 ｜ Decision Dice 03</title>
+<link rel="stylesheet" href="near.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="41" height="36" viewBox="0 0 41 36" aria-hidden="true">
+    <path stroke="currentColor" stroke-width="3" fill="none" d="M2 19h5V9h4v19h5V2h4v32h5V10h5v16h4v-7h6"/></svg>
+    <div><small>DECISION DICE　/　03</small><h1>機械近聽室</h1></div></div>
+  <button id="memory">偏好紀錄 <span id="count">00</span></button>
+</header>
+<nav aria-label="工作模式">
+  <button data-mode="blind">盲聽比較</button><button data-mode="mix">分層試音</button>
+  <button data-mode="study">真機研究</button><button data-mode="live">實際操作</button>
+</nav>
+<main>
+  <section id="panel">
+    <div id="parts" role="group" aria-label="選擇機件"></div>
+    <div id="desk">
+      <div id="player">
+        <div class="display">
+          <div class="eyebrow"><span id="serial"></span><span id="lamp">●　STANDBY</span></div>
+          <div id="glass">
+            <canvas width="124" height="88" id="diagram" aria-hidden="true"></canvas>
+            <div><h2 id="title"></h2><p id="sub"></p><canvas id="trace" width="360" height="52" aria-hidden="true"></canvas></div>
+          </div>
+        </div>
+        <div class="strip">
+          <button id="repeat">↺　重播</button><button id="loop" aria-pressed="false">循環</button><button id="stop">■　停止</button>
+        </div>
+      </div>
+      <p id="prompt"></p>
+      <div id="choices"></div>
+      <div id="answer">
+        <button id="vote" class="primary">選這個，揭曉</button>
+        <button id="shuffle">重新洗牌</button>
+      </div>
+      <div id="mix">
+        <div id="runline" hidden>
+          <div class="run-actions">
+            <button id="chain" class="primary">▶　連聽選擇機</button>
+            <button id="remember">記下這組</button>
+          </div>
+          <p id="setlist"></p>
+          <button id="approved" hidden>回到定案音色</button>
+        </div>
+        <div class="row"><h3>聲音分層</h3><span>點層名獨聽</span><button id="flat">重設</button></div>
+        <div id="faders"></div>
+      </div>
+      <div id="credits">
+        <p id="notes"></p><div id="by"></div>
+        <label>錄音帶<select id="source"></select></label>
+        <details><summary>遊戲與其他機械聲參考</summary>
+          <p>以下僅供研究，沒有收進試音帶。</p>
+          <a href="https://github.com/space-wizards/space-station-14/tree/5dbc4012eee6b6bb2cb3417ab528543bd443ed61/Resources/Audio/Machines" target="_blank" rel="noopener">Space Station 14　按鍵與印表機 ↗</a>
+          <a href="https://github.com/Anuken/Mindustry/blob/19a0f40d44514f4802a8b79770456e7e32e34da0/core/assets/sounds/block/click.ogg" target="_blank" rel="noopener">Mindustry　機件按鍵 ↗</a>
+          <a href="https://freesound.org/people/InspectorJ/sounds/458585/" target="_blank" rel="noopener">InspectorJ　機械介面 ↗</a>
+          <a href="https://freesound.org/people/xieliwei/sounds/44707/" target="_blank" rel="noopener">KX-P1080　印表機 ↗</a>
+          <a href="https://freesound.org/people/slag777/sounds/189579/" target="_blank" rel="noopener">老式對講機按鍵 ↗</a>
+        </details>
+      </div>
+      <div id="live" hidden></div>
+      <p id="status" role="status">正在裝入錄音帶…</p>
+    </div>
+  </section>
+</main>
+<footer><a href="../">←　第一代試音室</a><a id="round" href="?round=2">第二輪　送紙與拉桿 →</a><a id="third" href="?round=3">第三輪　按鍵與紙張 →</a><a id="fourth" href="?round=4">第四輪　骰子碰撞 →</a><span>STEREO　/　耳機低音量起聽</span></footer>
+<dialog id="log">
+  <div class="row"><h2>偏好紀錄</h2><button id="close">關閉</button></div>
+  <p>每一次揭曉各記一筆。設定與紀錄只存放於本機。</p>
+  <ol></ol>
+  <button id="export" class="primary">匯出紀錄與設定</button>
+</dialog>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

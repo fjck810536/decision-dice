@@ -1,0 +1,59 @@
+.stationery{color:#332316;position:fixed;inset:0 0 var(--keyboard,0px);padding:0;margin:auto;background:none;border:0;overflow:visible;width:min(90vw,396px);max-width:none;max-height:none;height:min(calc(93dvh - env(safe-area-inset-bottom)),724px);font:16px/1.45 'Courier New',serif}
+.stationery:not([open]),.stationery [hidden]{display:none!important}
+.stationery.register{top:var(--visual-top,0);max-height:var(--available,95dvh)}
+.stationery::backdrop{background:#100d09a8;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.file-rack{display:flex;flex-direction:column;gap:9px;height:100%;animation:pull-file .24s steps(5,end) both;--x:34vw;--y:5vh;--shrink:.65}
+[data-from=ticket] .file-rack{--x:0px;--y:0px;--shrink:.38}
+[data-from=drawer] .file-rack{--x:0px;--y:50vh}
+@keyframes pull-file{from{transform:translate(var(--x),var(--y)) scale(var(--shrink)) rotate(4deg)}to{transform:none}}
+.file-nav,.file-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-shrink:0}
+.file-counter,.stationery button{color:#ffedc0;font:600 14px/1.2 monospace;text-align:center}
+.file-counter{background:#30261a;padding:7px 6px;font-size:13px}
+.stationery button{background:#393d32;border:1px solid #776849;box-shadow:inset 1px 2px #ffffff21,0 3px #1a130a;color:#f4e3bd;border-radius:2px;min-height:44px;min-width:60px;padding:5px 10px}
+.file-nav button:first-child:before{content:'‹  '}
+.file-nav button:last-child:after{content:'  ›'}
+.stationery button:disabled{opacity:.48}
+.stationery button:active{transform:translateY(2px)}
+.file-actions button{flex:1}
+.file-actions button+button{background:#8d351d;color:#fff3cf}
+.file-tray{position:relative;isolation:isolate;flex:1;min-height:0;margin:14px 4px 12px;box-shadow:0 6px 27px #090400c9;perspective:950px}
+.file-tray:before,.file-tray:after{content:'';position:absolute;inset:1px;background:#bdaa7f;border:1px solid #625134;transform:rotate(-2deg);z-index:-2;box-shadow:1px 2px 3px #1c1309}
+.file-tray:after{transform:rotate(1.6deg);background:#cbbb91}
+.leaf,.leaf-under{position:absolute;background-color:#f8e9bd;background-image:linear-gradient(103deg,#79422025,transparent 24%,#fff1c449 62%,#97612618),linear-gradient(180deg,transparent 48%,#99745519 49.6%,#fffee875 50%,transparent 51%),repeating-linear-gradient(36deg,#50381d08 0 1px,transparent 1px 4px);background-position:0 0,0 var(--seed,0px),var(--seed,0px) 0;box-shadow:0 2px 2px #28160d7d,8px 6px 16px #1e100686;inset:0;transform:rotate(var(--angle,0deg))}
+.leaf:after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:5px;background:linear-gradient(-45deg,transparent 3px,#ecd9af 3px) 0 0/7px 6px}
+.leaf.curl:before{content:'';position:absolute;z-index:2;bottom:0;right:0;width:14%;aspect-ratio:1;pointer-events:none;background:linear-gradient(-45deg,#3827147c 44%,#d4c299 46%,#fff2d6 67%,transparent 69%);filter:drop-shadow(-3px -3px 3px #2d1c1655)}
+.paper-scroll,.leaf-under{padding:34px clamp(14px,5vw,30px) 22px;overflow-wrap:anywhere}
+.paper-scroll{overflow:auto;height:100%;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:thin;user-select:none}
+.paper-scroll:focus{outline:0}
+.leaf-under{z-index:-1;overflow:hidden;transform:rotate(-.9deg);filter:brightness(.89);pointer-events:none}
+.iron-clip{position:absolute;top:-9px;left:50%;width:32%;height:25px;transform:translateX(-50%);border:2px solid #332618;border-radius:5px 5px 2px 2px;background:linear-gradient(112deg,#62442c4d 14%,transparent 28% 75%,#67341377 91%),linear-gradient(#544d42 12%,#c4b18b 17%,#84735d 35%,#a39476 68%,#554638 74%,#342f20);box-shadow:0 4px 4px #452a1273;pointer-events:none}
+.iron-clip:before,.iron-clip:after{content:'';position:absolute;left:8%;top:26%;height:8px;width:8px;border-radius:50%;background:linear-gradient(45deg,#4a3a27 40%,#0c0907 42% 60%,#6c5842 64%);box-shadow:0 1px #dbcbac}
+.iron-clip:after{left:auto;right:8%}
+.paper-mast{display:grid;gap:4px;text-align:center;font-weight:700;letter-spacing:.23em;padding-bottom:13px}
+.paper-mast strong{font:900 24px/1.28 'Songti TC',serif;letter-spacing:.32em;text-indent:.32em}
+.paper-mast span{font-size:15px}
+.paper-mast canvas{width:129px;height:27px;justify-self:center;image-rendering:pixelated}
+.paper-id,.paper-line,.paper-entry{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.paper-id{border-block:2px dashed #53382391;color:#754827;text-align:right;padding:8px 0;font-size:15px;margin-bottom:10px}
+.paper-line{padding:5px 1px;font-size:16px;border-bottom:1px dotted #a48c62}
+.paper-line span{flex:none}
+.paper-line b{font-weight:600;min-width:0;text-align:right;white-space:pre-wrap}
+.paper-line.result{margin:9px 0;align-items:center;color:#a52c19;border-block:2px solid #9d472e;padding-block:10px}
+.paper-line.result b{font-size:clamp(20px,6.5vw,27px);line-height:1.3}
+.paper-line.section{font-weight:bold;letter-spacing:.25em;margin-top:22px;border-bottom:1px solid;padding-bottom:6px}
+.paper-line:is(.winner,.name) b{flex:1;text-align:left;font-weight:400}
+.paper-line.winner{background:#bd3f2221;color:#9b2918}
+.paper-end{text-align:center;position:relative;display:grid;gap:6px;padding:22px 0 15px;margin-top:10px;letter-spacing:.23em}
+.paper-end em{position:absolute;right:0;bottom:4px;font:700 15px/1.1 serif;letter-spacing:.1em;transform:rotate(-11deg);color:#9e392b;border:3px double;padding:6px;opacity:.82}
+.paper-end small{color:#9b2918}
+.paper-empty{text-align:center;margin:24% auto}
+.paper-question,.duplicate{background:#f9dea7;color:#70200f;padding:9px 12px;font:600 15px/1.4 sans-serif}
+.register .file-actions{flex-wrap:wrap}
+.duplicate{width:100%;font-size:14px}
+.paper-entry{align-items:center;gap:13px;color:#944233;font-weight:bold;border-bottom:1px solid #687d7373}
+.paper-entry span{flex:none;white-space:nowrap}
+.paper-entry input{border:0;border-left:1px solid #b85f476b;border-radius:0;min-width:0;min-height:46px;background:none;color:#253540;font:18px/1.35 'Kaiti TC','KaiTi',serif;padding:5px 10px;flex:1;user-select:text;caret-color:#41281c}
+.paper-line b{color:inherit}
+.paper-entry input:focus{outline:0;background:#fff8dca1}
+.paper-entry input::placeholder{color:#706348}
+@media(prefers-reduced-motion:reduce){.file-rack{animation:none}}

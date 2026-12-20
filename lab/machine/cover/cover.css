@@ -1,0 +1,144 @@
+:root{background:#050606;color:#cbcabc}
+#frame{background:black;box-shadow:none;outline:none}
+#prints{position:absolute;inset:0;display:flex;pointer-events:none}
+#prints canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#frame>[data-enter]{padding:0;top:var(--top);left:var(--left);width:var(--width);height:var(--height);touch-action:manipulation}
+#frame>button:focus-visible{outline-offset:-3px}
+#shop[data-stop=home]{pointer-events:none}
+#shop[data-stop=home]~#menu canvas{filter:grayscale(1);opacity:.64}
+#shop[data-stop=home]~#menu:hover canvas{opacity:1}
+#frame #cross{width:45%;height:9.3%;top:0;scale:none;transform:none;padding:0;font-size:0;color:transparent}
+#frame #files{width:max(44px,12.5%);top:9.35%;height:28%}
+#loading{background:#000}
+#frame .skip{position:absolute;inset:0;width:100%;height:55%}
+body:has(aside:not([hidden])){--tools:138px}
+aside{color:#ccc9bd;display:flex;align-items:stretch;flex-direction:column;justify-content:start;height:var(--tools);width:min(100%,560px);padding:0 6px;background:#101312;overflow:auto;gap:0;overscroll-behavior:contain}
+aside header,#versions,#actions,.quick{display:flex;align-items:center;min-height:44px;gap:3px}
+aside header{font-size:15px;letter-spacing:.12em}
+#restore{margin-left:auto}
+aside button{min-height:44px;flex:1;padding:0 3px;white-space:nowrap}
+aside button:enabled:hover{color:#fff;background:#2d332f}
+aside header button{flex:0 0 auto;font-size:13px}
+aside button[aria-pressed=true]{background:#283731;box-shadow:inset 0 -2px #e29268;color:#f6ecd1}
+#clock{font:12px ui-monospace,monospace;color:#9ea89e;min-width:57px;text-align:right}
+#actions{border-block:1px solid #282b28}
+#controls{display:flex;gap:6px;min-height:47px;align-items:center}
+#topic{width:102px}
+#inspector{min-width:0;flex:1}
+aside fieldset{border:0;padding:0;min-width:0;margin:0;display:flex;gap:12px;overflow:auto}
+aside legend,.quick{display:none}
+aside label{min-height:44px;display:flex;align-items:center;gap:8px;flex:0 0 97%;white-space:nowrap}
+aside label>span{min-width:66px}
+aside input,aside select{border:none;background:#1b211f;color:#c4d4c9;font:inherit;accent-color:#e3b38b;height:44px;margin:0}
+aside input[type=range],aside label select{min-width:44px;flex:1;width:44px}
+aside input[type=checkbox]{width:22px}
+aside output{font-variant-numeric:tabular-nums;min-width:43px;text-align:right}
+@media(min-width:920px) and (min-height:640px){
+  body:has(aside:not([hidden])){--tools:0px;flex-direction:row;gap:22px}
+  body:has(aside:not([hidden])) #frame{max-width:calc(100vw - 360px)}
+  aside{width:320px;height:auto;max-height:96svh;padding:4px 12px 12px}
+  #topic{display:none}
+  #controls{display:block;overflow:auto;min-height:0;scrollbar-width:thin}
+  aside fieldset{display:block;border-top:1px solid #353632;margin:10px 0;overflow:visible}
+  aside legend{display:block;color:#e1b08b;padding:6px 14px 6px 0;font-size:12px;letter-spacing:.12em}
+  .quick{display:flex}
+  aside label{min-height:36px}
+  aside input,aside select{height:34px}
+}
+@media(min-width:640px) and (min-height:640px){
+  body.comparing:has(aside:not([hidden])) #frame{width:min(calc(100vw - 360px),182svh);aspect-ratio:2/1;margin-bottom:24px}
+  .comparing #shop{width:33.3333%;opacity:0}
+  .comparing #prints button{pointer-events:auto;position:relative;width:33.3333%;height:100%;overflow:visible}
+  .comparing #prints button:focus-visible{outline-offset:-2px}
+  .comparing #prints button:hover{box-shadow:inset 0 -2px #cca58a}
+  .comparing #prints button span{position:absolute;top:100%;left:0;right:0;font:13px/24px system-ui;letter-spacing:.08em;color:#bbbeac}
+}
+@media(min-width:640px) and (max-width:919px) and (min-height:640px){
+  body.comparing:has(aside:not([hidden])) #frame{width:min(100%,(100svh - 170px)*2)}
+}
+@media(max-width:639px),(max-height:639px){#compare{display:none}}
+@media(pointer:coarse){aside label,aside input,aside select{min-height:44px}}
+
+#shop[data-stop=home]~#menu.raised{bottom:auto;top:0}
+#prints button canvas{pointer-events:none}
+@media(max-width:919px),(max-height:639px){
+  aside{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px 44px 48px}
+  aside header{grid-column:2;grid-row:1;font-size:0}
+  aside header button{padding:0 1px}
+  #versions{grid-row:1;grid-column:1;font-size:12px}
+  #actions,#controls{grid-column:1/-1}
+  #actions{grid-row:2}
+  #controls{grid-row:3}
+
+  aside label>span{display:none}
+  aside label{flex:1}
+  #topic{width:42%}
+}
+
+@media(max-height:617px) and (orientation:portrait){
+  body:has(aside:not([hidden])) #frame:has([data-stop="home"]){width:calc((100svh - var(--tools) - env(safe-area-inset-top) - env(safe-area-inset-bottom))*2/3)}
+}
+
+#shop[data-stop=home]~#menu{padding-inline:4px}
+body:has(#shop[data-stop=dice],#shop[data-stop=choice]) aside{height:auto;display:flex;flex-direction:row;justify-content:space-between}
+@media(max-width:919px),(max-height:639px){
+  body:has(aside:not([hidden])):has(#shop[data-stop=dice],#shop[data-stop=choice]){--tools:46px}
+}
+
+#series{width:138px;font:13px system-ui;cursor:pointer}
+@media(max-width:919px),(max-height:639px){
+  #series{width:clamp(48px,100vw - 272px,116px);font-size:12px}
+  #versions button[data-preset^="d"]{font-size:0}
+  #versions button[data-preset^="d"]:before{content:attr(data-preset);text-transform:uppercase;font:14px ui-monospace,monospace}
+  #versions{gap:0}
+  aside header{gap:0}
+  aside{padding-inline:2px}
+}
+
+/* The light behind each proof is a downsample of that proof. */
+#prints .spill,#prints .lines{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#prints .spill{filter:blur(21px);image-rendering:auto;z-index:-1}
+#prints .lines{background:linear-gradient(transparent 0 50%,#000 50% 100%);background-repeat:repeat-y}
+#prints,#prints button{isolation:isolate}
+.finish #frame>[data-enter]:focus-visible{outline:none}
+.finish #frame[data-focus=legacy]>[data-enter]:focus-visible{outline:1px dashed #bef6a7}
+@media(max-width:919px),(max-height:639px){
+  #versions button[data-preset^="e"]{font-size:0}
+  #versions button[data-preset^="e"]:before{content:attr(data-preset);text-transform:uppercase;font:14px ui-monospace,monospace}
+  .finish #topic{width:37%}
+}
+
+/* Keep browser pinch zoom while a single finger operates the table. */
+.finish .glass{touch-action:pinch-zoom}
+.finish #shop.tracking~:is(#menu,#files,#mute,#cross){pointer-events:none;opacity:0}
+/* Both targets reach beyond the portrait frame into the letterbox. */
+#frame:has(#resultNow:not([hidden])){z-index:3}
+#resultNow{inset:auto 25% 0;height:8%;z-index:5;touch-action:pinch-zoom}
+/* A filter on the button would re-anchor the fixed hit area on hover. */
+#resultNow.cue{filter:none}
+#resultNow.cue:is(:hover,:active,:focus-visible) canvas{filter:brightness(1.45) drop-shadow(0 0 2px #4ee58255)}
+#resultNow::before,#nextDie::before{content:"";position:fixed;inset:0}
+#enterCover{position:relative;z-index:1}
+#nextDie{touch-action:pinch-zoom}
+
+/* The three exposures are baked into the first response. */
+#wire{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;background:#050706;color:#bedf91}
+#nextDie{width:clamp(150px,42vw,204px);line-height:0}
+#nextDie svg{width:100%;display:block}
+#nextDie:active{color:#edffd4}
+#wire [data-die]:not(.on){display:none}
+#wire .turn path{animation:wire-turn .54s steps(1,end) infinite}
+#wire .turn path:nth-child(2){animation-delay:-.36s}
+#wire .turn path:nth-child(3){animation-delay:-.18s}
+@keyframes wire-turn{0%{opacity:1}33.333%,100%{opacity:0}}
+#wire .progress{height:44px;display:flex;gap:7px;align-items:center}
+#wire i{width:4px;height:4px;background:currentColor;opacity:.25;animation:wire-pulse .9s steps(1,end) infinite}
+#wire i:nth-child(2){animation-delay:.3s}
+#wire i:nth-child(3){animation-delay:.6s}
+@keyframes wire-pulse{0%{opacity:1}33.333%,100%{opacity:.25}}
+#wire:has(#enterCover:not([hidden])) .progress{display:none}
+#enterCover{width:90px;image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){
+  #wire .turn path,#wire i{animation:none}
+  #wire .turn path:not(:first-child){display:none}
+}

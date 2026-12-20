@@ -1,0 +1,73 @@
+{
+  "key": "d6",
+  "radius": 0.8227241335952167,
+  "faces": [
+    {
+      "id": "d6-f0",
+      "value": 1,
+      "label": "1",
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "markingUp": null
+    },
+    {
+      "id": "d6-f1",
+      "value": 6,
+      "label": "6",
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "markingUp": null
+    },
+    {
+      "id": "d6-f2",
+      "value": 2,
+      "label": "2",
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "markingUp": null
+    },
+    {
+      "id": "d6-f3",
+      "value": 5,
+      "label": "5",
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "markingUp": null
+    },
+    {
+      "id": "d6-f4",
+      "value": 3,
+      "label": "3",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "markingUp": null
+    },
+    {
+      "id": "d6-f5",
+      "value": 4,
+      "label": "4",
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "markingUp": null
+    }
+  ],
+  "side": 0.95
+}

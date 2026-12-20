@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151a19">
+  <title>吉成電機 ｜ 燈鍵操作台 2.2</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../bench.css">
+  <link rel="stylesheet" href="../refine/refine.css">
+  <link rel="stylesheet" href="./controls.css">
+</head>
+<body data-refine data-controls>
+  <header>
+    <a href="../refine/?set=d" title="D2 試色台" aria-label="回 D2 試色台">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m11 3-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>D2 試色台</span>
+    </a>
+    <h1>吉成電機 <small>JC–88</small></h1>
+    <nav aria-label="試玩方式">
+      <button id="clean" aria-pressed="false">純試玩</button>
+    </nav>
+    <div class="act">
+      <button id="mute" aria-label="靜音"></button>
+      <button id="shots" aria-expanded="false" aria-controls="rail">燈鍵</button>
+      <button id="tune" aria-expanded="false" aria-controls="panel">調校</button>
+    </div>
+  </header>
+  <main>
+    <aside id="rail" aria-label="燈鍵對照">
+      <div class="tray"><strong>燈鍵對照</strong><button id="fold" aria-label="關閉燈鍵對照">×</button></div>
+      <div class="samples">
+        <div><canvas></canvas>熄燈</div>
+        <div><canvas></canvas>亮燈</div>
+        <div><canvas></canvas>壓下</div>
+        <div><canvas></canvas>回彈</div>
+      </div>
+      <div class="station">同一擲的三個時刻</div>
+      <div id="stills" aria-label="比較同一次擲骰">
+        <button data-still="setup">選骰</button><button data-still="individual">落定</button><button data-still="printing">出紙</button>
+      </div>
+      <small id="still-note">擲骰後可定格比較</small>
+    </aside>
+    <section id="machines" aria-label="擲骰與選擇障礙輔助裝置"></section>
+    <aside id="panel" aria-label="樣機調校">
+      <div class="tray"><strong>機件調校</strong><button id="close" aria-label="關閉調校">×</button></div>
+      <div id="settings">
+        <label for="camera">鏡位<select id="camera"></select></label>
+      </div>
+      <hr>
+      <div class="row"><button id="reset">還原 D2</button><button id="save">儲存調校</button></div>
+      <div class="row"><button id="export">匯出設定</button><button id="import">匯入設定</button></div>
+      <input type="file" accept=".json" hidden>
+    </aside>
+  </main>
+  <footer>
+    <div class="report"><strong id="phase">準備機件</strong><output id="pool"></output></div>
+    <div class="playback">
+      <button id="lock" aria-label="固定鏡位" aria-pressed="true">固定鏡位</button>
+      <button id="prev" aria-label="上一格"></button>
+      <button id="play" aria-label="暫停"></button>
+      <button id="next" aria-label="下一格"></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="擲骰與出紙進度">
+      <button id="replay" aria-label="重播"></button>
+    </div>
+    <button id="guide">操作說明</button>
+  </footer>
+  <dialog id="help">
+    <button id="dismiss" aria-label="關閉">×</button>
+    <small>JC–88　／　使用說明</small><h2>吉成電機</h2>
+    <p>轉動旋鈕、上下滑動或點左右兩側選骰。上排按鍵增減顆數，下排調整總和。燈亮時壓下擲骰鍵，放開就擲。手指移開可以取消。</p>
+    <p>右上撥桿切換單擲或混擲。單擲直接換骰型。混擲時轉到另一種骰子再按 ＋ 加入。兩邊各自保留設定。</p>
+    <p>按「查詢」或點液晶看骰池，結算後可查明細。轉旋鈕翻頁，再按查詢返回。點紙條也可以看明細。亮燈後按擲骰會重新實擲。</p>
+    <p>鍵盤 ← → 選骰、↑ ↓ 改數量、[ ] 改調整值、M 切換模式、Q 查詢，空白鍵擲骰。</p>
+    <p>「純試玩」隱藏說明與工具。按右上角返回或 Esc 復原。工具列「重播」使用上一擲的記錄。</p>
+  </dialog>
+  <div id="notice" role="status"></div><div id="source" aria-hidden="true"></div>
+  <div class="sr" id="announce" aria-live="polite"></div><div id="loading">JC–88　／　正在載入機件…</div>
+  <script type="module">
+    import('../app.js').catch(error=>{
+      console.error(error);
+      document.querySelector('#loading').textContent='機件載入失敗，請檢查網路和 WebGL 後重新整理。';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>吉成電機行 ｜ 雙機工作桌 2.3</title>
+  <meta name="theme-color" content="#141917">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./desk.css">
+  <link rel="stylesheet" href="../../kit/papers.css">
+</head>
+<body>
+<header>
+  <h1><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26"><path fill="currentColor" d="M2 3h22v4L13 13 2 7zm0 7 11 6 11-6v5l-11 6-11-6zm0 8 11 6 11-6v6H2z"/></svg>吉成電機行 <small>實驗室　/　2.3</small></h1>
+  <nav aria-label="選擇機款式">
+    <button data-view="a" aria-label="A 叫號機">A<span>叫號機</span></button>
+    <button data-view="b" aria-label="B 映像管">B<span>映像管</span></button>
+    <button data-view="c" aria-label="C 複合機">C<span>複合機</span></button>
+    <button data-view="all">並排</button>
+  </nav>
+  <div class="right">
+    <button id="mute" aria-label="靜音" aria-pressed="false"></button>
+    <button id="menu" aria-label="說明與設定">☰</button>
+  </div>
+</header>
+<main id="shop" aria-label="雙機工作桌"></main>
+<footer>
+  <button id="files">存根 <b>00</b></button>
+  <div class="report"><strong id="state" role="status">接通電源</strong><span id="tip"></span></div>
+  <button id="play" disabled>重播</button>
+</footer>
+<dialog id="guide">
+  <button id="close" aria-label="關閉">×</button>
+  <small>JC–88　／　JC–89</small><h2>工作桌說明</h2>
+  <p>點上方木桌的方向牌換機。A、B、C 可切換選擇機，撥到「滾輪」可看三款數字機構，選「並排」共用同一次抽選。</p>
+  <p><b>選擇機</b>　轉左下旋鈕決定幾選一，右上撥桿換抽法，黃燈指示建議。想取名時拉出「填寫選項」。把紅桿拉到底放開，或輕點握把抽選。</p>
+  <p><b>擲骰機</b>　轉鈕換骰型。上排增減數量，下排調整總和。撥到混擲可逐種加骰。亮燈時按下紅鍵，留在鍵上放開就擲。</p>
+  <p><b>存根</b>　點出紙、查詢鍵或液晶看本次明細。拉出「存根」翻最近 20 張。左撥看較舊，右撥看較新。「照單設定」會帶回當時設定，等你再操作才開新單。</p>
+  <p>← → 轉鈕或翻單　↑ ↓ 顆數　[ ] 調整<br>M 撥桿　空白鍵啟動　Q 查詢　H 存根　Tab 選取　Esc 收回</p>
+  <div class="settings"><button id="clear">清除本機設定</button><button id="reset">重設工作階段</button></div>
+  <p>清除本機設定保留存根。重設或重新整理會清空兩台設定與全部存根。</p>
+  <a href="../controls/">← 回 2.2 燈鍵操作台</a>
+</dialog>
+<div id="notice" role="alert"></div>
+<div id="source" aria-hidden="true"></div>
+<div id="loading">吉成電機　／　接通電源…</div>
+<script type="module">
+  import('./app.js').catch(e=>{
+    console.error(e);
+    document.querySelector('#loading').textContent='工作桌載入失敗，請檢查網路與 WebGL 後重新整理。';
+  });
+</script>
+</body>
+</html>

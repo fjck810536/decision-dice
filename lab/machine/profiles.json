@@ -1,0 +1,5 @@
+{
+  "c1":{"id":"c1","width":240,"fps":12,"shadow":64,"levels":9,"light":102,"snap":84,"smooth":false,"dither":true,"scan":false,"grain":false,"logo":true},
+  "c2":{"id":"c2","width":360,"fps":18,"shadow":128,"levels":40,"light":117,"snap":8,"smooth":true,"dither":true,"scan":false,"grain":false,"logo":true},
+  "c3":{"id":"c3","width":320,"fps":18,"shadow":128,"levels":20,"light":105,"snap":34,"smooth":false,"dither":true,"scan":true,"grain":false,"logo":true}
+}

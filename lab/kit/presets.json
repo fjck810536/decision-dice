@@ -1,0 +1,4 @@
+{
+  "a": {"light":100, "grain":45, "resolution":360, "tones":64, "shadow":100, "tracking":0, "travel":5, "speed":100},
+  "b": {"light":100, "grain":18, "resolution":270, "tones":32, "shadow":80, "tracking":0, "travel":3, "speed":100}
+}

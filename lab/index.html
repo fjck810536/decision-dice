@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17191d">
+  <title>玩具實驗室 01 · Decision Dice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./kit/parts.css">
+  <link rel="stylesheet" href="./kit/finishes.css">
+  <link rel="stylesheet" href="./toys.css">
+</head>
+<body>
+  <header class="tools">
+    <div class="identity">
+      <svg viewBox="0 0 36 36" width="34" aria-hidden="true"><g fill="#ffa663"><rect width="15" height="15" x="1" y="1" rx="4"/><circle cx="27" cy="9" r="8"/><path d="M1 34 9 18l8 16z"/><path d="M26 17l9 9-9 9-9-9z"/></g><circle cx="8.5" cy="8.5" r="3" fill="#17191d"/></svg>
+      <div>玩具實驗室<small>TOY LAB &nbsp; / &nbsp; 01</small></div>
+      <a href="./machine/" aria-label="C 款 吉成電機">C<span>　吉成電機</span> ↗</a>
+    </div>
+    <nav id="views" aria-label="比較模式">
+      <button data-view="a" aria-label="單看 A 款">A</button>
+      <button data-view="both"><span data-icon="compare"></span>並排</button>
+      <button data-view="b" aria-label="單看 B 款">B</button>
+    </nav>
+    <div class="utilities">
+      <button id="mute" aria-label="靜音" title="靜音"></button>
+      <button id="tune" aria-label="調校" aria-controls="panel" aria-expanded="false"><span data-icon="tune"></span><span>調校</span></button>
+    </div>
+  </header>
+  <main id="bench" aria-label="同步試玩區"></main>
+  <footer class="transport">
+    <button id="first" title="回到首頁" aria-label="回到首頁" data-icon="home"></button>
+    <div class="state-select"><select aria-label="畫面狀態" id="state"></select><span data-icon="down"></span></div>
+    <div class="timeline">
+      <button id="prev" aria-label="上一階段" title="上一階段" data-icon="prev"></button>
+      <button id="play" aria-label="暫停動畫"></button>
+      <button id="next" aria-label="下一階段" title="下一階段" data-icon="next"></button>
+      <button id="replay" aria-label="重播" title="重播" data-icon="replay"></button>
+    </div>
+    <div class="scrub"><input type="range" aria-label="重播進度" min="0" max="1000" value="0" id="seek"><output id="clock">00.0</output></div>
+    <button id="linked" aria-label="同步說明" data-icon="link" title="同一骰池、同一次擲骰"></button>
+  </footer>
+  <aside id="panel" aria-label="調校面板" hidden></aside>
+  <div id="notice" role="status"></div>
+  <div id="source" aria-hidden="true"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

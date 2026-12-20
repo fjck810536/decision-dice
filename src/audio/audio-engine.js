@@ -31,17 +31,29 @@ export class AudioEngine {
     }
   }
 
-  async unlock() {
-    if (this.muted) return false;
+  // Reserve the device without playing anything. Mobile Safari still needs
+  // the silent primer and resume synchronously from the first real gesture.
+  prepare() {
+    if (this.context) return true;
     const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextCtor) return false;
 
-    if (!this.context) {
+    try {
       this.context = new AudioContextCtor();
-      this.master = this.context.createGain();
-      this.master.gain.value = 0.9;
-      this.master.connect(this.context.destination);
+    } catch {
+      return false;
+    }
+    this.master = this.context.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.9;
+    this.master.connect(this.context.destination);
+    return true;
+  }
+
+  async unlock() {
+    if (this.muted || !this.prepare()) return false;
+    if (!this.primed) {
       this.#primeIOSAudio();
+      this.primed = true;
     }
 
     if (this.context.state !== 'running') {
