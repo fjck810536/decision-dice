@@ -81,7 +81,7 @@ export function controls({shop,current,act,usable,invalidate,locked,model}){
   });
   window.addEventListener('blur',cancel);
   window.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&hold)return cancel();
+    if(e.key==='Escape'&&hold){e.preventDefault();return cancel();}
     if(locked()||hold||e.target.closest('input,select,dialog,textarea'))return;
     if(e.key===' '&&e.target.closest('button,a')&&!e.target.matches('[data-control=fire]'))return;
     const id={ArrowUp:'add',ArrowDown:'sub',ArrowRight:'dial',ArrowLeft:'dial',

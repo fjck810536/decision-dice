@@ -7,7 +7,7 @@ export {notice,update} from '../quiet/edition.js';
 const params=new URLSearchParams(location.search);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const defaults={crossMotion:'h3',filesMotion:'h2',crossAngle:80,filesAngle:80,slit:'l2',depth:100,power:100};
-const look={...defaults,wave:0,press:0,focus:{cross:0,files:0}};
+export const look={...defaults,wave:0,press:0,focus:{cross:0,files:0}};
 const target={cross:false,files:false,press:false};
 let heldUntil=0;
 const $=s=>document.querySelector(s);
@@ -79,6 +79,11 @@ export function bind(api){
     input.onchange=remember;
   }
   $('#resetLook').onclick=()=>{Object.assign(look,defaults);paint();remember();};
+  bindFeedback();
+  paint();
+}
+
+export function bindFeedback(){
   for(const id of ['cross','files']){
     const key=$('#'+id);
     const hover=()=>{target[id]=!key.disabled;};
@@ -105,13 +110,12 @@ export function bind(api){
     key.addEventListener('keyup',()=>{target.press=false;});
     window.addEventListener('blur',clear);
   }
-  paint();
 }
 
 // Render motion at the machine's 18 fps. Only request extra frames while
 // something is moving. Physics, hit areas and lever timing are independent.
-export function advance(now,dt,state){
-  const still=reduced.matches||state.unfiled||document.hidden;
+export function advance(now,dt,state,fixed=false){
+  const still=fixed||reduced.matches||state.unfiled||document.hidden;
   look.reduced=reduced.matches;
   const floating=look.crossMotion==='h2'||(look.filesMotion==='h2'&&look.slit!=='l1');
   const wave=!still&&floating?Math.sin(now*Math.PI/1500)*.126:0;

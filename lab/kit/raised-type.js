@@ -3,7 +3,7 @@ import {raster} from './raster.js';
 
 // A scanline gives one cap per continuous horizontal run. Walls exist only
 // at exposed edges, including the inside contours of the glyphs.
-export function raisedType(mask,{shade=false}={}){
+export function raisedType(mask,{shade=false,face=0xbbffb9,foot=0x7cf595,halo=.218}={}){
   const {w,h,ctx}=mask;
   const pixels=ctx.getImageData(0,0,w,h).data;
   const on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&pixels[(y*w+x)*4+3]>127;
@@ -21,7 +21,7 @@ export function raisedType(mask,{shade=false}={}){
     quad([x,y,0],[x+dx,y+dy,0],[x+dx,y+dy,-1],[x,y,-1],c);
   }
   for(let y=0;y<h;y++){
-    const tint=new T.Color(0xbbffb9).lerp(new T.Color(0x7cf595),y/h);
+    const tint=new T.Color(face).lerp(new T.Color(foot),y/h);
     for(let x=0;x<w;x++){
       if(!on(x,y))continue;
       let end=x+1;
@@ -50,6 +50,11 @@ export function raisedType(mask,{shade=false}={}){
   const solid=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
   const body=new T.Mesh(geometry,solid);
   const group=new T.Group();group.add(body);
+  const paint=(depth,power)=>{
+    body.scale.z=Math.max(.002,depth);
+    solid.color.setScalar(power);
+  };
+  if(!halo&&!shade)return {group,body,paint};
 
   // Precompute a short light falloff around the actual pixels. The geometry
   // writes depth, so it masks the halo even as the observer moves sideways.
@@ -76,8 +81,7 @@ export function raisedType(mask,{shade=false}={}){
   }
   spill.position.z=-.08;group.add(spill);
   return {group,body,paint(depth,power){
-    body.scale.z=Math.max(.002,depth);
-    solid.color.setScalar(power);
-    bloom.opacity=.218*power;
+    paint(depth,power);
+    bloom.opacity=halo*power;
   }};
 }

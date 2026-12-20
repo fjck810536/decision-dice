@@ -25,7 +25,7 @@ export function notice(text){
   },2450);
 }
 
-export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull}){
+export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull,table,to}){
   set(params.get('glow'));
   tools.hidden=params.get('tools')!=='1';
   for(const button of tools.querySelectorAll('[data-light]')){
@@ -48,7 +48,8 @@ export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull}){
   $('#menu').onclick=()=>{
     if(locked())return;
     gestures.cancel();
-    paper.guide({clear,reset:()=>location.reload(),showTools:()=>{tools.hidden=!tools.hidden;},
+    paper.guide({clear:table?.home?null:clear,home:table?.home===false?()=>to('home'):null,
+      reset:()=>location.reload(),showTools:()=>{tools.hidden=!tools.hidden;},
       toolLabel:tools.hidden?'顯示開發工具':'隱藏開發工具'});
     notify();
   };

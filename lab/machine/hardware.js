@@ -268,11 +268,11 @@ export function buildMachine(scene,snap,finish,registry){
   // No additional physics or outcome selection for the idle specimen.
   const rack=group(body,0,1.335,finish ? .89 : .34),factory=new FaceMarkingFactory();
   const samples=new Map();
-  function specimen(kind){
+  function specimen(kind,source){
     if(!samples.has(kind)){
       const set=group(rack);
       for(const role of kind==='D100'?['tens','ones']:[null]){
-        const entry=(registry||finish.registry).getPhysicalEntry(kind.toLowerCase());
+        const entry=source.getPhysicalEntry(kind.toLowerCase());
         const die=group(set,role==='tens'?-1.55:role?1.55:0,0,0);
         const shell=mesh(die,entry.visualGeometry,0xd1c5a2,0,0,0);
         const edges=new T.LineSegments(new T.EdgesGeometry(entry.visualGeometry),new T.LineBasicMaterial({color:0x453927}));
@@ -369,8 +369,9 @@ export function buildMachine(scene,snap,finish,registry){
       const travel=c.id==='fire'?.29:c.id==='query'?.14:.19;
       c.piece.position.y=c.rest-depth*travel;
     }
-    rack.visible=!!(registry||finish?.registry)&&['setup','ready'].includes(phase)&&!s.hideSample;
-    if(rack.visible)specimen(s.kind);
+    const source=registry||finish?.registry||finish?.idle?.[s.kind];
+    rack.visible=!!source&&['setup','ready'].includes(phase)&&!s.hideSample;
+    if(rack.visible)specimen(s.kind,source);
     assembly?.layout?.(rack,chamber,s,profile);
     feed(s.lifted?0:s.feed,finish?.desk?s.ticket:s.roll);
     if(finish?.desk&&ticket.visible){

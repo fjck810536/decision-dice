@@ -46,16 +46,17 @@ export function titles(table,look){
       const retreat=T.MathUtils.smoothstep(travel,0,.42);
       const push=look.reduced?0:look.press*(1-retreat);
       const scale=.079*(1-.28*retreat+.055*push);
-      word.group.visible=travel<.42;
+      word.group.visible=travel<.42&&!(state.overview>.32);
       pose(word,'cross',18*i+side*4.04,2.86+push*.19,-11.52+push*.25,
         scale,side*(.06+.30*retreat),
-        (1-retreat)*(1+look.press*.65+look.focus.cross*.16));
+        (1-retreat)*(1+look.press*.65+look.focus.cross*.16)*(1-T.MathUtils.smoothstep(state.overview||0,.04,.32)));
     });
     // The centre of the clip is outside the frame at both endpoints.
     // Slide a single word along the jaw; it reaches the middle at half-pan.
     const side=1-2*t;
     stub.group.visible=look.slit!=='l1'&&!state.unfiled;
-    pose(stub,'files',9-side*2.24,2.45,-8.61+(state.tug||0),.055,
+    const far=state.overview||0;
+    pose(stub,'files',9-side*2.24,2.45+far*1.25,-8.61+(state.tug||0),.055+.071*far,
       -side*.15,1.2+look.focus.files*.28);
   };
 }

@@ -16,6 +16,8 @@
     "refine:phone": "node tools/preview.mjs --refine --phone",
     "controls": "node tools/preview.mjs --controls",
     "controls:phone": "node tools/preview.mjs --controls --phone",
+    "home": "node tools/preview.mjs --home",
+    "home:phone": "node tools/preview.mjs --home --phone",
     "relief": "node tools/preview.mjs --relief",
     "relief:phone": "node tools/preview.mjs --relief --phone",
     "quiet": "node tools/preview.mjs --quiet",

@@ -147,5 +147,5 @@ export function deskFinish(edition){
       }
     };
   }
-  return {...sceneKit,room,specimens,lights:edition?.lights??sceneKit.lights};
+  return {...sceneKit,room,specimens,position:edition?.position??sceneKit.position,lights:edition?.lights??sceneKit.lights};
 }

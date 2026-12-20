@@ -13,13 +13,14 @@ import {controls} from './gestures.js';
 const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
 const params=new URLSearchParams(location.search);
-// Only the quiet desk loads the full dot font and its player interface.
-const edition=document.body.hasAttribute('data-relief')?await import('../relief/edition.js'):
+const hasHome=document.body.hasAttribute('data-home');
+const edition=hasHome?await import('../home/edition.js'):
+  document.body.hasAttribute('data-relief')?await import('../relief/edition.js'):
   document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
 if(edition&&!params.has('method'))ledger.session.setChoiceMethodOverride('slot');
 const titles={a:'老式叫號機',b:'綠色映像管',c:'複合式抽獎機'};
 const buttons=[...document.querySelectorAll('[data-view]')];
-let view=buttons.some(b=>b.dataset.view===params.get('view'))?params.get('view'):'a';
+let view=!hasHome&&buttons.some(b=>b.dataset.view===params.get('view'))?params.get('view'):'a';
 const station=params.get('station')==='dice'?'dice':'choice';
 if(['dice','slot'].includes(params.get('method')))ledger.session.setChoiceMethodOverride(params.get('method'));
 function make(station,turn){
@@ -28,6 +29,9 @@ function make(station,turn){
   s.advance=movement(s);return s;
 }
 const table={station,position:Number(station==='choice'),dice:make('dice',2),choice:make('choice',3)};
+// The overview is a camera stop. The selected machine and its ticket stay
+// live behind it, even when we return to the same machine via the clip.
+if(hasHome)Object.assign(table,{home:true,overview:1,position:.5});
 const current=()=>table[table.station];
 const finish=deskFinish(edition?.finish);
 const model=studio(()=>notice('顯示器中斷，請重新整理。'),finish);
@@ -51,7 +55,7 @@ function sync(){
   d.turnTarget+=wrap(ledger.selected-d.turnTarget);
   Object.assign(c,{kind:plan.dice.die.toUpperCase(),count:s.choiceCount,turnTarget:s.choiceCount,
     total:s.choiceCount,mixed:plan.method==='slot',suggestSlot:plan.recommended==='slot'});
-  if(table.station==='dice'||!c.mixed)finish.specimens().then(invalidate).catch(()=>notice('無法載入骰子，請檢查連線。'));
+  if(!table.home&&(table.station==='dice'||!c.mixed))finish.specimens().then(invalidate).catch(()=>notice('無法載入骰子，請檢查連線。'));
 }
 sync();
 table.choice.cover=Number(table.choice.mixed);
@@ -75,6 +79,7 @@ function labels(){
 }
 function usable(id){
   if(locked()||(edition&&['screen','query'].includes(id)))return false;
+  if(table.home)return id==='files';
   const s=current();
   if(id==='paper')return s.phase==='result';
   if(id==='fire')return s.total>0;
@@ -123,19 +128,19 @@ function notify(){
     b.setAttribute('aria-pressed',isChoice&&b.dataset.view===view);
     b.disabled=!!pan||paper.open||guide?.open||(!isChoice&&playing);
   }
-  $('#play').disabled=locked()||!result;
+  $('#play').disabled=locked()||!result||!!table.home;
   if(edition){
     table.history=ledger.history;
-    edition.update({s,pan,locked:locked(),count:ledger.history.length});
+    edition.update({s,pan,locked:locked(),count:ledger.history.length,home:table.home});
   }else{
     $('#files').disabled=locked();
     $('#files b').textContent=number(ledger.history.length);
     $('#menu').disabled=playing||!!pan;
   }
   const desc=isChoice?s.count+' 選 1　'+(s.mixed?'滾輪':s.kind):(s.pool||'空池')+' '+signed(s.mod);
-  $('#state').textContent=pan?'換機中':result?(isChoice?'第 '+number(s.index)+' 號':'合計 '+s.roll.total):
+  $('#state').textContent=pan?(pan.target==='home'?'返回首頁':'換機中'):table.home?'首頁':result?(isChoice?'第 '+number(s.index)+' 號':'合計 '+s.roll.total):
     s.phase==='setup'?desc:phases[s.phase]||'準備中';
-  $('#tip').textContent=pan?(edition?'':'吉成電機行'):result?(isChoice?s.label:'點紙條查明細'):playing?desc:
+  $('#tip').textContent=pan?(edition?'':'吉成電機行'):table.home?'選擇一台機器，或翻閱存根':result?(isChoice?s.label:'點紙條查明細'):playing?desc:
     isChoice?'轉鈕選數量，拉桿抽選':s.total?'亮紅燈即可擲骰':'按 ＋ 加入骰子';
   table.choice.blocked=table.dice.blocked=locked();
   dirty=true;
@@ -146,9 +151,12 @@ function reset(s){
     label:'',index:null,feed:0,reel:1,raw:null,batch:0,reading:false});
 }
 function to(target){
-  if(target===table.station)return notify();
+  if(locked())return;
+  if(target===(table.home?'home':table.station))return notify();
   gestures.cancel();
-  pan={from:table.position,to:Number(target==='choice'),target,start:performance.now()};
+  const wide=target==='home';
+  pan={from:table.position,to:wide ? .5 : Number(target==='choice'),target,start:performance.now(),
+    far:table.overview||0,duration:wide||table.home?edition.duration():450};
   sound('cross');notify();
 }
 function restore(entry){
@@ -193,7 +201,7 @@ function settings(edit=false){
   notify();
 }
 async function start(review=false,latched=false){
-  if(locked()||!current().total)return;
+  if(locked()||table.home||!current().total)return;
   const s=current(),isChoice=s===table.choice;
   playing=true;
   s.phase=review?'review':'pulling';
@@ -251,7 +259,7 @@ for(const b of buttons)b.onclick=()=>{
 };
 $('#play').onclick=()=>{if(!gestures.holding())start(true);};
 if(edition){
-  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,clear(){
+  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,to,table,clear(){
     ledger.clear(table.station);reset(current());sync();notify();
   },pull(amount){table.tug=amount;invalidate();}});
 }else{
@@ -275,7 +283,7 @@ function draw(){
   for(const id of visible()){
     const r=rows[id],s=current();
     const params={...profile,variant:id==='dice'?(view==='all'?'a':view):id};
-    model.view(0,profile.camera);
+    model.view(table.overview||0,profile.camera);
     table.phase=s.phase;table.frame=s.frame?.ms??-1;
     model.draw(r.canvas,params,table);
     r.canvas.classList.toggle('enlarge',r.canvas.clientWidth>profile.width);
@@ -291,10 +299,14 @@ function draw(){
 function tick(now){
   const dt=Math.min(70,now-last);last=now;
   if(pan){
-    const t=reduced.matches?1:Math.min(1,(now-pan.start)/450);
-    table.position=pan.from+(pan.to-pan.from)*t*t*(3-2*t);
+    const t=reduced.matches?1:Math.max(0,Math.min(1,(now-pan.start)/pan.duration));
+    const step=t*t*(3-2*t);
+    table.position=pan.from+(pan.to-pan.from)*step;
+    if(hasHome)table.overview=pan.far+(Number(pan.target==='home')-pan.far)*step;
     if(t>=1){
-      table.station=pan.target;pan=null;next=0;sync();notify();shop.scrollLeft=0;
+      if(hasHome)table.home=pan.target==='home';
+      if(!table.home)table.station=pan.target;
+      pan=null;next=0;sync();notify();shop.scrollLeft=0;
     }
   }
   for(const s of [table.dice,table.choice]){
