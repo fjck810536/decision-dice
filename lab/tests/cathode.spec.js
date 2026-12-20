@@ -19,7 +19,7 @@ test('首份 HTML 可切七顆線稿，三格循環不靠 Three 或字庫',async
     const paths=active.locator('.turn path');
     await expect(paths).toHaveCount(3);
     expect(await paths.evaluateAll(els=>new Set(els.map(el=>el.getAttribute('d'))).size)).toBe(3);
-    await next.tap();
+    await page.touchscreen.tap(4,10);
   }
   await expect(active).toHaveAttribute('data-die','D6');
   await page.emulateMedia({reducedMotion:'reduce'});

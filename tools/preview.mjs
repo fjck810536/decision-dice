@@ -31,6 +31,18 @@ if (phone && !addresses.includes(host)) {
 }
 
 const server = await createServer({
+  // Use the same pinned modules as the mobile builds, even when restarting
+  // the phone disconnects the Mac from its hotspot. Keep production intact.
+  plugins: lab ? [{
+    name: 'lab-offline-modules',
+    transformIndexHtml() {
+      const imports = {
+        'https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js': '/node_modules/three/build/three.module.js',
+        'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js': '/node_modules/cannon-es/dist/cannon-es.js',
+      };
+      return [{ tag: 'script', attrs: { type: 'importmap' }, children: JSON.stringify({ imports }), injectTo: 'head-prepend' }];
+    },
+  }] : [],
   cacheDir: testLab ? 'node_modules/.vite-lab-test' : lab ? 'node_modules/.vite-lab' : undefined,
   server: {
     host, port: testLab ? 4183 : (lab ? 5183 : 5173) + Number(phone),

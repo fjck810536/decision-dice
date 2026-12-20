@@ -26,12 +26,14 @@ export function notice(text){
 }
 
 export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull,table,to}){
-  set(params.get('glow'));
-  tools.hidden=params.get('tools')!=='1';
-  for(const button of tools.querySelectorAll('[data-light]')){
-    button.onclick=()=>set(button.dataset.light);
+  if(!import.meta.env.PLAYER_ONLY){
+    set(params.get('glow'));
+    tools.hidden=params.get('tools')!=='1';
+    for(const button of tools.querySelectorAll('[data-light]')){
+      button.onclick=()=>set(button.dataset.light);
+    }
+    $('#hide').onclick=()=>{tools.hidden=true;$('#menu').focus({preventScroll:true});};
   }
-  $('#hide').onclick=()=>{tools.hidden=true;$('#menu').focus({preventScroll:true});};
   cue($('#menu'),'選單');
   function mute(){
     const b=$('#mute');
@@ -49,8 +51,8 @@ export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull,ta
     if(locked())return;
     gestures.cancel();
     paper.guide({clear:table?.home?null:clear,home:table?.home===false?()=>to('home'):null,
-      reset:()=>location.reload(),showTools:()=>{tools.hidden=!tools.hidden;},
-      toolLabel:tools.hidden?'顯示開發工具':'隱藏開發工具'});
+      reset:()=>location.reload(),...import.meta.env.PLAYER_ONLY?{}:{showTools:()=>{tools.hidden=!tools.hidden;},
+      toolLabel:tools.hidden?'顯示開發工具':'隱藏開發工具'}});
     notify();
   };
   cross.onclick=()=>{if(!gestures.holding())act('cross');};

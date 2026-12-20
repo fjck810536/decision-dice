@@ -111,16 +111,21 @@ body:has(#shop[data-stop=dice],#shop[data-stop=choice]) aside{height:auto;displa
 /* Keep browser pinch zoom while a single finger operates the table. */
 .finish .glass{touch-action:pinch-zoom}
 .finish #shop.tracking~:is(#menu,#files,#mute,#cross){pointer-events:none;opacity:0}
-/* While a ticket is being read, the cue and the tray share one tap.
-   Leave the red controls outside so a second press cannot request a skip. */
-#resultNow{inset:auto 30% 0;height:8%}
-#resultNow::before{content:"";position:absolute;left:-50%;width:200%;height:520%;bottom:465%}
+/* Both targets reach beyond the portrait frame into the letterbox. */
+#frame:has(#resultNow:not([hidden])){z-index:3}
+#resultNow{inset:auto 25% 0;height:8%;z-index:5;touch-action:pinch-zoom}
+/* A filter on the button would re-anchor the fixed hit area on hover. */
+#resultNow.cue{filter:none}
+#resultNow.cue:is(:hover,:active,:focus-visible) canvas{filter:brightness(1.45) drop-shadow(0 0 2px #4ee58255)}
+#resultNow::before,#nextDie::before{content:"";position:fixed;inset:0}
+#enterCover{position:relative;z-index:1}
+#nextDie{touch-action:pinch-zoom}
 
 /* The three exposures are baked into the first response. */
 #wire{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;background:#050706;color:#bedf91}
 #nextDie{width:clamp(150px,42vw,204px);line-height:0}
 #nextDie svg{width:100%;display:block}
-#nextDie:active{color:#edffd4;translate:0 2px}
+#nextDie:active{color:#edffd4}
 #wire [data-die]:not(.on){display:none}
 #wire .turn path{animation:wire-turn .54s steps(1,end) infinite}
 #wire .turn path:nth-child(2){animation-delay:-.36s}

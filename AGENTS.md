@@ -2,6 +2,8 @@
 
 ## 實驗分支例外
 
+- [2.9.1 離線玩家版與機件試音室](docs/mobile.md)用 E2，暫取 4px 字厚及 Kenney 取樣。線稿和「點一下看結果」全畫面可輕點，拖動取消，結果未定時不可略過。試聽頁在 `/lab/sound/`。用 `npm run test:player`、`npm run test:sound` 驗收，`npm run ios`、`npm run android` 建置。實機版不含調校和比較入口，保留實驗室。勿提交金鑰、簽署檔、裝置資訊或安裝包。
+
 - `experiment/ui-lab-v1` 以 `dev/mac-workbench` 的 `751ea5c` 為基準。先讀 [UI 設計與驗收](docs/ui-lab.md) 和 [決策紀錄](docs/ui-decisions.md)。`npm run lab` 與 `npm run test:lab` 獨立於原版。只備份到實驗分支，不發布。
 - 使用者已開放 `lab/` 的首頁、字標、機身、按鍵及演出提案。原產品與骰面鎖定不變。按下「再擲一次」必須啟動真實物理，回看姿態只供實驗。可攜元件留在 `lab/kit/`，不可載入產品模組。
 - A、B 保留作比較。作者指定把實體操作與老軟體結合在整台低模機器內。先讀 [C 款試玩與製作](docs/machine.md)。美術與操作調整使用 [interactive-toy-art-direction](.agents/skills/interactive-toy-art-direction/SKILL.md)。用 `npm run machine` 開啟 C2，以 `npm run test:lab` 驗收三款和舊實驗室。

@@ -11,6 +11,7 @@ import {prepareDice} from './reel.js';
 import {display,panelKey} from './panel.js';
 import {phosphor as prompts} from '../../kit/phosphor.js';
 import {type} from '../quiet/surfaces.js';
+import {selectSound} from '../../sound/foley.js';
 export {panelKey};
 import {field} from './field.js';
 export {notice,createReader} from '../relief/edition.js';
@@ -59,7 +60,8 @@ function mount(side){
 function restart(short=false){
   elapsed=reduced.matches?1600:0;
   returning=short;paused=false;start=true;
-  $('#pause').textContent='暫停';controls();
+  if(!import.meta.env.PLAYER_ONLY)$('#pause').textContent='暫停';
+  controls();
 }
 function controls(){
   const home=shop.dataset.stop==='home',proof=p.glyph!=='-';
@@ -67,6 +69,7 @@ function controls(){
   for(const b of entries)b.hidden=!cues;
   $('#menu').hidden=home&&!cues;
   skip.hidden=!cues||p.title!=='c'||elapsed>=1600||paused;
+  if(import.meta.env.PLAYER_ONLY)return;
   $('#clock').hidden=!home;
   for(const key of ['#versions','#controls','#pause','#step','#restore','#series'])$(key).hidden=!home;
   $('#compare').disabled=proof;
@@ -83,10 +86,12 @@ function change(reason){
   last='';controls();
 }
 export function bind(api){
+  const audio=import.meta.env.PLAYER_ONLY?'sample':new URLSearchParams(location.search).get('audio');
+  selectSound(['classic','synth'].includes(audio)?audio:'sample',enhanced);
   quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,additionalHints:enhanced()?[
     '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把',
-    '出現「看結果」可點骰盤或鼓輪直接出單'
-  ]:[],showTools(){
+    '出現「看結果」時輕點畫面直接出單'
+  ]:[],showTools:import.meta.env.PLAYER_ONLY?null:()=>{
     options.showTools();rememberTools();
   },extras:api.table.home?[
     ['翻閱存根',()=>api.act('files')],[$('#mute').getAttribute('aria-label'),()=>$('#mute').click()]
@@ -97,10 +102,10 @@ export function bind(api){
     else url.searchParams.set('tools','1');
     history.replaceState(history.state,'',url);
   }
-  $('#hide').addEventListener('click',rememberTools);
+  if(!import.meta.env.PLAYER_ONLY)$('#hide').addEventListener('click',rememberTools);
   base.bindFeedback();
   const reveal=$('#resultNow');
-  prompts(type).cue(reveal,'看結果','right');
+  prompts(type).cue(reveal,'點一下看結果');
   let touch;
   reveal.onpointerdown=e=>{
     touch=e.isPrimary&&e.button===0?e:null;
@@ -116,8 +121,14 @@ export function bind(api){
   };
   reveal.onclick=e=>{if(!e.detail)api.reveal();};
   const refresh=reason=>{change(reason);api.invalidate();};
-  pick=tune(refresh);prepare();
-  mount(wide.matches&&!tools.hidden&&p.glyph==='-'&&new URLSearchParams(location.search).get('compare')==='1');
+  if(import.meta.env.PLAYER_ONLY){
+    document.body.classList.add('finish');
+    prints.replaceChildren(panes[0].canvas);
+  }else{
+    pick=tune(refresh);
+    mount(wide.matches&&!tools.hidden&&p.glyph==='-'&&new URLSearchParams(location.search).get('compare')==='1');
+  }
+  prepare();
   frame.tabIndex=-1;
   for(const [i,b] of entries.entries()){
     for(const e of ['pointerenter','pointerdown','focus'])b.addEventListener(e,()=>{hover=i;});
@@ -131,7 +142,7 @@ export function bind(api){
   window.addEventListener('blur',()=>{hover=pressed=-1;shot.pointer.set(-1000,-1000);});
   function aim(e){
     if(!api.table.home)return;
-    if(compare&&enhanced()&&shot.bounds){
+    if(!import.meta.env.PLAYER_ONLY&&compare&&enhanced()&&shot.bounds){
       const pane=e.target.closest('#prints button');
       hover=-1;
       if(pane&&!['pointercancel','pointerleave'].includes(e.type)){
@@ -149,26 +160,28 @@ export function bind(api){
     api.invalidate();
   }
   for(const key of ['pointermove','pointerleave','pointerdown','pointerup','pointercancel'])frame.addEventListener(key,aim);
-  $('#spot').addEventListener('input',()=>shot.pointer.set(-1000,-1000));
-  $('#compare').onclick=()=>{mount(!compare);refresh('compare');};
-  wide.addEventListener('change',()=>refresh('resize'));
+  if(!import.meta.env.PLAYER_ONLY){
+    $('#spot').addEventListener('input',()=>shot.pointer.set(-1000,-1000));
+    $('#compare').onclick=()=>{mount(!compare);refresh('compare');};
+    wide.addEventListener('change',()=>refresh('resize'));
 
-  $('#reveal').onclick=()=>{
-    if(api.locked()||api.gestures.holding())return;
-    if(api.table.home)restart();else api.to('home');
-  };
-  function pause(on){
-    paused=on;$('#pause').textContent=on?'繼續':'暫停';controls();
+    $('#reveal').onclick=()=>{
+      if(api.locked()||api.gestures.holding())return;
+      if(api.table.home)restart();else api.to('home');
+    };
+    function pause(on){
+      paused=on;$('#pause').textContent=on?'繼續':'暫停';controls();
+    }
+    $('#pause').onclick=()=>pause(!paused);
+    $('#step').onclick=()=>{pause(true);elapsed+=1000/60;};
   }
-  $('#pause').onclick=()=>pause(!paused);
-  $('#step').onclick=()=>{pause(true);elapsed+=1000/60;};
   skip.onclick=()=>{elapsed=1600;controls();frame.focus({preventScroll:true});};
   window.addEventListener('keydown',e=>{
     if(e.isComposing||e.repeat||api.locked()||api.gestures.holding()||e.defaultPrevented)return;
     if(!api.table.home&&e.key==='Escape'){api.to('home');return;}
     if(e.target.closest('aside,button'))return;
     if(!skip.hidden&&['Enter',' '].includes(e.key)){e.preventDefault();skip.click();}
-    if(e.key==='Escape'&&compare){mount(false);refresh('single');}
+    if(!import.meta.env.PLAYER_ONLY&&e.key==='Escape'&&compare){mount(false);refresh('single');}
   });
   restart();
 }
@@ -183,7 +196,7 @@ export function update(info){
   if(locked){hover=pressed=-1;shot.pointer.set(-1000,-1000);}
   for(const id of ['#files','#mute','#cross'])$(id).hidden=home||!!pan;
   $('#cross').disabled=home||locked;
-  $('#reveal').disabled=locked;
+  if(!import.meta.env.PLAYER_ONLY)$('#reveal').disabled=locked;
   if(moving&&!pan){
     if(home)restart(true);
     frame.focus({preventScroll:true});
@@ -256,8 +269,8 @@ export function advance(now,dt,state){
   const key=[shot.id,alpha,hover,pressed,window.devicePixelRatio,...shot.levels,enhanced()?exposure:0,time?elapsed:'still'].join();
   if(last===key&&(!compare||enhanced()))return dirty;
   last=key;
-  if(!tools.hidden)$('#clock').textContent=Math.round(elapsed)+'ms';
-  if(compare){
+  if(!import.meta.env.PLAYER_ONLY&&!tools.hidden)$('#clock').textContent=Math.round(elapsed)+'ms';
+  if(!import.meta.env.PLAYER_ONLY&&compare){
     const views=options(p);
     panes.forEach((ctx,i)=>compose(ctx,{...p,...views[i]},source,1));
   }else compose(panes[0],p,source,alpha);

@@ -2,6 +2,7 @@ import {createTake,Take} from '../../take.js';
 import {audioEngine} from '../../../src/audio/audio-engine.js';
 import {animateSlot} from '../../../src/choice/slot-presenter.js';
 import {drawChoice,diceOutcome,nameAt} from './ledger.js';
+import {ready,play} from '../../sound/foley.js';
 
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -12,6 +13,8 @@ const sounds={
 };
 export async function sound(key,signal){
   if(!await audioEngine.unlock()||signal?.aborted)return;
+  void ready();
+  if(play(key,signal))return;
   const ctx=audioEngine.context;
   if(key==='paper'){
     const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*.2),ctx.sampleRate);

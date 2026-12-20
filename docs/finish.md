@@ -4,6 +4,8 @@
 
 執行 `npm run cover -- --finish`。手機在同一個可信任的 Wi-Fi，用 `npm run cover:phone -- --finish` 顯示網址和 QR Code。若連接埠已被占用，請依終端機的網址開啟。
 
+[2.9.1 玩家版與機件試音室](mobile.md)另收錄兩平台建置方式、取樣與合成的試聽比較。
+
 ## 陰極射線與線稿試玩
 
 [0／2／4px 同拍比較](http://127.0.0.1:5183/lab/machine/cover/?preset=e2&tools=1&compare=1&axis=depth) · [2px 薄鑄](http://127.0.0.1:5183/lab/machine/cover/?preset=e2&depth=2) · [4px 厚鑄](http://127.0.0.1:5183/lab/machine/cover/?preset=e2&depth=4) · [停在線稿畫面](http://127.0.0.1:5183/lab/machine/cover/?preset=e2&depth=4&wire=1)
@@ -14,11 +16,11 @@
 
 | [線稿 D20](finish/cathode-D20.png) | [線稿 D100](finish/cathode-D100.png) | [讀號後直達結果](finish/cathode-ready.png) |
 | --- | --- | --- |
-| ![D20 線稿](finish/cathode-D20.png) | ![十位骰與個位骰同時顯示](finish/cathode-D100.png) | ![點鼓輪或底部看結果](finish/cathode-ready.png) |
+| ![D20 線稿](finish/cathode-D20.png) | ![十位骰與個位骰同時顯示](finish/cathode-D100.png) | ![全畫面輕點看結果](finish/cathode-ready.png) |
 
-1. 載入時點線稿或右箭頭切下一顆，左箭頭切上一顆。每顆只播 3 格，減少動態下顯示靜格。正常啟動時就緒即進首頁。`wire=1` 供逐顆試看，出現「進入」後手動繼續。
+1. 載入時輕點畫面任一處切下一顆。每顆只播 3 格，減少動態下顯示靜格。正常啟動時就緒即進首頁。`wire=1` 供逐顆試看，出現「進入」後手動繼續。
 2. 先載入封面、字庫與機身。進擲骰機或選用骰子抽選時預載物理模組，實擲才建立引擎。純滾輪路徑不載入物理。
-3. 鬆開拉桿、滾輪運轉、骰子尚未落定及不計重擲時保留演出。底部出現「看結果」後，點文字或中央骰盤、鼓輪可跳過分批讀值、小計、讀號與剩餘送紙。輕點一次就能拿到完整單據。重播同樣可略過，歷史筆數不變。
+3. 鬆開拉桿、滾輪運轉、骰子尚未落定及不計重擲時保留演出。底部出現「點一下看結果」後，輕點畫面任一處可跳過分批讀值、小計、讀號與剩餘送紙。輕點一次就能拿到完整單據。重播同樣可略過，歷史筆數不變。
 
 [線稿製版程式](../art-source/cover/wire.mjs)直接讀取 polyhedra.json，去除共面三角形的對角線、隱藏背面，將一次對稱旋轉分為三格，寫回首頁 SVG 區段。執行 `node art-source/cover/wire.mjs` 即可重建[七種共 21 格打樣表](finish/wire.svg)。原始 SVG 約 5.7 KB，瀏覽器不需額外下載模型來播放線稿。
 

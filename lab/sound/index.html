@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>機件試音室 ｜ Decision Dice</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:36px 16px 60px;max-width:660px;background:#101614;color:#e6e6cd;font:16px/1.6 system-ui}header{display:flex;align-items:center;gap:16px}svg{width:48px;stroke:#c3dd8e;fill:none}h1{font-size:24px;letter-spacing:.19em;margin:0}p{color:#96a798;font-size:14px}small{font:11px monospace;letter-spacing:.12em;color:#bdd28e}section{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:4px;align-items:center}button,a{font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation;color:#bbd596;background:#1b2922;padding:10px 0;border:0;min-height:46px;text-align:center;text-decoration:none}button:active,button:hover,a:hover,button[aria-pressed=true]{color:#162318;background:#c5d997}button[disabled]{color:#838378}b{font-size:14px;font-weight:500}hr{border:0;border-bottom:1px solid #455745;margin:18px 0}output{font-size:14px;color:#ddbb83}#stop{padding:0 16px;float:right}footer{margin-top:16px}a{display:block}
+</style>
+<header><svg viewBox="0 0 48 46"><path d="M2 23h5V12h4v22h5V4h4v38h5V11h4v23h5V18h4v5h8"/></svg><div><small>DECISION DICE / AUDIO 01</small><h1>機件試音室</h1></div></header>
+<p>先試同一排，再聽整段。每次試聽會停止上一次播放。</p>
+<section id="board" aria-label="試聽比較"></section>
+<hr><button id="stop">停止</button><output aria-live="polite">輕點任一聲音試聽</output>
+<footer><p>最下排可用相同封面和機台，實際轉旋鈕、拉動拉桿、聽骰子落定。本頁只供試音。</p><small>KENNEY · CC0 / CASINO AUDIO · RPG AUDIO · UI AUDIO · INTERFACE SOUNDS · IMPACT SOUNDS</small></footer>
+<script type="module" src="./audition.js"></script>
+</html>

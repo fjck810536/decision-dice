@@ -6,6 +6,11 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "player": "node tools/mobile/player.mjs",
+    "test:player": "npm run player && node tools/mobile/test-player.mjs",
+    "test:sound": "node tools/mobile/test-sound.mjs",
+    "ios": "npm run player && bash tools/mobile/ios.sh",
+    "android": "npm run player && bash tools/mobile/android.sh",
     "dev": "node tools/preview.mjs",
     "phone": "node tools/preview.mjs --phone",
     "lab": "node tools/preview.mjs --lab",
@@ -35,8 +40,11 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "cannon-es": "0.20.0",
     "es-module-lexer": "3.0.6",
+    "esbuild": "0.27.7",
     "qrcode": "1.5.4",
+    "three": "0.179.1",
     "vite": "8.4.4"
   }
 }

@@ -67,7 +67,7 @@ const groups=['D6','D8','D10','D20','D100','D3','D4'].map((name,i)=>{
   return '<g data-die="'+name+'"'+(i?'':' class="on"')+'>'+caption(name)+'<g class="turn">'+frames.join('')+'</g></g>';
 });
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">'+
-  '<path opacity=".58" d="M33 89l-4 3 4 3M87 89l4 3-4 3"/>'+groups.join('\n')+'</svg>';
+  groups.join('\n')+'</svg>';
 const original=await readFile(file('index.html'),'utf8');
 const pattern=/<!-- wire:start -->[\s\S]*?<!-- wire:end -->/;
 if(!pattern.test(original))throw Error('Missing SVG insertion point');

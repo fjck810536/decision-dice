@@ -268,7 +268,7 @@ export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
         if(home)button(bottom,'回首頁',()=>close(home),'left');
         if(clear)button(bottom,'清除此機',()=>confirm('清除此機設定，保留存根？','清除',clear,menu));
         button(bottom,'重設全部',()=>confirm('清除雙機設定及全部存根？','全部清除',reset,menu));
-        button(bottom,toolLabel,()=>close(showTools),'','secondary');
+        if(showTools)button(bottom,toolLabel,()=>close(showTools),'','secondary');
         back();
       };
       menu();

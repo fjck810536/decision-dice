@@ -13,9 +13,9 @@ import {loadEngine} from '../../take.js';
 
 const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(import.meta.env.PLAYER_ONLY?'':location.search);
 const hasHome=document.body.hasAttribute('data-home');
-const edition=document.body.hasAttribute('data-cover')?await import('../cover/edition.js'):
+const edition=import.meta.env.PLAYER_ONLY||document.body.hasAttribute('data-cover')?await import('../cover/edition.js'):
   hasHome?await import('../home/edition.js'):
   document.body.hasAttribute('data-relief')?await import('../relief/edition.js'):
   document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
@@ -141,7 +141,7 @@ function notify(){
     b.setAttribute('aria-pressed',isChoice&&b.dataset.view===view);
     b.disabled=!!pan||paper.open||guide?.open||(!isChoice&&playing);
   }
-  $('#play').disabled=locked()||!result||!!table.home;
+  if(!import.meta.env.PLAYER_ONLY)$('#play').disabled=locked()||!result||!!table.home;
   if(edition){
     table.history=ledger.history;
     edition.update({s,pan,locked:locked(),count:ledger.history.length,home:table.home});
@@ -306,7 +306,7 @@ for(const b of buttons)b.onclick=()=>{
   if(gestures.holding())return;
   view=b.dataset.view;to('choice');shop.scrollLeft=0;
 };
-$('#play').onclick=()=>{if(!gestures.holding())start(true);};
+if(!import.meta.env.PLAYER_ONLY)$('#play').onclick=()=>{if(!gestures.holding())start(true);};
 if(edition){
   edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,to,table,reveal(){
     if(playing&&direct()&&!paper.open)current().finishNow?.();
