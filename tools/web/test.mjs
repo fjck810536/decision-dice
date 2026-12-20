@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {chromium,webkit} from '@playwright/test';
 
 const remote=process.argv.includes('--public'),prefix='/decision-dice/';
+const {version}=JSON.parse(await readFile('package.json','utf8'));
 const output='test-results/'+(remote?'public':'site');
 await mkdir(output,{recursive:true});
 const mime={'html':'text/html; charset=utf-8',js:'text/javascript',png:'image/png',webmanifest:'application/manifest+json'};
@@ -54,7 +55,8 @@ try{
       assert.equal(info.n,6);
       await first.locator('#menu').tap();
       await first.locator('dialog .status').waitFor();
-      assert.match(await first.locator('dialog .status').textContent(),/已可離線/);
+      const label='VER '+version+' 已可離線使用';
+      assert.equal(await first.locator('dialog .sheet > .status:last-child').textContent(),label);
       await first.locator('.stack').evaluate(node=>Promise.all(node.getAnimations().map(a=>a.finished)));
       await first.screenshot({path:output+'/'+driver.name()+'-guide.png',scale:'css'});
       await first.close();
@@ -62,6 +64,10 @@ try{
       const p=await open('?offline-test=1&tools=1');
       const tap=sel=>p.locator(sel).tap();
       const control=id=>tap('figure:visible [data-control='+id+']');
+      await tap('#menu');
+      assert.equal(await p.locator('dialog .sheet > .status:last-child').textContent(),label);
+      await tap('.reader .return');
+      await p.waitForSelector('dialog',{state:'hidden'});
       await tap('[data-enter=choice]');
       await p.waitForSelector('#shop[data-stop=choice]');
       await control('list');

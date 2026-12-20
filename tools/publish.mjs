@@ -68,6 +68,7 @@ async function publish() {
   run('check');
   run('build:site');
   run('test:site');
+  run('test:update');
   verifySource(sha);
   readSite();
   const previous = git('ls-remote', 'origin', 'refs/heads/' + target).split(/\s/)[0];
