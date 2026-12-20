@@ -9,6 +9,7 @@ function shell(shot){
   const u={
     pigment:{value:new T.Color()},albedo:{value:white},kind:{value:0},
     level:{value:1},wash:{value:0},power:{value:0},point:{value:new T.Vector2()},
+    zones:{value:new T.Vector2()},centres:{value:new T.Vector3()},
     reach:{value:0},eye:{value:0}
   };
   const mat=new T.ShaderMaterial({
@@ -28,7 +29,8 @@ function shell(shot){
       uniform sampler2D albedo;
       uniform vec3 pigment;
       uniform float level,wash,power,kind,reach,eye;
-      uniform vec2 point;
+      uniform vec2 point,zones;
+      uniform vec3 centres;
       void main(){
         if(kind<0.)discard;
         vec4 texel=texture2D(albedo,sampleAt);
@@ -47,6 +49,11 @@ function shell(shot){
         float rim=max(dot(N,normalize(vec3(.64,.74,-.31))),0.);
         float local=1.-smoothstep(.0,reach,distance(gl_FragCoord.xy,point));
         float fill=power*local*local;
+        if(zones.x+zones.y>0.){
+          vec2 d=vec2(distance(gl_FragCoord.xy,centres.xz),distance(gl_FragCoord.xy,centres.yz));
+          vec2 pools=1.-smoothstep(vec2(0.),vec2(reach),d);
+          fill=dot(zones,pools*pools);
+        }
         vec3 tungsten=vec3(1.,.87,.67);
         vec3 mint=vec3(.58,.94,.79);
         vec3 light=vec3(.036,.043,.044)+mint*(.055+.23*wash)*rim;
@@ -82,6 +89,7 @@ export function circuits(rig,shot){
     const {far,labels,focus,pointer}=shot;
     const mode=far&&!p.silhouette?p.lamp:'off';
     const beam=p.spot?p.beam/100:0;
+    const fixed=p.aim==='zones';
     const y=720-(shot.top+shot.y-32)/2;
     const radius=Math.max(34,1.32*p.width);
     point.copy(pointer);
@@ -97,7 +105,7 @@ export function circuits(rig,shot){
         continue;
       }
       if(!lamp.parent)rig.scene.add(lamp);
-      const falloff=Math.max(0,1-Math.hypot(point.x-labels[i],point.y-y)/radius);
+      const falloff=fixed?shot.levels[i]:Math.max(0,1-Math.hypot(point.x-labels[i],point.y-y)/radius);
       lamp.intensity=(p.shade*.01)*(55+beam*falloff*130);
     }
     if(mode==='off')return false;
@@ -113,7 +121,9 @@ export function circuits(rig,shot){
       const u=casing.uniforms;
       u.level.value=p.shade/100;
       u.wash.value=mode==='desk'?1:0;
-      u.power.value=beam;
+      u.power.value=fixed?0:beam;
+      u.zones.value.fromArray(shot.levels).multiplyScalar(fixed?beam:0);
+      u.centres.value.set(...labels,y+radius*.13);
       u.point.value.copy(point);
       u.reach.value=radius;
       profile.dither=false;

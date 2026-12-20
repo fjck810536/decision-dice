@@ -31,6 +31,7 @@ export function studio(onLost,finish,registry){
   const gl=new T.WebGLRenderer({antialias:false,alpha:false});
   gl.domElement.addEventListener('webglcontextlost',onLost);
   gl.setPixelRatio(1);
+  finish?.useStudio?.(gl);
   gl.shadowMap.enabled=true;
   gl.shadowMap.type=T.BasicShadowMap;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.2,100);
@@ -133,5 +134,23 @@ export function studio(onLost,finish,registry){
     const dist=c=>Math.hypot(c.x-w*u,c.y-h*v);
     return close.sort((a,b)=>dist(a)-dist(b))[0]?.id;
   }
-  return {draw,view,pick,projected,pose:hardware.pose,detach:hardware.detach};
+  function panelUV(u,v){
+    picker.setFromCamera({x:u*2-1,y:1-v*2},camera);
+    return picker.intersectObject(hardware.face,false)[0]?.uv;
+  }
+  // Project the pivot without moving the scene. Geometry and hit tests
+  // share one shaft length and one rotation function.
+  function linkage(width,height){
+    const {pivot,head,angle}=hardware.link;
+    const point=(dx,t)=>{
+      const a=angle(t),r=head.position.y;
+      v.set(dx,r*Math.cos(a),r*Math.sin(a)).add(pivot.position)
+        .applyMatrix4(pivot.parent.matrixWorld).project(camera);
+      return [(1+v.x)*width/2,(1-v.y)*height/2];
+    };
+    const [x,y]=point(0,0);
+    const track=Array.from({length:25},(_,i)=>point(0,i/24)[1]);
+    return {x,y,track,unit:point(1,0)[0]-x};
+  }
+  return {draw,view,pick,projected,panelUV,linkage,pose:hardware.pose,detach:hardware.detach};
 }

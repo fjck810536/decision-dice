@@ -79,7 +79,15 @@ function die(ctx,x,y,r,phase,seed,color){
 // Preserve C's 1060 ms escapement, 65 ms delay per row and 72 px stroke.
 // Each die keeps its own orientation as its column crosses the screen edge.
 const cache=new Map();
-export function reel(ctx,ms,top,style,paint,density){
+let drawPolyhedra;
+export async function prepareDice(gl){
+  const module=await import('./polyhedra.js');
+  module.useStudio(gl);
+  await module.loaded;
+  drawPolyhedra=module.polyhedra;
+  cache.clear();
+}
+export function reel(ctx,ms,top,style,paint,density,assortment='six'){
   const fixed=style==='still';
   const time=fixed?1600:ms;
   const enter=beat(time,280,610);
@@ -90,14 +98,16 @@ export function reel(ctx,ms,top,style,paint,density){
     const t=beat(pos%1,0,.37);
     return Math.floor(pos)+1-(1-t)**3;
   });
-  const mode=paint+style;
+  const mixed=assortment!=='six'&&drawPolyhedra;
+  const mode=paint+style+assortment;
   if(!cache.has(mode))cache.set(mode,{ctx:sheet()});
   const layer=cache.get(mode);
   const key=[space,style,...phases].join();
   if(layer.key!==key){
     const draw=layer.ctx;
     draw.clearRect(0,0,480,720);
-    phases.forEach((phase,i)=>{
+    if(mixed)drawPolyhedra(draw,space,phases,style==='roll',palettes[paint].dice,assortment==='shadow');
+    else phases.forEach((phase,i)=>{
       const dir=i%2?-1:1;
       const advance=phase*72*dir+i%2*72+38;
       const first=Math.floor(-advance/144);
@@ -111,6 +121,10 @@ export function reel(ctx,ms,top,style,paint,density){
     layer.key=key;
   }
   ctx.save();
+  if(mixed){
+    ctx.beginPath();ctx.rect(0,0,480,top);ctx.clip();
+    ctx.globalCompositeOperation='screen';
+  }
   ctx.globalAlpha*=enter*density/220;
   ctx.drawImage(layer.ctx.canvas,0,0);
   ctx.restore();

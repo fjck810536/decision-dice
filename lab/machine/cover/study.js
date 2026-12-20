@@ -19,6 +19,10 @@ export const palettes={
 };
 
 export function options(p){
+  if(finishes[p.preset]){
+    const axis=Object.hasOwn(treatments,p.axis)?p.axis:'entry';
+    return Object.entries(treatments[axis]).map(([id,label])=>({label,...treatment(axis,id)}));
+  }
   if(!mixes[p.preset])return ['a','b','c'].map((id,i)=>({
     label:['A　舊街機','B　打烊以後','C　決策作業'][i],preset:id,title:id,field:id
   }));
@@ -31,3 +35,33 @@ export function options(p){
     return {label:names[value],[axis]:value};
   });
 }
+
+// E0 is the exact saved 2.8 URL. Each later key changes only the lettering
+// on top of a common, independently adjustable finish.
+export const letters={
+  g4:{size:36,hue:151,rest:64,hot:96,halo:5},
+  g5:{size:32,hue:92,rest:59,hot:100,halo:10},
+  g6:{size:40,hue:139,rest:67,hot:99,halo:6}
+};
+export const letterNames={g4:'G4 青磷',g5:'G5 陰極射線',g6:'G6 厚字'};
+export const screens={
+  t0:{scan:0,edge:0,bloom:0,glass:0,spill:0},
+  t1:{scan:4,edge:8,bloom:13,glass:0,spill:8},
+  t2:{scan:5,edge:10,bloom:18,glass:7,spill:12}
+};
+export const treatments={
+  entry:letterNames,
+  assortment:{six:'純 D6',mixed:'七種混合',shadow:'混合剪影'},
+  tube:{t0:'T0 無效果',t1:'T1 深黑映像管',t2:'T2 老玻璃'}
+};
+export function treatment(key,value){
+  const changes=key==='entry'?letters[value]:key==='tube'?screens[value]:null;
+  return {[key]:value,...changes};
+}
+const author={...mixes.d2,lamp:'rake',shade:50,beam:120,entry:'tube',density:220,axis:'entry'};
+export const finishes={e0:author};
+for(const [i,entry] of Object.keys(letters).entries()){
+  finishes['e'+(i+1)]={...author,...treatment('entry',entry),...treatment('tube','t1'),
+    assortment:'mixed',aim:'zones',axis:'entry'};
+}
+export const series=id=>Object.hasOwn(finishes,id)?'finish':Object.hasOwn(mixes,id)?'mix':'legacy';

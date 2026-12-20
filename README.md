@@ -4,6 +4,10 @@
 
 這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
 
+## 實驗分支 · 映像管封面 2.9
+
+執行 `npm run cover -- --finish`，手機用 `npm run cover:phone -- --finish`。[試玩 E1](http://127.0.0.1:5183/lab/machine/cover/?preset=e1) 或開啟 [E0 原調校](http://127.0.0.1:5183/lab/machine/cover/?tools=1&preset=e0)。點液晶選骰，拖動骰盤或鼓輪換機。握把、桿身、滑槽都能下拉，卡住後放開抽選。[操作和比較圖](docs/finish.md)收錄三款入口、三種玻璃、混合骰與同拍比較連結。
+
 ## 實驗分支 · A × C 封面 2.8
 
 執行 `npm run cover -- --mix`，手機用 `npm run cover:phone -- --mix`。從 [D0 原調校](http://127.0.0.1:5183/lab/machine/cover/?tools=1&preset=d0) 切到 [D2 鑄字](http://127.0.0.1:5183/lab/machine/cover/?tools=1&preset=d2)，或看[三款並排](http://127.0.0.1:5183/lab/machine/cover/?tools=1&preset=d2&compare=1)。機殼受光、通電、入口綠字和背景骰子可以分開比較。[試玩與製版說明](docs/mix.md)收錄作者原調校值和各組截圖。

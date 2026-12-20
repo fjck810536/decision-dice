@@ -40,3 +40,59 @@ export function entrance(ctx,key,i,on,x,y){
   const [w,h]=key==='ivory'?[58,24]:[image.width,image.height];
   ctx.drawImage(image,Math.round(x)-w/2,Math.round(y-h/2-on*2),w,h);
 }
+
+// Keep the 16-dot skeleton hard even at 36 and 40 px. The two glyphs are
+// fitted individually so rounding can never alter the inter-character gap.
+export function phosphor(ctx,p,i,x,y,level,down,focus){
+  const {entry,size,hue,rest,hot,halo}=p;
+  const thick=entry==='g6',lime=entry==='g5';
+  const gap=lime?8:thick?5:6;
+  const w=size*2+gap;
+  const height=down?2:-Math.round(level*(thick?4:1));
+  const value=(rest+(hot-rest)*level)/100;
+  const lum=level*(lime ? .52 : .72)+(down ? .13 : 0);
+  const saturation=lime ? .36+.48*level : thick ? .72 : .65;
+  const H=(hue/60)%6;
+  const pure=[5,3,1].map(n=>{
+    const k=(H+n)%6;
+    const c=1-saturation*Math.max(0,Math.min(k,4-k,1));
+    return Math.round(255*Math.min(1,value*(c+(1-c)*lum)));
+  });
+  const face='rgb('+pure.join(',')+')';
+  const pad=18;
+  const key=[entry,size,hue,rest,hot,halo,i,Math.round(level*32),down].join('/');
+  if(!cache.has(key)){
+    const out=sheet(w+pad*2,size+pad*2);
+    const word=i?'選擇':'擲骰';
+    function stroke(color,dx,dy){
+      for(let j=0;j<2;j++){
+        const a=art(16,16);
+        a.print(word[j],0,0,color,'terminal');
+        out.drawImage(a.canvas,pad+j*(size+gap)+dx,pad+dy,size,size);
+      }
+    }
+    if(halo>0){
+      out.shadowBlur=halo*(.4+level*.75);
+      out.shadowColor='hsla('+hue+',96%,65%,'+(.27+.68*level)+')';
+      stroke(face,0,0);
+      out.shadowBlur=0;
+    }
+    if(thick){
+      for(let d=4;d>0;d--)stroke(d>2?'#092c1d':'#206343',-Math.round(d*.5),d);
+    }
+    stroke(face,0,0);
+    if(cache.size>290)cache.clear();
+    cache.set(key,out.canvas);
+  }
+  ctx.save();
+  ctx.translate(Math.round(x-w/2),Math.round(y-size/2+height));
+  ctx.drawImage(cache.get(key),-pad,-pad);
+  if(focus){
+    ctx.fillStyle=face;
+    for(const a of [-1,1])for(const b of [-1,1]){
+      const x=a<0?-7:w+7,y=b<0?-6:size+7;
+      ctx.fillRect(x,y,-a*8,-b*2);ctx.fillRect(x,y,-a*2,-b*8);
+    }
+  }
+  ctx.restore();
+}

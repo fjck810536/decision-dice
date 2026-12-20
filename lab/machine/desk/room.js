@@ -99,16 +99,17 @@ function choicePanel(parts){
     cyl(hood,4.08+x,.867,-1.67,.104,.126,.068,led,10);
     return led;
   });
+  const angle=t=>-.86+1.46*t;
   function paint(s){
     selector(s);
-    pivot.rotation.x=-.86+1.46*s.pull;
+    pivot.rotation.x=angle(s.pull);
     head.rotation.x=.47-pivot.rotation.x;
     ruby.emissiveIntensity=.53*s.heat;lens.emissiveIntensity=.83*s.heat;
     glow.intensity=s.heat*6;legend.material.emissiveIntensity=legend.userData.translucent?.14+1.05*s.heat:.55+.56*s.heat;
     tray.position.z=7.17+(s.pressed==='list'?.27:0);
     lamps.forEach((lamp,i)=>lamp.emissiveIntensity=Number(i===Number(s.suggestSlot)));
   }
-  return {paint,legend,layout};
+  return {paint,legend,layout,link:{pivot,head,angle}};
 }
 
 // Translate the workbench under a stationary camera. Both endpoints use the
@@ -134,6 +135,8 @@ export function deskFinish(edition){
     let selected=dice;
     return {
       get controls(){return selected.controls;},
+      get face(){return selected.face;},
+      get link(){return selected.link;},
       update(state,profile,camera){
         selected=state.station==='choice'?choice:dice;
         table.position.x=-18*state.position;
@@ -147,5 +150,5 @@ export function deskFinish(edition){
       }
     };
   }
-  return {...sceneKit,room,specimens,position:edition?.position??sceneKit.position,lights:edition?.lights??sceneKit.lights};
+  return {...sceneKit,room,specimens,useStudio:edition?.useStudio,position:edition?.position??sceneKit.position,lights:edition?.lights??sceneKit.lights};
 }

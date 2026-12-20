@@ -1,11 +1,15 @@
 import * as base from '../relief/edition.js';
 import * as quiet from '../quiet/edition.js';
 import {position,lights,clip,idle,shot} from './scene.js';
-import {p,tune,wide} from './tune.js';
-import {options,mixes} from './study.js';
-import {entrance} from './entrances.js';
+import {p,tune,wide,enhanced} from './tune.js';
+import {options,series,letters} from './study.js';
+import {entrance,phosphor} from './entrances.js';
 import {reduced} from '../desk/play.js';
 import {sheet,beat,sign,inspect} from './lettering.js';
+import {optics,resetGlass} from './glass.js';
+import {prepareDice} from './reel.js';
+import {display,panelKey} from './panel.js';
+export {panelKey};
 import {field} from './field.js';
 export {notice,createReader} from '../relief/edition.js';
 
@@ -17,13 +21,22 @@ skip.className='skip';skip.setAttribute('aria-label','略過進場');skip.hidden
 frame.insertBefore(skip,entries[0]);
 const panes=['a','b','c'].map(()=>sheet());
 Object.assign(base.look,{crossAngle:69,filesAngle:90,slit:'l3',power:115});
-export const finish={...base.finish,position,idle,lights,clip};
+let renderer,preparing,pressed=-1,exposure=0;
+export function exposed(){exposure++;}
+export const direct=enhanced;
+export const finish={...base.finish,position,idle,lights,clip,display,choiceDisplay:display,useStudio(gl){renderer=gl;}};
+function prepare(){
+  if(enhanced()&&!preparing)preparing=prepareDice(renderer).then(()=>{last='';}).catch(()=>{
+    preparing=null;quiet.notice('背景骰暫用 D6');
+  });
+}
 export const duration=()=>p.push;
 
 let elapsed=0,paused=false,compare=false,moving=false,hover=-1,pick;
 let last='',start=true,returning=false;
 function mount(side){
-  compare=side;
+  for(const pane of panes)resetGlass(pane.canvas);
+  compare=side;hover=pressed=-1;
   const url=new URL(location.href);
   if(side)url.searchParams.set('compare','1');
   else url.searchParams.delete('compare');
@@ -61,11 +74,15 @@ function change(reason){
   if(reason==='preset'||reason==='pick'||reason==='glyph'||!wide.matches||tools.hidden)mount(false);
   else if(reason==='axis')mount(true);
   // Freeze-frame comparison in D keeps the exact phase, including a pause.
-  if(!mixes[p.preset]&&(reason==='preset'||reason==='compare'))restart();
+  if(reason==='aim'||reason==='preset')shot.pointer.set(-1000,-1000);
+  prepare();
+  if(series(p.preset)==='legacy'&&(reason==='preset'||reason==='compare'))restart();
   last='';controls();
 }
 export function bind(api){
-  quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,showTools(){
+  quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,additionalHints:enhanced()?[
+    '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把'
+  ]:[],showTools(){
     options.showTools();rememberTools();
   },extras:api.table.home?[
     ['翻閱存根',()=>api.act('files')],[$('#mute').getAttribute('aria-label'),()=>$('#mute').click()]
@@ -79,17 +96,31 @@ export function bind(api){
   $('#hide').addEventListener('click',rememberTools);
   base.bindFeedback();
   const refresh=reason=>{change(reason);api.invalidate();};
-  pick=tune(refresh);
+  pick=tune(refresh);prepare();
   mount(wide.matches&&!tools.hidden&&p.glyph==='-'&&new URLSearchParams(location.search).get('compare')==='1');
   frame.tabIndex=-1;
   for(const [i,b] of entries.entries()){
     for(const e of ['pointerenter','pointerdown','focus'])b.addEventListener(e,()=>{hover=i;});
     b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hover=-1;});
     for(const e of ['pointerleave','pointercancel','blur'])b.addEventListener(e,()=>{if(hover===i)hover=-1;});
+    b.addEventListener('pointerdown',()=>{pressed=i;});
+    b.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key))pressed=i;});
+    for(const name of ['pointerleave','pointerup','pointercancel','keyup','blur'])b.addEventListener(name,()=>{pressed=-1;});
     b.onclick=()=>{if(!api.locked()&&!api.gestures.holding())api.to(b.dataset.enter);};
   }
+  window.addEventListener('blur',()=>{hover=pressed=-1;shot.pointer.set(-1000,-1000);});
   function aim(e){
-    if(!p.spot||!api.table.home)return;
+    if(!api.table.home)return;
+    if(compare&&enhanced()&&shot.bounds){
+      const pane=e.target.closest('#prints button');
+      hover=-1;
+      if(pane&&!['pointercancel','pointerleave'].includes(e.type)){
+        const r=pane.getBoundingClientRect(),x=(e.clientX-r.x)*480/r.width,y=(e.clientY-r.y)*720/r.height;
+        const [left,mid,right]=shot.bounds;
+        if(x>=left&&x<=right&&y>=shot.top-6&&y<=shot.y+32)hover=Number(x>=mid);
+      }
+    }
+    if(p.aim==='zones'||!p.spot)return;
     const r=panes[0].canvas.getBoundingClientRect();
     const x=(e.clientX-r.left)/r.width;
     if(e.type==='pointerleave'||e.type==='pointercancel'||e.type==='pointerup'&&e.pointerType!=='mouse'){
@@ -128,7 +159,7 @@ export function update(info){
   shop.inert=home||!!pan;
   $('h1').hidden=!home||!!pan;
   for(const b of entries)b.disabled=locked||!home;
-  if(locked){hover=-1;shot.pointer.set(-1000,-1000);}
+  if(locked){hover=pressed=-1;shot.pointer.set(-1000,-1000);}
   for(const id of ['#files','#mute','#cross'])$(id).hidden=home||!!pan;
   $('#cross').disabled=home||locked;
   $('#reveal').disabled=locked;
@@ -142,7 +173,9 @@ export function update(info){
 function compose(ctx,settings,source,alpha){
   const {title:face,field:background,ink,entry}=settings;
   ctx.clearRect(0,0,480,720);
-  if(compare&&!p.noDesk)ctx.drawImage(source,0,0,480,720);
+  const glass=enhanced()&&settings.tube!=='t0'&&alpha>0&&p.glyph==='-';
+  if((compare||glass)&&!p.noDesk)ctx.drawImage(source,0,0,480,720);
+  if(!glass)resetGlass(ctx.canvas);
   if(p.glyph!=='-'){
     ctx.fillStyle='black';ctx.fillRect(0,0,480,720);
     inspect(ctx,face,p.glyph,p.cut,p.zoom);
@@ -150,7 +183,7 @@ function compose(ctx,settings,source,alpha){
   }
   ctx.save();
   ctx.globalAlpha=alpha;
-  field(ctx,background,elapsed,shot.top,ink);
+  field(ctx,background,elapsed,shot.top,ink,settings.assortment);
   if(!p.noTitle){
     ctx.save();
     const scale=Math.min(1,(shot.top-18)/470);
@@ -163,13 +196,27 @@ function compose(ctx,settings,source,alpha){
     const on=hover===i;
     const a=face==='c'?beat(elapsed,1300+i*130,1470+i*130):1;
     ctx.globalAlpha=alpha*a;
-    entrance(ctx,entry,i,on,x,shot.y);
+    if(letters[entry])phosphor(ctx,settings,i,x,shot.y,shot.levels[i],pressed===i,
+      entries[i].matches(':focus-visible'));
+    else entrance(ctx,entry,i,on,x,shot.y);
   });
   ctx.restore();
+  if(glass)optics(renderer,ctx,settings,alpha);
 }
 export function advance(now,dt,state){
   let dirty=base.advance(now,dt,state,!!state.overview);
   if(shot.focus!==hover){shot.focus=hover;dirty=true;}
+  if(enhanced()&&state.overview){
+    const focus=letters[p.entry]?'dots':'legacy';
+    if(frame.dataset.focus!==focus)frame.dataset.focus=focus;
+    for(let i=0;i<2;i++){
+      const d=Number(i===hover)-shot.levels[i];
+      if(d){
+        shot.levels[i]+=Math.sign(d)*Math.min(Math.abs(d),reduced.matches?1:dt/(hover<0?180:160));
+        dirty=true;
+      }
+    }
+  }
   const far=state.overview;
   prints.hidden=!far;
   const hide=far===1&&(p.noDesk||p.glyph!=='-');
@@ -182,11 +229,11 @@ export function advance(now,dt,state){
   if(reduced.matches&&!paused)elapsed=1600;
   if(elapsed>=1600&&!skip.hidden)skip.hidden=true;
   const alpha=beat(far,.86,1);
-  const source=compare?$('#shop figure:not([hidden]) canvas'):null;
+  const source=compare||enhanced()?$('#shop figure:not([hidden]) canvas'):null;
   const animatedField=!p.black&&!['b','still'].includes(p.field);
   const time=(compare||animatedField||p.title==='a'||p.title.startsWith('d')||elapsed<=1700)&&p.glyph==='-';
-  const key=[shot.id,alpha,hover,time?elapsed:'still'].join();
-  if(!compare&&last===key)return dirty;
+  const key=[shot.id,alpha,hover,pressed,window.devicePixelRatio,...shot.levels,enhanced()?exposure:0,time?elapsed:'still'].join();
+  if(last===key&&(!compare||enhanced()))return dirty;
   last=key;
   if(!tools.hidden)$('#clock').textContent=Math.round(elapsed)+'ms';
   if(compare){

@@ -57,9 +57,9 @@ function feed(ctx,ms){
   }
   ctx.restore();
 }
-export function field(ctx,id,ms,top,paint){
+export function field(ctx,id,ms,top,paint,assortment){
   if(id==='b'||p.black)return;
-  if(id!=='a'&&id!=='c')return reel(ctx,ms,top,id,paint,p.density);
+  if(id!=='a'&&id!=='c')return reel(ctx,ms,top,id,paint,p.density,assortment);
   ctx.save();
   ctx.scale(1,Math.min(1,(top-4)/554));
   if(id==='a')arcade(ctx,ms);else feed(ctx,ms);

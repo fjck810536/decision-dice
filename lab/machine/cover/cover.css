@@ -94,3 +94,20 @@ body:has(#shop[data-stop=dice],#shop[data-stop=choice]) aside{height:auto;displa
   aside header{gap:0}
   aside{padding-inline:2px}
 }
+
+/* The light behind each proof is a downsample of that proof. */
+#prints .spill,#prints .lines{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#prints .spill{filter:blur(21px);image-rendering:auto;z-index:-1}
+#prints .lines{background:linear-gradient(transparent 0 50%,#000 50% 100%);background-repeat:repeat-y}
+#prints,#prints button{isolation:isolate}
+.finish #frame>[data-enter]:focus-visible{outline:none}
+.finish #frame[data-focus=legacy]>[data-enter]:focus-visible{outline:1px dashed #bef6a7}
+@media(max-width:919px),(max-height:639px){
+  #versions button[data-preset^="e"]{font-size:0}
+  #versions button[data-preset^="e"]:before{content:attr(data-preset);text-transform:uppercase;font:14px ui-monospace,monospace}
+  .finish #topic{width:37%}
+}
+
+/* Keep browser pinch zoom while a single finger operates the table. */
+.finish .glass{touch-action:pinch-zoom}
+.finish #shop.tracking~:is(#menu,#files,#mute,#cross){pointer-events:none;opacity:0}

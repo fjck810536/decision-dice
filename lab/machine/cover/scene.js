@@ -8,7 +8,7 @@ import {p} from './tune.js';
 const sample={...visual,visualGeometry:new T.BoxGeometry(visual.side,visual.side,visual.side)};
 export const idle={D6:{getPhysicalEntry:()=>sample}};
 const {lerp,degToRad}=T.MathUtils;
-export const shot={pointer:new T.Vector2(-1000,-1000),far:1,focus:-1,offset:0};
+export const shot={levels:[0,0],pointer:new T.Vector2(-1000,-1000),far:1,focus:-1,offset:0};
 const corners=[];
 for(const x of [-14.9,14.9])for(const y of [0,5.4])for(const z of [-10,10]){
   corners.push(new T.Vector3(x,y,z));
@@ -43,7 +43,7 @@ function fit(camera,k){
   const xOffset=(right+left)/2;
   const divider=240-xOffset;
   const y=center+h/2+32;
-  const gap=Math.max(46,desired*.29);
+  const gap=Math.max(p.aim==='zones'?55:46,desired*.29);
   const labels=[Math.min(240-gap,divider-35),Math.max(240+gap,divider+35)];
   const bounds=[Math.min(240-desired/2-6,labels[0]-37),divider,Math.max(240+desired/2+6,labels[1]+37)];
   document.querySelector('#menu').classList.toggle('raised',bounds[0]<115&&y>614);
@@ -53,14 +53,14 @@ function fit(camera,k){
     b.style.setProperty('--width',(bounds[i+1]-bounds[i])/4.8+'%');
     b.style.setProperty('--height',Math.max(70,h+68)/7.2+'%');
   });
-  Object.assign(shot,{d,xOffset,yOffset:360+(top+bottom)/2-center,labels,y,top:center-h/2});
+  Object.assign(shot,{bounds,d,xOffset,yOffset:360+(top+bottom)/2-center,labels,y,top:center-h/2});
 }
 export function position(camera,key,far){
   shot.far=far;
   camera.clearViewOffset();
   camera.far=far?1000:100;
   if(!far)return seated(camera,key,0);
-  const k=cameras[key],id=[p.width,p.center,p.pitch,p.yaw,p.fov].join('/');
+  const k=cameras[key],id=[p.width,p.center,p.pitch,p.yaw,p.fov,p.aim].join('/');
   if(id!==shot.id){fit(camera,k);shot.id=id;}
   pose(camera,k,far,k.distance*Math.pow(shot.d/k.distance,far));
   camera.setViewOffset(480,720,shot.xOffset*far,shot.yOffset*far,480,720);
@@ -71,7 +71,7 @@ export function position(camera,key,far){
 export function lights(rig){
   const set=finish.lights(rig),illuminate=circuits(rig,shot);
   const off=new T.Vector2(-1000,-1000);
-  const uniforms={level:{value:1},tone:{value:1},gain:{value:1},outlineOnly:{value:false},probe:{value:shot.pointer}};
+  const uniforms={zones:{value:new T.Vector2()},centres:{value:new T.Vector3()},level:{value:1},tone:{value:1},gain:{value:1},outlineOnly:{value:false},probe:{value:shot.pointer}};
   const graphite=new T.ShaderMaterial({
     uniforms,vertexShader:`
     varying vec3 n;
@@ -85,13 +85,16 @@ export function lights(rig){
     varying vec3 n;
     varying float height;
     uniform float level,tone,gain;
-    uniform vec2 probe;
+    uniform vec2 probe,zones;
+    uniform vec3 centres;
     uniform bool outlineOnly;
     void main(){
       float slope=max(0.,dot(normalize(n),vec3(-.44,.81,.37)));
       float value=(.006+.089*slope*slope)*tone;
       if(height<.04)value*=.17*clamp(1.+height*.11,0.,1.);
       float boost=1.-smoothstep(0.,64.,length(gl_FragCoord.xy-probe));
+      vec2 d=vec2(distance(gl_FragCoord.xy,centres.xz),distance(gl_FragCoord.xy,centres.yz));
+      boost+=dot(zones,1.-smoothstep(vec2(0.),vec2(64.),d));
       value=outlineOnly ? .064 : value*(1.+1.8*gain*boost);
       gl_FragColor=vec4(vec3(.81,.89,.86)*value*level,1.);
       #include <colorspace_fragment>
@@ -109,7 +112,10 @@ export function lights(rig){
     if(!dark)return set(profile);
     uniforms.level.value=p.shade/100;
     uniforms.gain.value=p.beam/100;
-    uniforms.probe.value=p.spot?shot.pointer:off;
+    const fixed=p.aim==='zones';
+    uniforms.probe.value=p.spot&&!fixed?shot.pointer:off;
+    uniforms.zones.value.fromArray(shot.levels).multiplyScalar(fixed&&p.spot?1:0);
+    uniforms.centres.value.set(...shot.labels,720-(shot.top+shot.y-32)/2+10);
     uniforms.outlineOnly.value=p.silhouette;
     profile.dither=false;
   };

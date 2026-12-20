@@ -108,6 +108,8 @@ function notify(){
   shop.dataset.mode=isChoice?(s.mixed?'slot':'dice'):(s.mixed?'mixed':'single');
   shop.dataset.serial=s.ticket?.serial??'';
   shop.dataset.count=s.count;
+  shop.dataset.kind=s.kind;
+  shop.dataset.pool=s.pool||'';
   shop.dataset.history=ledger.history.length;
   shop.classList.toggle('compare',active.length>1);
   for(const [id,r] of Object.entries(rows)){
@@ -146,7 +148,41 @@ function notify(){
   table.choice.blocked=table.dice.blocked=locked();
   dirty=true;
 }
-const gestures=controls({shop,current,act,usable,invalidate,locked,model});
+const direct=()=>!!edition?.direct?.()&&!table.home;
+function select(key){
+  if(!direct()||locked()||current().phase!=='setup')return;
+  if(!kinds.includes(key)){
+    if(key==='mode'||current()===table.dice)return act(key);
+    return act('dial',key==='add'?1:-1);
+  }
+  const index=kinds.indexOf(key);
+  if(index===ledger.selected)return;
+  if(!ledger.mixed){
+    // A direct pick is atomic, even if the shortest arc crosses D100.
+    const count=table.dice.count;
+    if(key==='d100'&&count>25)return notice('D100 最多 25 顆，請先減少數量');
+    ledger.session.setDieCount(ledger.kind,0);
+    ledger.session.setDieCount(key,count);
+  }
+  ledger.selected=index;
+  sound('dial');sync();notify();
+}
+function slide(progress,commit){
+  const from=Number(table.station==='choice');
+  if(commit===undefined){
+    if(!reduced.matches)table.position=from+(from?-1:1)*progress;
+    shop.classList.add('tracking');
+    invalidate();return;
+  }
+  shop.classList.remove('tracking');
+  const end=commit?1-from:from;
+  const distance=Math.abs(end-table.position);
+  pan={from:table.position,to:end,target:end?'choice':'dice',start:performance.now(),far:0,
+    duration:Math.max(95,Math.min(commit?450:240,450*distance))};
+  if(commit)sound('cross');
+  notify();
+}
+const gestures=controls({shop,current,act,usable,invalidate,locked,model,direct,panelKey:edition?.panelKey,select,slide});
 function reset(s){
   Object.assign(s,{phase:'setup',ticket:null,take:null,frame:null,events:null,roll:null,
     label:'',index:null,feed:0,reel:1,raw:null,batch:0,reading:false});
@@ -286,7 +322,13 @@ function draw(){
     const params={...profile,variant:id==='dice'?(view==='all'?'a':view):id};
     model.view(table.overview||0,profile.camera);
     table.phase=s.phase;table.frame=s.frame?.ms??-1;
+    table.dice.direct=table.choice.direct=direct();
     model.draw(r.canvas,params,table);
+    edition?.exposed?.();
+    if(direct()){
+      shop.dataset.travel=table.position.toFixed(3);
+      shop.dataset.pull=table.choice.pull.toFixed(3);
+    }
     r.canvas.classList.toggle('enlarge',r.canvas.clientWidth>profile.width);
     const {width,height}=r.area.getBoundingClientRect();
     for(const {id:action,x,y,w,h} of model.projected(width,height)){

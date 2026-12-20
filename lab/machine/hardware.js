@@ -358,7 +358,7 @@ export function buildMachine(scene,snap,finish,registry){
       dial.rotation.y=-(s.turn-3)*.78;
       dial.position.y=s.pressed==='dial'?-.07:0;
     }
-    const screen=[s.mixed,s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total,s.reading,s.index,s.raw,s.counts?.join(','),s.label].join('/');
+    const screen=[s.direct,s.preview,s.mixed,s.kind,s.count,s.mod,s.total,s.page,s.batch,phase,s.boot,s.blink,s.warning,profile.id,profile.screen,profile.scan,profile.lcd,profile.tint,s.roll?.total,s.reading,s.index,s.raw,s.counts?.join(','),s.label].join('/');
     if(screenKey!==screen){
       if(finish)finish.display(crt,s,profile);
       else display(crt,s,profile.id);
@@ -381,5 +381,5 @@ export function buildMachine(scene,snap,finish,registry){
       ticket.scale.setScalar(1-.26*t);
     }
   }
-  return {update,controls,pose,detach};
+  return {update,controls,pose,detach,face,link:assembly?.link};
 }
