@@ -10,7 +10,7 @@ const params=new URLSearchParams(location.search);
 export function createReader(options){
   return thermalReader({...options,type,cue,origin(key){
     const id={ticket:'paper',edit:'list'}[key];
-    return id?$('figure:not([hidden]) [data-control='+id+']'):key==='stack'?files:$('#menu');
+    return id?$('figure:not([hidden]) [data-control='+id+']'):key==='stack'&&!files.hidden?files:$('#menu');
   }});
 }
 let timer;

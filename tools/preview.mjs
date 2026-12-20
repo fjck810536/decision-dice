@@ -3,7 +3,8 @@ import { createServer } from 'vite';
 import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
-const home = process.argv.includes('--home');
+const cover = process.argv.includes('--cover');
+const home = cover || process.argv.includes('--home');
 const relief = home || process.argv.includes('--relief');
 const quiet = relief || process.argv.includes('--quiet');
 const desk = quiet || process.argv.includes('--desk');
@@ -12,7 +13,7 @@ const refine = controls || process.argv.includes('--refine');
 const machine = refine || process.argv.includes('--machine');
 const lab = machine || process.argv.includes('--lab');
 const testLab = lab && process.argv.includes('--test');
-const path = home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
+const path = cover ? '/lab/machine/cover/' : home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))

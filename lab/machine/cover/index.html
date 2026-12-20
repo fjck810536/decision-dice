@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050606">
+  <title>擲骰與選擇障礙輔助裝置　／　互動媒體玩具實驗室 2.7</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../quiet/quiet.css">
+  <link rel="stylesheet" href="./cover.css">
+  <link rel="stylesheet" href="../../kit/thermal.css">
+</head>
+<body data-cover data-home data-glow="g1">
+  <section id="frame" aria-label="雙機工作桌">
+    <h1 class="spoken">擲骰與選擇障礙輔助裝置</h1>
+    <main id="shop"></main>
+    <div id="prints" aria-hidden="true"></div>
+    <button data-enter="dice" aria-label="進入擲骰機" disabled></button>
+    <button data-enter="choice" aria-label="進入選擇機" disabled></button>
+    <button id="cross" hidden data-spatial></button>
+    <button id="files" aria-label="抽出存根夾"></button>
+    <button id="menu" class="cue" aria-label="操作說明與設定"></button>
+    <button id="mute" class="cue"></button>
+    <div id="notice" role="status"></div>
+    <div class="spoken" role="status"><strong id="state"></strong> <span id="tip"></span></div>
+  </section>
+  <aside hidden aria-label="封面調校">
+    <header>封面研究　2.7 <button id="restore">預設</button><button id="hide">隱藏</button></header>
+    <nav id="versions" aria-label="封面版本">
+      <button data-preset="a">A 舊街機</button>
+      <button data-preset="b">B 打烊以後</button>
+      <button data-preset="c">C 決策作業</button>
+      <button id="compare">並排</button>
+    </nav>
+    <div id="actions">
+      <button id="reveal">重播進場</button><button id="pause">暫停</button>
+      <button id="step">下一格</button><button id="play" hidden>重播</button>
+      <output id="clock"></output>
+    </div>
+    <div id="controls"><select aria-label="調校項目" id="topic"></select><div id="inspector"></div></div>
+  </aside>
+  <div id="source" aria-hidden="true"></div>
+  <div id="loading" role="status" aria-label="準備中"></div>
+  <script>
+    // A Finder-opened file cannot load the ES modules and the binary font.
+    if(location.protocol==='file:'){
+      document.getElementById('frame').hidden=true;
+      const box=document.getElementById('loading');
+      box.removeAttribute('aria-label');
+      const link=document.createElement('a');
+      link.href='http://127.0.0.1:5183/lab/machine/cover/'+location.search;
+      link.textContent='開啟本機試玩';
+      box.append(link,document.createElement('br'),'若尚未啟動，請雙擊專案裡的「遊戲封面試玩.command」。');
+    }
+  </script>
+  <script type="module">
+    if(location.protocol!=='file:')start();
+    function start(){
+      import('../print.js').then(({art})=>{
+        const p=art(76,18);
+        p.print('準備中...',2,1,'#93cf91');
+        p.canvas.setAttribute('aria-hidden','true');
+        const box=document.querySelector('#loading');
+        box.setAttribute('aria-label','準備中');
+        box.replaceChildren(p.canvas);
+      }).catch(()=>{});
+      import('../desk/app.js').catch(async error=>{
+        console.error(error);
+        const box=document.querySelector('#loading');
+        box.hidden=false;box.removeAttribute('aria-label');
+        box.textContent='載入失敗，請檢查網路與 WebGL 後重新整理';
+        const {fallbackNotice}=await import('../../kit/phosphor.js');
+        fallbackNotice(box);
+      });
+    }
+  </script>
+</body>
+</html>

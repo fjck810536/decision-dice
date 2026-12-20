@@ -14,7 +14,8 @@ const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
 const params=new URLSearchParams(location.search);
 const hasHome=document.body.hasAttribute('data-home');
-const edition=hasHome?await import('../home/edition.js'):
+const edition=document.body.hasAttribute('data-cover')?await import('../cover/edition.js'):
+  hasHome?await import('../home/edition.js'):
   document.body.hasAttribute('data-relief')?await import('../relief/edition.js'):
   document.body.hasAttribute('data-quiet')?await import('../quiet/edition.js'):null;
 if(edition&&!params.has('method'))ledger.session.setChoiceMethodOverride('slot');
