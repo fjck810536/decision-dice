@@ -4,6 +4,10 @@
 
 這是一台直向使用的網頁玩具。選「骰子」可以混擲七種骰型並加上調整值。選「選擇」可以輸入 2 到 20 個選項，交給骰子或滾輪決定。回首頁會保留設定與最近 20 筆紀錄，重新整理就會清空。
 
+## 實驗零件庫 · 從這裡做下一件
+
+雙擊「實驗零件庫.command」或執行 `npm run parts`。翻查 18 件試作、聽正式音色、選入新作並下載開工單。[七頁列印版](docs/Decision-Dice-review.pdf) · [階段覆盤](docs/retrospective.md) · [考察與移植](docs/parts.md) · [空白開工單](docs/start-a-toy.md) · [美術指引](.agents/skills/interactive-toy-art-direction/SKILL.md)。這些工具獨立於正式網站。
+
 ## 3.0.2 · 加到 iPhone 主畫面
 
 1. 用 Safari 開啟[擲骰與選擇](https://fjck810536.github.io/decision-dice/)，點分享，選「加入主畫面」。

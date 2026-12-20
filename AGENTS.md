@@ -1,5 +1,11 @@
 # Decision Dice 協作指引
 
+## 階段結案與下件作品
+
+- Decision Dice 網頁版在 3.0.2 結案，main `8d96c2b`、Pages `40d3b00`。以下早期候選與各時期例外供回查，以[階段覆盤](docs/retrospective.md)、[正式音色](docs/mobile.md)和[網頁交付](docs/web-app.md)確認最後採用的設定。另有 iPhone 原生開發版 3.0.1。保留作者在原圖示的升級驗收待確認。
+- 新作品先讀[開工單](docs/start-a-toy.md)，使用 [interactive-toy-art-direction](.agents/skills/interactive-toy-art-direction/SKILL.md)。想法多時先找不能失去的一刻，空白時做同物件兩個動詞。先診斷再提問，原型預設與明示定案分開。勿直接沿用前作品牌與世界觀。
+- 用 `npm run parts` 開啟[實驗零件庫](docs/parts.md)，`npm run parts:phone` 供手機使用，`npm run parts:pack` 重建離線版與來源包。新增試片後用 `npm run test:lab -- parts.spec.js` 驗證。零件庫與新嘗試留在實驗分支，未要求不得發布。
+
 ## 實驗分支例外
 
 - [3.0 機械近聽室](docs/near.md) 用 `npm run sound` 或 `npm run sound:phone`。真機、舊聲與重製聲先盲聽。實際操作限實驗室 E2 的 `audio=near`，未定案前保留 2.9.1 手機版與公開網站。改音效後跑 `npm run test:near`、`npm run test:lab -- near.spec.js`，試聽連續操作並核對授權。

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>實驗零件庫 · 互動媒體玩具</title>
+<link rel="stylesheet" href="../kit/thermal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast"><div class="brand">
+<svg aria-hidden="true" width="48" height="46" viewBox="0 0 48 46" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="m3 15 20-10 21 10-21 10zM3 15v17l20 10 21-10V15M23 25v17M3 23l20 10 21-10M8 22l8 4m-8 5 8 4"/><path d="m14 15 9-4 10 4-10 5z" fill="currentColor"/></svg>
+<div><small>互動媒體玩具　/　01</small><h1>實驗零件庫</h1></div></div>
+<nav><button id="catalog">考察與原型</button><button id="brief">新作開工單　<span id="count">0</span></button></nav></header>
+<main>
+<aside>
+<div class="search"><input type="search" placeholder="搜尋零件、動作或問題" aria-label="搜尋零件"><kbd>/</kbd></div>
+<div id="filters"></div>
+<div class="cap"><span id="total"></span><button id="picked" aria-pressed="false">只看已選</button></div>
+<div id="items"></div>
+</aside>
+<article id="work">
+<div class="heading"><div><span id="folio"></span><h2 id="name"></h2></div><button id="pick"></button></div>
+<div class="bench"><div class="scale"><span id="mode"></span><button id="audio" aria-pressed="true">聲音開</button></div>
+<div id="stage"></div><div class="gauge"><span id="readout" role="status"></span><span>+　+</span></div></div>
+<p id="hint"></p>
+<div class="notes"><section><h3>當時怎麼選</h3><p id="lesson"></p></section><section><h3>下一件先問</h3><p id="ask"></p></section></div>
+<div class="links"><a id="openLab" target="_blank" rel="noopener">回到原型 ↗</a><a id="record" target="_blank" rel="noopener">讀試作紀錄 ↗</a><details><summary>拆看原始碼</summary><div id="files"></div></details></div>
+</article>
+</main>
+<footer class="end">DECISION DICE 　/　 3.0.2 <button id="credits">錄音與字型授權</button></footer>
+<dialog id="sheet" class="info"><header><h2></h2><button aria-label="關閉">關閉 ×</button></header><div id="body"></div></dialog>
+<dialog id="zoom" aria-label="放大試片"><button aria-label="收回圖片">收回 ×</button><img alt=""></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
