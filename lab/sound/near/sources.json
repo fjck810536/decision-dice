@@ -186,5 +186,55 @@
     "page": "https://freesound.org/people/Vrymaa/sounds/734547/",
     "url": "https://cdn.freesound.org/previews/734/734547_13973196-hq.mp3",
     "note": "聽紙張在手上連續滑過的細聲。"
+  },
+  {
+    "id": "six",
+    "recording": "485950",
+    "title": "六面骰 · 木桌",
+    "author": "aunrea",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/aunrea/sounds/485950/",
+    "url": "https://cdn.freesound.org/previews/485/485950_7932944-hq.mp3",
+    "note": "單顆塑膠骰第一下落地，桌板共鳴之後只剩稜角的細聲。"
+  },
+  {
+    "id": "eight",
+    "recording": "485949",
+    "title": "八面骰 · 木桌",
+    "author": "aunrea",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/aunrea/sounds/485949/",
+    "url": "https://cdn.freesound.org/previews/485/485949_7932944-hq.mp3",
+    "note": "比較三角面落下和翻過稜角的短響。"
+  },
+  {
+    "id": "board",
+    "recording": "347807",
+    "title": "紙面骰盤 · 近收音",
+    "author": "andresix",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/andresix/sounds/347807/",
+    "url": "https://cdn.freesound.org/previews/347/347807_2999169-hq.mp3",
+    "note": "紙覆在木桌上。留意紙面壓低高頻後留下的木質空腔。"
+  },
+  {
+    "id": "facet",
+    "recording": "441841",
+    "title": "二十面骰 · 桌面",
+    "author": "SeanMPorio",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/SeanMPorio/sounds/441841/",
+    "url": "https://cdn.freesound.org/previews/441/441841_5257044-hq.mp3",
+    "note": "第一次落下較重，接著是一串逐漸收緊的細密滾動。"
+  },
+  {
+    "id": "duet",
+    "recording": "560085",
+    "title": "雙骰 · 手中互敲",
+    "author": "vartian",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/vartian/sounds/560085/",
+    "url": "https://cdn.freesound.org/previews/560/560085_4437940-hq.mp3",
+    "note": "先聽兩顆骰子互敲，再聽落在木桌上的複合聲。"
   }
 ]

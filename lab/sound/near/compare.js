@@ -1,6 +1,8 @@
 import {scheduleSample} from '../foley.js';
 import {strike,parts,references,roundTwo,roundThree,voiced,printFor} from './score.js';
 import {families} from './contacts.js';
+import {examples} from './impact-fixtures.js';
+import {diceFamilies,impact,roundFour} from './impacts.js';
 import {rack} from './rig.js';
 
 const oldFlows={
@@ -65,9 +67,10 @@ export function measure(buffer){
   if(!live.length)throw Error('音檔沒有訊號');
   return {peak,end:end/rate,level:Math.sqrt(live.reduce((s,x)=>s+x,0)/live.length)};
 }
-export async function render(recordings,part,id,solo=-1,chain=null){
+export async function render(recordings,part,id,solo=-1,chain=null,trace=null){
   const ref=id.startsWith('@')?id.slice(1):null;
-  const duration=chain?.paper?5.2:chain?3.18:ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
+  const hits=ref?null:trace??(chain?.floor?examples.set:roundFour[part]?examples[part]:null);
+  const duration=hits?hits.at(-1).at/1000+.32:chain?.paper?5.2:chain?3.18:ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
   const ctx=new OfflineAudioContext(2,Math.ceil(48000*duration),48000);
   const rig=rack(ctx,recordings,ctx.destination);
   if(ref){
@@ -76,7 +79,10 @@ export async function render(recordings,part,id,solo=-1,chain=null){
   }else if(id==='old')old(ctx,ctx.destination,recordings,part);
   else{
     if(solo>=0)rig.channels.forEach((g,i)=>g.gain.value=Number(i===solo));
-    if(chain){
+    if(hits){
+      const mix=chain??{[part]:id};
+      hits.forEach((e,i)=>impact(rig,mix,e,i,.018+e.at/1000));
+    }else if(chain){
       // Mirror the 145+55 ms pull, 920 ms spin and two 390 ms readouts.
       const run=chain.paper?[['big',0],['small',.73],['dial',1.4],['slide',2.34],['paper',3.55]]:
         [['arm',0],['reel',.2],['print',1.9]];
@@ -89,17 +95,18 @@ export async function render(recordings,part,id,solo=-1,chain=null){
   const buffer=await ctx.startRendering();
   return {id,buffer,...measure(buffer)};
 }
-export async function compare(recordings,part,second=false,third=false){
+export async function compare(recordings,part,round=1,trace=null){
+  const second=round===2,third=round===3,fourth=round===4;
   // Retain the original headroom even though only two choices are displayed.
   if(second&&part==='reel')return (await compare(recordings,part))
     .filter(item=>Object.hasOwn(parts.reel.versions,item.id));
-  const suite=third&&part==='set';
-  const choices=(third?roundThree:second?roundTwo:parts)[part],list=[];
-  const refs=third?[]:second?{print:['@lxFeed'],arm:['@arm']}[part]:
+  const suite=(third||fourth)&&part==='set';
+  const choices=(fourth?roundFour:third?roundThree:second?roundTwo:parts)[part],list=[];
+  const refs=third||fourth?[]:second?{print:['@lxFeed'],arm:['@arm']}[part]:
     ['@'+choices.ref,...(part==='print'?['@bill']:[]),'old'];
   if(suite){
-    for(const [i,family] of families.entries())
-      list.push(await render(recordings,part,'set-'+(i+1),-1,family));
+    for(const [i,family] of (fourth?diceFamilies:families).entries())
+      list.push(await render(recordings,part,'set-'+(i+1),-1,family,trace));
   }else{
     for(const id of [...refs,...Object.keys(choices.versions)])
       list.push(await render(recordings,part,id));

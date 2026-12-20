@@ -138,5 +138,40 @@
     "offset": 63.399,
     "gain": 1.41258,
     "sha256": "1620a3575440c39df05f00f3d61db616303d85bcaec61a2237bf8022e4b372a5"
+  },
+  "six": {
+    "start": 850,
+    "end": 4990,
+    "offset": 71.001,
+    "gain": 1.31303,
+    "sha256": "50397ec57449f3deee9cc2f97d448395b8c7affe14d0995e74d6fce6b60ae436"
+  },
+  "eight": {
+    "start": 205,
+    "end": 4430,
+    "offset": 75.173,
+    "gain": 1.75177,
+    "sha256": "a5bc8367dd467a539c191274622a4a548fe53fecebf1b76f910fe2aa89c50254"
+  },
+  "board": {
+    "start": 480,
+    "end": 3520,
+    "offset": 79.43,
+    "gain": 1.52135,
+    "sha256": "e401338204f43144e3f820dc8d5935a7d78cb4b483025128a42b8c05c7a5f26a"
+  },
+  "facet": {
+    "start": 250,
+    "end": 1080,
+    "offset": 82.502,
+    "gain": 1.07225,
+    "sha256": "743600f34b17dcbbc0255dc1480a8c525aef867e2504709668af810602bfd5ee"
+  },
+  "duet": {
+    "start": 30980,
+    "end": 33260,
+    "offset": 83.364,
+    "gain": 1.34449,
+    "sha256": "49785fc2e9b5c9b42f7b17b5eb933a542acf15e1615dbb59f363de973ca0f25a"
   }
 }

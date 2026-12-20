@@ -5,7 +5,9 @@ import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const second=process.argv.includes('--second');
 const third=process.argv.includes('--third');
-const root=third?'dist/near-3':second?'dist/near-2':'dist/near';
+const fourth=process.argv.includes('--fourth');
+const round=fourth?4:third?3:second?2:1;
+const root=fourth?'dist/near-4':third?'dist/near-3':second?'dist/near-2':'dist/near';
 await mkdir(root,{recursive:true});
 for(const file of ['CREDITS.md','sources.json','cuts.json'])await copyFile('lab/sound/near/'+file,root+'/'+file);
 await copyFile('lab/sound/CREDITS.md',root+'/legacy-credits.md');
@@ -26,31 +28,32 @@ try{
     const browser=await driver.launch(chrome?{channel:'chrome'}:{});
     try{
       const p=await browser.newPage();
-      await p.goto(server.resolvedUrls.local[0]+'lab/sound/');
+      await p.goto(server.resolvedUrls.local[0]+'lab/sound/?round='+round);
       const names=await p.evaluate(async()=>{
         const {bank}=await import('./near/rig.js');
         window.tape=await bank(new OfflineAudioContext(2,256,48000),true);
         return (await import('./near/score.js')).names;
       });
       const report={};
-      for(const name of third?['big','small','dial','slide','paper','chain']:second?['print','arm','reel','chain']:names){
-        const results=await p.evaluate(async({name,chrome,second,third})=>{
+      for(const name of fourth?['floor','pair','rim','roll','set']:third?['big','small','dial','slide','paper','chain']:second?['print','arm','reel','chain']:names){
+        const results=await p.evaluate(async({name,chrome,round})=>{
           const {compare,render}=await import('./near/compare.js');
-          const group=third?await compare(window.tape,name==='chain'?'set':name,false,true):
-            name==='chain'?[]:await compare(window.tape,name,second);
-          if(!third&&name==='chain'){
+          const legacyRun=round===2&&name==='chain';
+          const group=legacyRun?[]:await compare(window.tape,name==='chain'?'set':name,round);
+          if(legacyRun){
             for(const arm of ['R3','R4'])for(const reel of ['R1','R2'])for(const choicePrint of ['P4','P5']){
               const id=[arm,reel,choicePrint].join('-');
               const item=await render(window.tape,name,id,-1,{arm,reel,choicePrint,print:'P4'});
               group.push({...item,trim:1});
             }
           }
-          if(third&&name!=='chain'){
+          if(round>=3&&name!=='chain'){
             for(const item of group){
               // Every layer must have audible samples and sum back to the same mix.
               const mix=new Float32Array(item.buffer.length);
+              const sequence=name==='set'?(await import('./near/impacts.js')).diceFamilies[group.indexOf(item)]:null;
               for(let k=0;k<4;k++){
-                const stem=await render(window.tape,name,item.id,k);
+                const stem=await render(window.tape,name,item.id,k,sequence);
                 const samples=stem.buffer.getChannelData(0);
                 for(let i=0;i<mix.length;i++)mix[i]+=samples[i];
               }
@@ -78,7 +81,7 @@ try{
             return {id,trim,delta,peak:20*Math.log10(peak*trim),level:20*Math.log10(level*trim),
               left:Math.sqrt(left/l.length),right:Math.sqrt(right/l.length),last,end,data};
           });
-        },{name,chrome,second,third});
+        },{name,chrome,round});
         report[name]={};
         for(const {data,...result} of results){
           const {id,peak,left,right,last,level}=result;
@@ -96,11 +99,12 @@ try{
         b.id='unlock';b.textContent='錄製測試';b.onclick=()=>engine.unlock();document.body.prepend(b);
       });
       await p.locator('#unlock').click();
-      const {data,...capture}=await p.evaluate(sequence,third?'third':second);
+      const {data,...capture}=await p.evaluate(sequence,round);
       const {peak,sampleRate,marks,gaps,bearing,difference}=capture;
       console.log(driver.name(),'live',sampleRate,'Hz, peak dBFS',(20*Math.log10(peak)).toFixed(2),'silent gaps',gaps);
       await writeFile(root+'/'+driver.name()+'-live.json',JSON.stringify(capture,null,2));
-      if(third)assert(capture.leaves.every(v=>v>.005),'missing paper action');
+      if(fourth)assert(capture.dice.every(x=>x>.002),'missing collision channel');
+      if(third||fourth)assert(capture.leaves.every(v=>v>.005),'missing paper action');
       assert(peak<.99&&peak>.03&&difference>.0001,'live stereo');
       assert(capture.friction>.022&&capture.friction<.35,'rail outside audition range');
       assert(gaps.every(v=>v<.0005),'unexpected sound during hold, skip, mute or reset');

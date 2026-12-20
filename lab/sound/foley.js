@@ -5,7 +5,7 @@ let mode='classic', mix, target, buffer, pending, loading, hooked=false, enabled
 const source=new URL('./workshop.wav',import.meta.url);
 const original={};
 let lastImpact=-Infinity,lastSpin=-Infinity,alternate=0;
-export function selectSound(id,active=()=>true,reels){
+export function selectSound(id,active=()=>true,reels,physical=false){
   mode=id;enabled=active;
   if(mode==='sample'&&!pending){
     pending=fetch(source).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})
@@ -18,6 +18,7 @@ export function selectSound(id,active=()=>true,reels){
   for(const key of ['playCollision','playSlotTick','playRollCue']){
     original[key]=engine[key].bind(engine);
     engine[key]=arg=>{
+      if(physical&&key!=='playSlotTick'&&enabled())return;
       if(reels&&key==='playSlotTick'&&enabled())return reels(arg);
       if(!enabled()||mode==='classic'||!mix)return original[key](arg);
       const now=performance.now();

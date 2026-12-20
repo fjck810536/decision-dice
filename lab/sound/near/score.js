@@ -1,5 +1,6 @@
 import {roundThree,contactStrike,families} from './contacts.js';
-export {roundThree};
+import {roundFour,diceFamilies} from './impacts.js';
+export {roundThree,roundFour};
 // All cuts in source milliseconds. Timings in the score are relative to the
 // mechanism, never to a video frame. The offline desk and live machine share it.
 export const layers=['接觸','傳動','機身','收尾'];
@@ -23,6 +24,8 @@ export const roundTwo={
 };
 export const secondDefaults={...defaults,print:'P4',choicePrint:'P5',arm:'R3',reel:'R1'};
 export const thirdDefaults={...secondDefaults,...families[0]};
+export const approved={...secondDefaults,big:'B4',small:'S5',dial:'D5',slide:'T4',paper:'F3'};
+export const fourthDefaults={...approved,...diceFamilies[0]};
 export const printFor=(selection,station)=>station==='choice'?(selection.choicePrint??selection.print):selection.print;
 const trims={P1:.74,P2:.79,P3:.65,P4:.75,P5:.68,R1:1.04,R2:.8,R3:.94,R4:1,
   B1:1.15,B2:.92,S1:1.38,S2:.9,D1:1.1,D2:.81,T1:1.35,T2:1.15,
@@ -32,15 +35,16 @@ export function voiced(rig,id){
 }
 export const names=Object.keys(parts);
 export function checked(raw={},catalog=parts){
-  const selected={...(catalog===roundThree?thirdDefaults:catalog===roundTwo?secondDefaults:defaults)};
+  const selected={...(catalog===roundFour?fourthDefaults:catalog===roundThree?thirdDefaults:catalog===roundTwo?secondDefaults:defaults)};
   // Only the current audition channels may override the signed-off mix.
-  for(const id of Object.keys(catalog===roundThree?roundThree:selected)){
+  for(const id of Object.keys(catalog===roundTwo?selected:catalog)){
     const versions=(catalog[id]||parts[id]).versions;
     if(Object.hasOwn(versions,raw?.[id]))selected[id]=raw[id];
   }
   return selected;
 }
 export const references={
+  board:[510,1020],six:[865,1770],eight:[232,942],facet:[260,1045],duet:[31005,33210],
   push:[146,673],toggle:[66,1175],radial:[2540,4210],
   leaf:[0,570],pad:[850,2165],book:[4270,6270],
   lxFeed:[54010,55510],armClean:[71590,72420],

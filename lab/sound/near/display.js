@@ -17,7 +17,31 @@ export function schematic(canvas,id){
   };
   const plus=(x,y)=>{p.box(x-3,y,7,1,dim);p.box(x,y-3,1,7,dim);};
   for(const x of [4,119])for(const y of [5,81])plus(x,y);
-  if(id==='paper'){
+  if(['floor','pair','rim','roll','dice'].includes(id)){
+    const die=(x,y,r)=>{
+      for(const s of [-1,1]){
+        const dx=x+s*r;
+        p.line(x,y-r,dx,y-r/2,ink,2);p.line(x,y,dx,y-r/2,ink,2);
+        p.line(dx,y-r/2,dx,y+r/2,ink,2);p.line(x,y+r,dx,y+r/2,ink,2);
+        for(let i=0;i<(s===1?3:2);i++)p.box(x+s*(r/2+(i-1)*4)-1,y+2+i*4,3,3,ink);
+      }
+      p.line(x,y,x,y+r,ink,2);p.box(x-2,y-r/2-2,5,5,lit);
+    };
+    p.box(13,74,98,2,dim);
+    if(id==='pair'||id==='dice'){
+      die(35,41,20);die(86,37,22);
+      for(const x of [53,62,72])p.line(61,30,x,18,lit,2);
+    }else if(id==='roll'){
+      for(const x of [20,38,57])p.line(x-4,72,x+7,65,lit,2);
+      die(86,52,20);p.line(24,34,53,44,dim,2);p.line(37,22,66,32,dim,2);
+    }else if(id==='rim'){
+      die(69,43,20);rect(98,12,7,62,dim);
+      for(const y of [26,43,56])p.line(92,42,96,y,lit,2);
+    }else{
+      die(62,37,22);
+      for(const x of [46,62,78])p.line(62,63,x,70,lit,2);
+    }
+  }else if(id==='paper'){
     for(let i=3;i>=0;i--)rect(33+i*4,12+i*3,49,57,i?dim:ink);
     for(let i=0;i<7;i++)p.box(39+i*6,16,3,2,dim);
     p.box(42,24,20,5,lit);

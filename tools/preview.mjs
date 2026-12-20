@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
 const sound = process.argv.includes('--sound');
-const room = '/lab/sound/near/' + (process.argv.includes('--third') ? '?round=3' : process.argv.includes('--second') ? '?round=2' : '');
+const room = '/lab/sound/near/' + (process.argv.includes('--fourth') ? '?round=4' : process.argv.includes('--third') ? '?round=3' : process.argv.includes('--second') ? '?round=2' : '');
 const finish = process.argv.includes('--finish');
 const mix = finish || process.argv.includes('--mix');
 const cover = mix || process.argv.includes('--cover');

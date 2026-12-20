@@ -1,13 +1,17 @@
 import {bank,rack} from './rig.js';
-import {defaults,secondDefaults,thirdDefaults,checked,strike,roundTwo,roundThree,voiced,printFor} from './score.js';
+import {defaults,secondDefaults,thirdDefaults,fourthDefaults,checked,strike,roundTwo,roundThree,roundFour,voiced,printFor} from './score.js';
+
+import {observeRoll} from './impact-trace.js';
+import {impact} from './impacts.js';
 
 // Only mounted by the opt-in lab frame. No outcome, pool or random stream
 // travels over this interface. The parent may only change acoustic settings.
 export async function mount(engine){
   const tape=await bank(new OfflineAudioContext(2,128,48000));
   const round=new URLSearchParams(location.search).get('round');
-  let chosen=round==='3'?thirdDefaults:round==='2'?secondDefaults:defaults;
-  let levels=[1,1,1,1],rig,muted=false,down,spin=false,loops=[],drag=[];
+  const fourth=round==='4';
+  let chosen=fourth?fourthDefaults:round==='3'?thirdDefaults:round==='2'?secondDefaults:defaults;
+  let levels=[1,1,1,1],rig,diceRig,muted=false,down,spin=false,loops=[],drag=[];
   const count={};
   let position=0,lastDrag=-1,lastMotion=-1;
   function bus(){
@@ -18,7 +22,8 @@ export async function mount(engine){
       limit.attack.value=.002;limit.release.value=.1;
       limit.connect(engine.master);
       rig=rack(ctx,tape,limit);
-      rig.levels(levels);
+      if(fourth)diceRig=rack(ctx,tape,limit);
+      (diceRig??rig).levels(levels);
     }
     return rig;
   }
@@ -34,7 +39,7 @@ export async function mount(engine){
     return handles;
   }
   function cut(){
-    rig?.stop();loops=[];drag=[];spin=false;position=0;down=null;
+    rig?.stop();diceRig?.stop();loops=[];drag=[];spin=false;position=0;down=null;
   }
   function motion(x){
     const d=Math.abs(x-position),now=performance.now();
@@ -74,9 +79,9 @@ export async function mount(engine){
     signal?.addEventListener('abort',()=>voices.forEach(h=>h.stop()),{once:true});
   }
   function configure(data){
-    chosen=checked(data.selected,data.round===3?roundThree:data.round===2?roundTwo:undefined);
+    chosen=checked(data.selected,fourth?roundFour:data.round===3?roundThree:data.round===2?roundTwo:undefined);
     levels=[0,1,2,3].map(i=>Number.isFinite(data.levels?.[i])?Math.max(0,Math.min(1.5,data.levels[i])):1);
-    rig?.levels(levels);
+    (diceRig??rig)?.levels(levels);
     if(muted!==!!data.paused){
       muted=!!data.paused;
       if(muted)cut();
@@ -91,7 +96,30 @@ export async function mount(engine){
   window.addEventListener('pagehide',cut);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cut();});
   if(parent!==window)parent.postMessage({type:'near-ready'},location.origin);
+  // Successive substeps can arrive in a single animation frame. Keep their
+  // spacing on the audio clock without letting a slow frame queue a long echo.
+  function collision(note,index){
+    if(!bus())return;
+    const now=engine.context.currentTime;
+    if(!index)last=null;
+    const time=last?Math.max(now,Math.min(now+.042,last.time+(note.at-last.at)/1000)):now;
+    last={time,at:note.at};
+    impact(diceRig,chosen,note,index,time);
+    window.dispatchEvent(new CustomEvent('mechanism',{detail:{
+      part:note.kind,action:'impact',id:chosen[note.kind],time
+    }}));
+  }
+  let last;
+  function watch(engine){
+    const track=observeRoll(engine,collision);
+    return {...track,finish(){
+      track.stop();
+      if(parent!==window&&track.trace.length)
+        parent.postMessage({type:'near-trace',trace:track.trace},location.origin);
+    }};
+  }
   return {press,release,motion,reel,print,cut,
+    watch:fourth?watch:null,collision:fourth?collision:null,
     paper(action,kind){
       if(!chosen.paper)return false;
       void engine.unlock();

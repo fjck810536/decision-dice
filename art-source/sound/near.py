@@ -17,7 +17,8 @@ limits = dict(lx=(100,5160), bill=(0,1560), label=(290,4250), zebra=(110,4320),
               mini=(0,445), dial=(1610,7230), switch=(2270,4840), rustle=(0,1040),
               lxFeed=(53910,55550), armClean=(71550,72450),
               push=(100,5780), toggle=(40,1200), radial=(620,6350),
-              leaf=(0,571), pad=(220,5400), book=(80,7650))
+              leaf=(0,571), pad=(220,5400), book=(80,7650),
+              six=(850,4990), eight=(205,4430), board=(480,3520), facet=(250,1080), duet=(30980,33260))
 rate = 32000
 index = {}
 with TemporaryDirectory() as tmp, wave.open(str(root/'tape.wav'),'wb') as tape:

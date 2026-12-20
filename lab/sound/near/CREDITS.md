@@ -37,3 +37,12 @@
 - leaf · [Page Turn (1)](https://freesound.org/people/OwlStorm/sounds/151220/) · OwlStorm
 - pad · [Paper Sketchbook Page Flips 1](https://freesound.org/people/OwlStorm/sounds/320148/) · OwlStorm
 - book · [Book - Open, close, flipping pages](https://freesound.org/people/Vrymaa/sounds/734547/) · Vrymaa
+## 第四輪骰子錄音
+
+下列新增錄音均取自 Freesound，授權為 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。各段保留時間以毫秒計。柔面版本另以第三輪的 pad 細擦聲模擬表面摩擦。切出單一撞擊、稜角短音和殘響，在 [impacts.js](./impacts.js) 依照實擲力道調整音量、濾波、速度與聲像。
+
+- six · [6-Sided Die Rolled on Wood Table](https://freesound.org/people/aunrea/sounds/485950/) · aunrea · 850–4990 ms
+- eight · [8-Sided Die Rolled on Wood Table](https://freesound.org/people/aunrea/sounds/485949/) · aunrea · 205–4430 ms
+- board · [Dice_Rolls_15cm.wav](https://freesound.org/people/andresix/sounds/347807/) · andresix · 480–3520 ms
+- facet · [D20 Rolling](https://freesound.org/people/SeanMPorio/sounds/441841/) · SeanMPorio · 250–1080 ms
+- duet · [Rolling Single and Dual 20-Sided Dice](https://freesound.org/people/vartian/sounds/560085/) · vartian · 30980–33260 ms

@@ -59,17 +59,27 @@ export function player(ledger,notify,mechanics){
         take=events[cursor++];
         s.take=take;
         const start=performance.now();
+        let next=0;
         do{
-          s.frame=take.at(performance.now()-start);
+          const elapsed=performance.now()-start;
+          while(take.impacts?.[next]?.at<=elapsed){
+            mechanics.collision(take.impacts[next],next++);
+          }
+          s.frame=take.at(elapsed);
           await wait(24);
         }while(performance.now()-start<take.duration);
       }else{
         if(!engine)engine=(await createTake(document.querySelector('#source'))).engine;
         take=new Take(engine);
         s.take=take;
-        await take.record(choice?[{type,count:1}]:setup.pool,choice?0:setup.mod,()=>{
-          s.frame=take.frames.at(-1);
-        });
+        const track=mechanics?.watch?.(engine);
+        try{
+          await take.record(choice?[{type,count:1}]:setup.pool,choice?0:setup.mod,()=>{
+            track?.frame();
+            s.frame=take.frames.at(-1);
+          });
+        }catch(error){track?.stop();throw error;}
+        if(track){take.impacts=track.trace;track.finish();}
         take.engine={renderer:{meshById:new Map(engine.renderer.meshById)}};
         events.push(take);
       }
