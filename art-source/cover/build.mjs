@@ -3,14 +3,42 @@ import {writeFile,readFile} from 'node:fs/promises';
 import {chromium} from '@playwright/test';
 import {shapes} from './strokes.mjs';
 const letters='擲骰與選擇障礙輔助裝置';
-const file=new URL('./signs.svg',import.meta.url);
+const hybrids=process.argv.includes('--mix');
+const name=hybrids?'mix':'signs';
+const file=new URL('./'+name+'.svg',import.meta.url);
 const fixed=n=>Math.round(n*100)/100;
 const path=points=>'<path d="M'+points.map(([x,y])=>fixed(x)+','+fixed(y)).join('L')+'Z"/>';
+// Three castings from one centreline. Keep the stem and shoulder independent
+// so increasing the crossbar weight doesn't close up 酋, 骨 and the 羊 of 擇.
+function cast(face,gain,x,y,X,Y){
+  const length=Math.hypot(X-x,Y-y);
+  const dx=(X-x)/length,dy=(Y-y)/length;
+  const [bar,stem,cap,cut]={
+    d1:[2.28,5.47,3.5,.29],
+    d2:[2.77,5.03,2.4,.72],
+    d3:[3.41,4.87,.8,1.01]
+  }[face];
+  const r=(bar+(stem-bar)*Math.abs(dy))*gain/2;
+  const tip=Math.min(r*.78,cut);
+  const P=(u,v)=>[x+u*dx-v*dy,y+u*dy+v*dx];
+  const end=length+.98;
+  let svg=path([P(-1,-r+tip),P(-1+tip,-r),P(end-tip,-r),P(end,-r+tip),
+    P(end,r-tip),P(end-tip,r),P(-1+tip,r),P(-1,r-tip)]);
+  if(dx>0&&dy===0){
+    // Broad triangular stop, clipped wedge and square shoulder, respectively.
+    svg+=path([P(length-1.45*cap,0),P(length-.54*cap,-cap),P(length+.83,-r*.7),P(length+.83,r*.7)]);
+  }
+  if(dy>0&&dx===0&&face!=='d3'){
+    svg+=path([P(-1.45,r+cap*.24),P(-.87,-r-cap*.21),P(2,-r*.78),P(2,r*.78)]);
+  }
+  return svg;
+}
 function stroke(line,face,gain,seed){
   let svg='';
   const wobble=(x,y)=>face==='b'?.23*Math.sin(x*5+y*11+seed):0;
   for(let i=0;i<line.length-2;i+=2){
     const [x,y,X,Y]=line.slice(i,i+4);
+    if(hybrids){svg+=cast(face,gain,x,y,X,Y);continue;}
     const length=Math.hypot(Y-y,X-x);
     const dx=(X-x)/length,dy=(Y-y)/length;
     const heavy=Math.abs(dy),ming=face==='a',brush=face==='b';
@@ -38,7 +66,7 @@ function optical(c,i){
   return 1;
 }
 if(!process.argv.includes('--raster')){
-  const groups=['a','b','c'].map((face,row)=>[...letters].map((c,col)=>{
+  const groups=(hybrids?['d1','d2','d3']:['a','b','c']).map((face,row)=>[...letters].map((c,col)=>{
     const [,gain,lines]=shapes[c];
     const body=lines.map((line,i)=>stroke(line,face,gain*optical(c,i),i+col)).join('');
     return '<g id="'+face+'-'+c+'" transform="translate('+(col*52+2)+' '+(row*52+2)+')">'+body+'</g>';
@@ -58,5 +86,5 @@ try{
     ctx.drawImage(img,0,0);
     return canvas.toDataURL().split(',')[1];
   },await readFile(file,'utf8'));
-  await writeFile(new URL('../../lab/machine/cover/signs.png',import.meta.url),Buffer.from(png,'base64'));
+  await writeFile(new URL('../../lab/machine/cover/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
 }finally{await browser.close();}

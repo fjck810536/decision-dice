@@ -1,12 +1,23 @@
+import {mixes,mixNames,inks,entries,fields,comparisons} from './study.js';
 const $=id=>document.getElementById(id);
 const versions={a:'舊街機',b:'打烊以後',c:'決策作業'};
+const faces=Object.fromEntries(Object.entries(mixNames).slice(1));
 const groupNames={top:'頂端細帶',back:'暗骰背景',front:'斜向亮骰'};
 const groups={
+  'A × C　打樣':[
+    ['axis','並排內容','set',comparisons],
+    ['title','字標','c',{...versions,...faces}],
+    ['ink','字標配色','bone',inks],
+    ['entry','入口綠字','ivory',entries],
+    ['field','背景','c',{...versions,...fields}],
+    ['density','骰影濃度',100,0,220,5,'%'],
+    ['lamp','機台光線','off',{off:'L0 石墨斷電',rake:'L1 隨指照明',desk:'L2 暖光照殼',live:'L3 雙機通電'}],
+    ['spot','隱形探照燈',false],['beam','探照亮度',100,0,200,5,'%'],
+    ['shade','輪廓亮度',100,30,170,5,'%']
+  ],
   '封面與構圖':[
-    ['title','字標','c',versions],['field','背景','c',versions],
     ['cut','字內圖形',1,{0:'C0　純文字',1:'C1　骰子切面',2:'C2　分岔',3:'C3　撕口'}],
-    ['width','雙機占寬',30,18,70,1,'%'],['center','機身中心',79,58,87,1,'%'],
-    ['spot','隱形探照燈',false],['shade','輪廓亮度',100,30,170,5,'%']
+    ['width','雙機占寬',30,18,70,1,'%'],['center','機身中心',79,58,87,1,'%']
   ],
   '攝影機':[
     ['pitch','俯角',30,12,65,1,'°'],['fov','視野',38,22,58,1,'°'],
@@ -29,15 +40,18 @@ for(const [id,name] of Object.entries(groupNames)){
   ];
 }
 const defaults={preset:'c',...Object.fromEntries(Object.values(groups).flat().map(([key,,value])=>[key,value]))};
-export const p={...defaults};
+function initial(id){
+  return {...defaults,preset:id,...(mixes[id]??{title:id,field:id})};
+}
 const query=new URLSearchParams(location.search);
-const version=Object.hasOwn(versions,query.get('preset'))?query.get('preset'):'c';
-Object.assign(p,{preset:version,title:version,field:version});
-export const wide=matchMedia('(min-width:1050px) and (min-height:640px)');
+const version=query.get('preset');
+export const p=initial(Object.hasOwn(versions,version)||Object.hasOwn(mixes,version)?version:'c');
+export const wide=matchMedia('(min-width:640px) and (min-height:640px)');
 
 export function tune(changed){
   const topic=$('topic'),controls=$('inspector'),fields=[];
   const sources=new Map();
+  const phone=matchMedia('(max-width:390px)');
   const compact=matchMedia('(max-width:919px), (max-height:639px)');
   function paint(){
     for(const [key,{input,out,units}] of sources){
@@ -45,19 +59,33 @@ export function tune(changed){
       else input.value=p[key];
       if(out)out.value=input.value+units;
     }
+    const mix=!!mixes[p.preset];
+    $('series').value=mix?'mix':'legacy';
+    for(const [i,label] of ['2.7　A／B／C','2.8　A × C'].entries()){
+      $('series').options[i].textContent=phone.matches?label.slice(0,3):label;
+    }
+    document.title='擲骰與選擇障礙輔助裝置　／　互動媒體玩具實驗室 '+(mix?'2.8':'2.7');
     document.querySelectorAll('[data-preset]').forEach(b=>{
+      b.hidden=!!mixes[b.dataset.preset]!==mix;
       b.setAttribute('aria-pressed',b.dataset.preset===p.preset);
     });
+    const narrow=!wide.matches||!mix;
+    const axis=topic.querySelector('[value=axis]');
+    axis.disabled=axis.hidden=narrow;
+    if(narrow&&topic.value==='axis')topic.value=mix?'lamp':'title';
     for(const f of fields){
       f.hidden=compact.matches&&!f.querySelector('#'+topic.value);
-      for(const label of f.querySelectorAll('label'))label.hidden=compact.matches&&!label.querySelector('#'+topic.value);
+      for(const label of f.querySelectorAll('label')){
+        label.hidden=(narrow&&label.contains($('axis')))||(compact.matches&&!label.querySelector('#'+topic.value));
+      }
     }
   }
   function commit(reason){
     paint();
     const url=new URL(location.href);
+    const current=initial(p.preset);
     for(const [key,value] of Object.entries(p)){
-      const base=['title','field'].includes(key)?p.preset:defaults[key];
+      const base=key==='preset'?defaults.preset:current[key];
       if(base===value)url.searchParams.delete(key);
       else url.searchParams.set(key,typeof value==='boolean'?+value:value);
     }
@@ -65,9 +93,22 @@ export function tune(changed){
     changed(reason);
   }
   function choose(id){
-    Object.assign(p,{preset:id,title:id,field:id,glyph:'-',black:false,noTitle:false,noDesk:false,silhouette:false});
+    if(!mixes[id]&&!mixes[p.preset]){
+      Object.assign(p,{preset:id,title:id,field:id,glyph:'-',black:false,noTitle:false,noDesk:false,silhouette:false});
+    }else if(id!=='d0'&&mixes[id]&&mixes[p.preset]&&p.preset!=='d0'){
+      const {title,ink,field,entry}=mixes[id];
+      Object.assign(p,{preset:id,title,ink,field,entry,glyph:'-',black:false,noTitle:false,noDesk:false,silhouette:false});
+    }else Object.assign(p,initial(id));
     commit('preset');
   }
+  // Switching generations should not discard a tuned 2.7 composition.
+  const saved={};
+  $('series').onchange=()=>{
+    saved[mixes[p.preset]?'mix':'legacy']={...p};
+    const next=$('series').value;
+    Object.assign(p,saved[next]??initial(next==='mix'?'d2':'c'));
+    commit('preset');
+  };
   for(const [name,options] of Object.entries(groups)){
     const group=document.createElement('optgroup');
     group.label=name;topic.append(group);
@@ -96,7 +137,9 @@ export function tune(changed){
       sources.set(key,{input,out,units});
       input.oninput=()=>{
         p[key]=typeof base==='boolean'?input.checked:typeof base==='number'?+input.value:input.value;
-        if(key==='cut')p.title='c';
+        if(key==='cut'&&!faces[p.title])p.title='c';
+        if(key==='ink'&&!faces[p.title])p.title='d2';
+        if(key==='density'&&!['roll','slide','still'].includes(p.field))p.field='roll';
         if(name.startsWith('A ・')){p.field='a';p.black=false;}
         if(key==='glyph')p.noTitle=false;
         commit(key);
@@ -118,8 +161,10 @@ export function tune(changed){
   }
   if(query.get('tools')!=='1')p.glyph='-';
   for(const b of document.querySelectorAll('[data-preset]'))b.onclick=()=>choose(b.dataset.preset);
-  $('restore').onclick=()=>{Object.assign(p,defaults);commit('preset');};
+  $('restore').onclick=()=>{Object.assign(p,initial(mixes[p.preset]?p.preset:'c'));commit('preset');};
   compact.addEventListener('change',paint);
+  wide.addEventListener('change',paint);
+  phone.addEventListener('change',paint);
   topic.onchange=()=>{
     if(topic.value.startsWith('quick-')){
       p.width=Number(topic.value.slice(6));topic.value='width';commit('width');
@@ -127,5 +172,10 @@ export function tune(changed){
   };
   paint();
   $('hide').addEventListener('click',()=>{p.glyph='-';commit('hide');});
-  return choose;
+  return function pick(option){
+    if(!mixes[p.preset])return choose(option.preset);
+    const {label,...values}=option;
+    Object.assign(p,values);
+    commit('pick');
+  };
 }

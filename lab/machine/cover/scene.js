@@ -2,12 +2,13 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.modul
 import {cameras,position as seated} from '../refine/scene.js';
 import {finish} from '../relief/edition.js';
 import visual from '../home/idle.json';
+import {circuits} from './lamps.js';
 import {p} from './tune.js';
 
 const sample={...visual,visualGeometry:new T.BoxGeometry(visual.side,visual.side,visual.side)};
 export const idle={D6:{getPhysicalEntry:()=>sample}};
 const {lerp,degToRad}=T.MathUtils;
-export const shot={pointer:new T.Vector2(-1000,-1000),far:1};
+export const shot={pointer:new T.Vector2(-1000,-1000),far:1,focus:-1,offset:0};
 const corners=[];
 for(const x of [-14.9,14.9])for(const y of [0,5.4])for(const z of [-10,10]){
   corners.push(new T.Vector3(x,y,z));
@@ -68,9 +69,9 @@ export function position(camera,key,far){
 // No scene lights, emission, texture glow, or slat shader in this pass.
 // The cold graphite values describe three planes on the unpowered casing.
 export function lights(rig){
-  const set=finish.lights(rig);
+  const set=finish.lights(rig),illuminate=circuits(rig,shot);
   const off=new T.Vector2(-1000,-1000);
-  const uniforms={level:{value:1},tone:{value:1},outlineOnly:{value:false},probe:{value:shot.pointer}};
+  const uniforms={level:{value:1},tone:{value:1},gain:{value:1},outlineOnly:{value:false},probe:{value:shot.pointer}};
   const graphite=new T.ShaderMaterial({
     uniforms,vertexShader:`
     varying vec3 n;
@@ -83,7 +84,7 @@ export function lights(rig){
     fragmentShader:`
     varying vec3 n;
     varying float height;
-    uniform float level,tone;
+    uniform float level,tone,gain;
     uniform vec2 probe;
     uniform bool outlineOnly;
     void main(){
@@ -91,7 +92,7 @@ export function lights(rig){
       float value=(.006+.089*slope*slope)*tone;
       if(height<.04)value*=.17*clamp(1.+height*.11,0.,1.);
       float boost=1.-smoothstep(0.,64.,length(gl_FragCoord.xy-probe));
-      value=outlineOnly ? .064 : value*(1.+1.8*boost);
+      value=outlineOnly ? .064 : value*(1.+1.8*gain*boost);
       gl_FragColor=vec4(vec3(.81,.89,.86)*value*level,1.);
       #include <colorspace_fragment>
     }`
@@ -102,10 +103,12 @@ export function lights(rig){
     graphite.uniformsNeedUpdate=true;
   };
   return profile=>{
+    if(illuminate(profile,set))return;
     const dark=shot.far>0;
     rig.scene.overrideMaterial=dark?graphite:null;
     if(!dark)return set(profile);
     uniforms.level.value=p.shade/100;
+    uniforms.gain.value=p.beam/100;
     uniforms.probe.value=p.spot?shot.pointer:off;
     uniforms.outlineOnly.value=p.silhouette;
     profile.dither=false;
@@ -125,6 +128,7 @@ export function clip(table){
   board(9,-1.5,13.8,40,2.4,.38);
   for(const x of [-9,27])for(const z of [-12,12])board(x,-8,z,1.8,16,1.8);
   return state=>{
+    shot.offset=table.position.x*-1;
     update(state);
     legs.visible=state.overview>0;
     if(legs.visible)for(const word of titles)word.visible=false;

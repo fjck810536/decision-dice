@@ -1,4 +1,5 @@
 import {sheet,bitmap,beat} from './lettering.js';
+import {reel} from './reel.js';
 import {p} from './tune.js';
 
 const dice=await bitmap(new URL('../home/strip.png',import.meta.url));
@@ -56,8 +57,9 @@ function feed(ctx,ms){
   }
   ctx.restore();
 }
-export function field(ctx,id,ms,top){
+export function field(ctx,id,ms,top,paint){
   if(id==='b'||p.black)return;
+  if(id!=='a'&&id!=='c')return reel(ctx,ms,top,id,paint,p.density);
   ctx.save();
   ctx.scale(1,Math.min(1,(top-4)/554));
   if(id==='a')arcade(ctx,ms);else feed(ctx,ms);

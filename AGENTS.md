@@ -11,7 +11,8 @@
 - 減法版本在[雙機試玩 2.4](docs/quiet.md)，用 `npm run quiet` 或 `npm run quiet:phone`。沿用作者偏好的 A 雙鼓輪、D2 與 K2。「吉成電機」為暫名，綠字強度與票夾造型待定。取消查詢鍵、Q 和液晶點擊。短票看本次，桌邊存根夾回顧與照單，選填名單只從登記表開啟。用 `npm run test:lab -- quiet.spec.js ledger.spec.js` 驗證。
 - 比較基準在[懸浮字與局部切光 2.5](docs/relief.md)。用 `npm run relief` 或 `npm run relief:phone`。作者選定存根 H2、換機 H3。分開調整字面與桌面的夾角，90° 垂直，舊頁預設 80° 和 L2。保留 2.4 供比較，切換外觀不得重抽。用 `npm run test:lab -- relief.spec.js` 及完整回歸檢查。
 - 上輪比較在[走近決策機 2.6](docs/home.md)。用 `npm run home` 或 `npm run home:phone`。作者暫定換機 H3 69°、存根 H2 90°，沿用 L3、亮度 115%、厚度 100%。首頁遠景、字標和進場待試玩。遠近共用同一桌、狀態與存根，點機器只推鏡。跑 `npm run test:lab -- home.spec.js` 和完整回歸。保留 2.5 與原產品。
-- 最新實驗在[遊戲封面 2.7](docs/cover.md)，用 `npm run cover` 或 `npm run cover:phone`。A 舊街機、B 打烊以後、C 決策作業待試玩。遠景預設全熄燈，坐定才恢復 2.6 的調校。標題骨架在 art-source/cover/，先讀製版說明。用 `npm run test:lab -- cover.spec.js` 和完整回歸檢查。
+- 前版保留[遊戲封面 2.7](docs/cover.md)，用 `npm run cover` 或 `npm run cover:phone`。A 舊街機、B 打烊以後、C 決策作業待試玩。遠景預設全熄燈，坐定才恢復 2.6 的調校。標題骨架在 art-source/cover/，先讀製版說明。用 `npm run test:lab -- cover.spec.js` 和完整回歸檢查。
+- 最新實驗在[A × C 封面 2.8](docs/mix.md)，用 `npm run cover -- --mix` 或 `npm run cover:phone -- --mix`。D0 是作者 2.7 的遠景調校。D1–D3 保留 A 的三行與 C 的送料節拍，字形、配色、光線、入口綠字待定。封面 D2 鑄字與坐姿 D2 液晶分開。背景骰只做展示，不載入物理。製版用 `node art-source/cover/build.mjs --mix`，保留舊字版。跑 `npm run test:lab -- mix.spec.js cover.spec.js` 和完整回歸。
 
 ## 從這裡繼續
 

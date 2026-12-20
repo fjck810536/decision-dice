@@ -2,7 +2,8 @@ import * as base from '../relief/edition.js';
 import * as quiet from '../quiet/edition.js';
 import {position,lights,clip,idle,shot} from './scene.js';
 import {p,tune,wide} from './tune.js';
-import {art} from '../print.js';
+import {options,mixes} from './study.js';
+import {entrance} from './entrances.js';
 import {reduced} from '../desk/play.js';
 import {sheet,beat,sign,inspect} from './lettering.js';
 import {field} from './field.js';
@@ -14,18 +15,12 @@ const entries=[...document.querySelectorAll('[data-enter]')];
 const skip=document.createElement('button');
 skip.className='skip';skip.setAttribute('aria-label','略過進場');skip.hidden=true;
 frame.insertBefore(skip,entries[0]);
-const labels=['擲骰','選擇'].map(text=>[false,true].map(on=>{
-  const tag=art(38,16);
-  tag.print(text,19,0,on?'#fff8d5':'#c9c9a9','terminal',1,3,true);
-  return tag.canvas;
-}));
 const panes=['a','b','c'].map(()=>sheet());
-const names=['A　舊街機','B　打烊以後','C　決策作業'];
 Object.assign(base.look,{crossAngle:69,filesAngle:90,slit:'l3',power:115});
 export const finish={...base.finish,position,idle,lights,clip};
 export const duration=()=>p.push;
 
-let elapsed=0,paused=false,compare=false,moving=false,hover=-1,choose;
+let elapsed=0,paused=false,compare=false,moving=false,hover=-1,pick;
 let last='',start=true,returning=false;
 function mount(side){
   compare=side;
@@ -39,9 +34,9 @@ function mount(side){
   if(!side)prints.replaceChildren(panes[0].canvas);
   else prints.replaceChildren(...panes.map(({canvas},i)=>{
     const b=document.createElement('button');
-    const label=document.createElement('span');label.textContent=names[i];
+    const label=document.createElement('span');label.textContent=options(p)[i].label;
     b.append(canvas,label);
-    b.onclick=()=>choose('abc'[i]);
+    b.onclick=()=>pick(options(p)[i]);
     return b;
   }));
 }
@@ -57,14 +52,16 @@ function controls(){
   $('#menu').hidden=home&&!cues;
   skip.hidden=!cues||p.title!=='c'||elapsed>=1600||paused;
   $('#clock').hidden=!home;
-  for(const key of ['#versions','#controls','#pause','#step','#restore'])$(key).hidden=!home;
+  for(const key of ['#versions','#controls','#pause','#step','#restore','#series'])$(key).hidden=!home;
   $('#compare').disabled=proof;
   $('#reveal').textContent=home?'重播進場':'回首頁';
   $('#play').hidden=home;
 }
 function change(reason){
-  if(reason==='preset'||reason==='glyph'||!wide.matches||tools.hidden)mount(false);
-  if(reason==='preset'||reason==='compare')restart();
+  if(reason==='preset'||reason==='pick'||reason==='glyph'||!wide.matches||tools.hidden)mount(false);
+  else if(reason==='axis')mount(true);
+  // Freeze-frame comparison in D keeps the exact phase, including a pause.
+  if(!mixes[p.preset]&&(reason==='preset'||reason==='compare'))restart();
   last='';controls();
 }
 export function bind(api){
@@ -82,7 +79,7 @@ export function bind(api){
   $('#hide').addEventListener('click',rememberTools);
   base.bindFeedback();
   const refresh=reason=>{change(reason);api.invalidate();};
-  choose=tune(refresh);
+  pick=tune(refresh);
   mount(wide.matches&&!tools.hidden&&p.glyph==='-'&&new URLSearchParams(location.search).get('compare')==='1');
   frame.tabIndex=-1;
   for(const [i,b] of entries.entries()){
@@ -131,7 +128,7 @@ export function update(info){
   shop.inert=home||!!pan;
   $('h1').hidden=!home||!!pan;
   for(const b of entries)b.disabled=locked||!home;
-  if(locked)hover=-1;
+  if(locked){hover=-1;shot.pointer.set(-1000,-1000);}
   for(const id of ['#files','#mute','#cross'])$(id).hidden=home||!!pan;
   $('#cross').disabled=home||locked;
   $('#reveal').disabled=locked;
@@ -142,7 +139,8 @@ export function update(info){
   if(!home&&compare)mount(false);
   moving=!!pan;last='';controls();
 }
-function compose(ctx,face,background,source,alpha){
+function compose(ctx,settings,source,alpha){
+  const {title:face,field:background,ink,entry}=settings;
   ctx.clearRect(0,0,480,720);
   if(compare&&!p.noDesk)ctx.drawImage(source,0,0,480,720);
   if(p.glyph!=='-'){
@@ -152,25 +150,26 @@ function compose(ctx,face,background,source,alpha){
   }
   ctx.save();
   ctx.globalAlpha=alpha;
-  field(ctx,background,elapsed,shot.top);
+  field(ctx,background,elapsed,shot.top,ink);
   if(!p.noTitle){
     ctx.save();
     const scale=Math.min(1,(shot.top-18)/470);
     ctx.translate(Math.round(240-240*scale),Math.round((shot.top-460*scale)/2));
     ctx.scale(scale,scale);
-    sign(ctx,face,p.cut,elapsed,p.silhouette);
+    sign(ctx,face,p.cut,elapsed,p.silhouette,ink);
     ctx.restore();
   }
-  if(!p.noTitle)labels.forEach((pair,i)=>{
+  if(!p.noTitle)shot.labels.forEach((x,i)=>{
     const on=hover===i;
     const a=face==='c'?beat(elapsed,1300+i*130,1470+i*130):1;
     ctx.globalAlpha=alpha*a;
-    ctx.drawImage(pair[+on],Math.round(shot.labels[i])-29,Math.round(shot.y-12-on*2),58,24);
+    entrance(ctx,entry,i,on,x,shot.y);
   });
   ctx.restore();
 }
 export function advance(now,dt,state){
-  const dirty=base.advance(now,dt,state,!!state.overview);
+  let dirty=base.advance(now,dt,state,!!state.overview);
+  if(shot.focus!==hover){shot.focus=hover;dirty=true;}
   const far=state.overview;
   prints.hidden=!far;
   const hide=far===1&&(p.noDesk||p.glyph!=='-');
@@ -184,15 +183,15 @@ export function advance(now,dt,state){
   if(elapsed>=1600&&!skip.hidden)skip.hidden=true;
   const alpha=beat(far,.86,1);
   const source=compare?$('#shop figure:not([hidden]) canvas'):null;
-  const time=(compare||(!p.black&&p.field!=='b')||p.title==='a'||elapsed<=1700)&&p.glyph==='-';
+  const animatedField=!p.black&&!['b','still'].includes(p.field);
+  const time=(compare||animatedField||p.title==='a'||p.title.startsWith('d')||elapsed<=1700)&&p.glyph==='-';
   const key=[shot.id,alpha,hover,time?elapsed:'still'].join();
   if(!compare&&last===key)return dirty;
   last=key;
   if(!tools.hidden)$('#clock').textContent=Math.round(elapsed)+'ms';
   if(compare){
-    panes.forEach((ctx,i)=>{
-      const id='abc'[i];compose(ctx,id,id,source,1);
-    });
-  }else compose(panes[0],p.title,p.field,source,alpha);
+    const views=options(p);
+    panes.forEach((ctx,i)=>compose(ctx,{...p,...views[i]},source,1));
+  }else compose(panes[0],p,source,alpha);
   return dirty;
 }
