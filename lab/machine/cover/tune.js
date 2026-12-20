@@ -5,7 +5,7 @@ const faces=Object.fromEntries(Object.entries(mixNames).slice(1));
 const groupNames={top:'頂端細帶',back:'暗骰背景',front:'斜向亮骰'};
 const groups={
   'A × C　打樣':[
-    ['axis','並排內容','set',{...comparisons,assortment:'只換骰型',tube:'只換映像管'}],
+    ['axis','並排內容','set',{...comparisons,depth:'陰極字厚',assortment:'只換骰型',tube:'只換映像管'}],
     ['title','字標','c',{...versions,...faces}],
     ['ink','字標配色','bone',inks],
     ['entry','入口綠字','ivory',{...entries,...letterNames}],
@@ -17,6 +17,7 @@ const groups={
   ],
   '入口與感應':[
     ['aim','投光定位','follow',{follow:'跟隨游標',zones:'固定雙區'}],
+    ['depth','陰極字厚',0,0,5,1,'px'],
     ['size','入口字級',36,26,44,1,'px'],['hue','入口色相',151,60,190,1,'°'],
     ['rest','待機亮度',64,20,100,1,'%'],['hot','感應亮度',96,40,100,1,'%'],
     ['halo','光暈範圍',5,0,14,1,'px']
@@ -84,6 +85,7 @@ export function tune(changed){
     for(const opt of $('entry').options)opt.disabled=opt.hidden=!latest&&!!letters[opt.value];
     $('lamp').querySelector('[value=rake]').textContent=p.aim==='zones'?'L1 局部照明':'L1 隨指照明';
     for(const field of custom)$(field).disabled=!letters[p.entry];
+    $('depth').disabled=p.entry!=='g5';
     for(const group of topic.children)if(extras.has(group.label))group.hidden=group.disabled=!latest;
     if(topic.selectedOptions[0]?.closest('optgroup')?.disabled)topic.value='entry';
     for(const [i,label] of ['2.7　A／B／C','2.8　A × C','2.9　映像管'].entries()){
@@ -137,7 +139,7 @@ export function tune(changed){
   $('series').onchange=()=>{
     saved[series(p.preset)]={...p};
     const next=$('series').value;
-    Object.assign(p,saved[next]??initial({mix:'d2',legacy:'c',finish:'e1'}[next]));
+    Object.assign(p,saved[next]??initial({mix:'d2',legacy:'c',finish:'e2'}[next]));
     commit('preset');
   };
   if(enhanced()){

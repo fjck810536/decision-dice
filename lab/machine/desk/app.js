@@ -9,6 +9,7 @@ import {letterhead} from './ink.js';
 import {Ledger,number,nameAt,poolText,bodies,kinds,documentFor,signed} from './ledger.js';
 import {sound,player,reduced} from './play.js';
 import {controls} from './gestures.js';
+import {loadEngine} from '../../take.js';
 
 const $=s=>document.querySelector(s);
 const shop=$('#shop'),guide=$('#guide'),ledger=new Ledger();
@@ -41,6 +42,12 @@ let dirty=true,playing=false,pan=null,last=performance.now(),next=0,timer;
 const invalidate=()=>{dirty=true;};
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const wrap=diff=>((diff%7)+10)%7-3;
+// Fetch modules during the walk. Only a real throw constructs a DiceEngine.
+let warming;
+function warm(station){
+  if(!edition?.direct?.()||station==='home'||(station==='choice'&&table.choice.mixed))return;
+  warming??=loadEngine().catch(()=>{warming=null;});
+}
 function notice(text){
   if(edition)return edition.notice(text);
   $('#notice').textContent=text;
@@ -56,7 +63,10 @@ function sync(){
   d.turnTarget+=wrap(ledger.selected-d.turnTarget);
   Object.assign(c,{kind:plan.dice.die.toUpperCase(),count:s.choiceCount,turnTarget:s.choiceCount,
     total:s.choiceCount,mixed:plan.method==='slot',suggestSlot:plan.recommended==='slot'});
-  if(!table.home&&(table.station==='dice'||!c.mixed))finish.specimens().then(invalidate).catch(()=>notice('無法載入骰子，請檢查連線。'));
+  if(!table.home&&(table.station==='dice'||!c.mixed)){
+    warm(table.station);
+    finish.specimens().then(invalidate).catch(()=>notice('無法載入骰子，請檢查連線。'));
+  }
 }
 sync();
 table.choice.cover=Number(table.choice.mixed);
@@ -176,6 +186,7 @@ function slide(progress,commit){
   }
   shop.classList.remove('tracking');
   const end=commit?1-from:from;
+  if(commit)warm(end?'choice':'dice');
   const distance=Math.abs(end-table.position);
   pan={from:table.position,to:end,target:end?'choice':'dice',start:performance.now(),far:0,
     duration:Math.max(95,Math.min(commit?450:240,450*distance))};
@@ -191,6 +202,7 @@ function to(target){
   if(locked())return;
   if(target===(table.home?'home':table.station))return notify();
   gestures.cancel();
+  warm(target);
   const wide=target==='home';
   pan={from:table.position,to:wide ? .5 : Number(target==='choice'),target,start:performance.now(),
     far:table.overview||0,duration:wide||table.home?edition.duration():450};
@@ -252,12 +264,12 @@ async function start(review=false,latched=false){
       await wait(reduced.matches?0:55);
       s.pullTarget=0;sound('release');
     }else if(!review)sound('pull');
-    await run(s,review);
+    await run(s,review,direct());
   }catch(error){
     console.error(error);reset(s);
     notice('未完成，請檢查連線後再試。');
   }finally{
-    playing=false;s.pullTarget=0;notify();
+    playing=false;s.finishNow=null;s.pullTarget=0;notify();
   }
 }
 function act(id,dir=1,latched=false){
@@ -296,7 +308,9 @@ for(const b of buttons)b.onclick=()=>{
 };
 $('#play').onclick=()=>{if(!gestures.holding())start(true);};
 if(edition){
-  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,to,table,clear(){
+  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,to,table,reveal(){
+    if(playing&&direct()&&!paper.open)current().finishNow?.();
+  },clear(){
     ledger.clear(table.station);reset(current());sync();notify();
   },pull(amount){table.tug=amount;invalidate();}});
 }else{
@@ -378,4 +392,5 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 window.addEventListener('resize',invalidate);
+if(edition?.ready)await edition.ready();
 notify();draw();requestAnimationFrame(tick);

@@ -9,6 +9,8 @@ import {sheet,beat,sign,inspect} from './lettering.js';
 import {optics,resetGlass} from './glass.js';
 import {prepareDice} from './reel.js';
 import {display,panelKey} from './panel.js';
+import {phosphor as prompts} from '../../kit/phosphor.js';
+import {type} from '../quiet/surfaces.js';
 export {panelKey};
 import {field} from './field.js';
 export {notice,createReader} from '../relief/edition.js';
@@ -26,10 +28,11 @@ export function exposed(){exposure++;}
 export const direct=enhanced;
 export const finish={...base.finish,position,idle,lights,clip,display,choiceDisplay:display,useStudio(gl){renderer=gl;}};
 function prepare(){
-  if(enhanced()&&!preparing)preparing=prepareDice(renderer).then(()=>{last='';}).catch(()=>{
+  if(enhanced()&&!preparing&&(p.assortment!=='six'||p.axis==='assortment'))preparing=prepareDice(renderer).then(()=>{last='';}).catch(()=>{
     preparing=null;quiet.notice('背景骰暫用 D6');
   });
 }
+export const ready=()=>preparing;
 export const duration=()=>p.push;
 
 let elapsed=0,paused=false,compare=false,moving=false,hover=-1,pick;
@@ -81,7 +84,8 @@ function change(reason){
 }
 export function bind(api){
   quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,additionalHints:enhanced()?[
-    '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把'
+    '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把',
+    '出現「看結果」可點骰盤或鼓輪直接出單'
   ]:[],showTools(){
     options.showTools();rememberTools();
   },extras:api.table.home?[
@@ -95,6 +99,22 @@ export function bind(api){
   }
   $('#hide').addEventListener('click',rememberTools);
   base.bindFeedback();
+  const reveal=$('#resultNow');
+  prompts(type).cue(reveal,'看結果','right');
+  let touch;
+  reveal.onpointerdown=e=>{
+    touch=e.isPrimary&&e.button===0?e:null;
+    if(touch)reveal.setPointerCapture(e.pointerId);
+  };
+  reveal.onpointermove=e=>{
+    if(touch&&Math.hypot(e.clientX-touch.clientX,e.clientY-touch.clientY)>10)touch=null;
+  };
+  reveal.onpointercancel=reveal.onlostpointercapture=()=>{touch=null;};
+  reveal.onpointerup=e=>{
+    if(touch?.pointerId===e.pointerId&&Math.hypot(e.clientX-touch.clientX,e.clientY-touch.clientY)<=10)api.reveal();
+    touch=null;
+  };
+  reveal.onclick=e=>{if(!e.detail)api.reveal();};
   const refresh=reason=>{change(reason);api.invalidate();};
   pick=tune(refresh);prepare();
   mount(wide.matches&&!tools.hidden&&p.glyph==='-'&&new URLSearchParams(location.search).get('compare')==='1');
@@ -155,6 +175,7 @@ export function bind(api){
 export function update(info){
   quiet.update(info);
   const {pan,home,s,locked}=info;
+  $('#resultNow').hidden=!enhanced()||!s.finishNow||home||!!pan;
   shop.dataset.stop=pan?'moving':home?'home':s.station;
   shop.inert=home||!!pan;
   $('h1').hidden=!home||!!pan;

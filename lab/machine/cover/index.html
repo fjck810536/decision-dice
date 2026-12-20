@@ -21,6 +21,7 @@
     <button id="files" aria-label="抽出存根夾"></button>
     <button id="menu" class="cue" aria-label="操作說明與設定"></button>
     <button id="mute" class="cue"></button>
+    <button id="resultNow" hidden aria-label="看結果"></button>
     <div id="notice" role="status"></div>
     <div class="spoken" role="status"><strong id="state"></strong> <span id="tip"></span></div>
   </section>
@@ -61,10 +62,66 @@
       box.append(link,document.createElement('br'),'若尚未啟動，請雙擊專案裡的「遊戲封面試玩.command」。');
     }
   </script>
+  <div id="wire" hidden>
+    <button id="nextDie" aria-label="載入中，點一下切換骰子"><!-- wire:start --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path opacity=".58" d="M33 89l-4 3 4 3M87 89l4 3-4 3"/><g data-die="D6" class="on"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M61 90h2M61 92h2M63 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M82 24 88 62M70 12 82 24M38 60 32 22M44 34 32 22M50 72 38 60M50 72 44 34M32 22 70 12M44 34 82 24M50 72 88 62"/><path d="M85 19 92 56M56 13 85 19M35 65 28 28M58 34 28 28M35 65 64 71M58 34 64 71M56 13 28 28M58 34 85 19M64 71 92 56"/><path d="M81 14 87 52M42 16 81 14M39 70 33 32M33 32 72 30M39 70 78 68M72 30 78 68M42 16 33 32M72 30 81 14M78 68 87 52"/></g></g>
+<g data-die="D8"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M61 90h2M65 90h2M61 92h2M63 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M55 10 71 53M71 53 93 33M55 10 93 33M65 74 71 53M65 74 93 33M55 10 27 51M27 51 65 74M27 51 71 53"/><path d="M55 10 86 47M83 29 86 47M55 10 83 29M65 74 86 47M55 10 34 37M37 55 34 37M55 10 37 55M37 55 65 74M37 55 86 47"/><path d="M55 10 94 40M65 74 94 40M26 44 65 74M55 10 26 44M53 56 26 44M55 10 53 56M53 56 65 74M53 56 94 40"/></g></g>
+<g data-die="D10"><path stroke-width="2" d="M49 88h2M51 88h2M49 90h2M53 90h2M49 92h2M53 92h2M49 94h2M53 94h2M49 96h2M51 96h2M59 88h2M57 90h2M59 90h2M59 92h2M59 94h2M57 96h2M59 96h2M61 96h2M65 88h2M67 88h2M69 88h2M65 90h2M69 90h2M65 92h2M69 92h2M65 94h2M69 94h2M65 96h2M67 96h2M69 96h2"/><g class="turn"><path d="M55 11 93 31M55 11 27 39M27 39 27 53M37 51 27 53M55 11 37 51M58 57 37 51M58 57 78 45M55 11 78 45M78 45 93 45M93 45 93 31M65 73 93 45M27 53 65 73M58 57 65 73"/><path d="M55 11 87 28M55 11 25 44M33 56 25 44M50 51 33 56M55 11 50 51M50 51 73 54M73 54 88 41M55 11 88 41M88 41 95 40M87 28 95 40M65 73 95 40M33 56 65 73M65 73 73 54"/><path d="M55 11 35 34M35 34 26 48M28 48 26 48M55 11 28 48M44 58 28 48M44 58 65 49M55 11 65 49M65 49 85 50M85 50 94 36M55 11 94 36M26 48 65 73M44 58 65 73M65 73 85 50"/></g></g>
+<g data-die="D20"><path stroke-width="2" d="M49 88h2M51 88h2M49 90h2M53 90h2M49 92h2M53 92h2M49 94h2M53 94h2M49 96h2M51 96h2M57 88h2M59 88h2M61 88h2M61 90h2M57 92h2M59 92h2M61 92h2M57 94h2M57 96h2M59 96h2M61 96h2M65 88h2M67 88h2M69 88h2M65 90h2M69 90h2M65 92h2M69 92h2M65 94h2M69 94h2M65 96h2M67 96h2M69 96h2"/><g class="turn"><path d="M37 55 66 34M38 19 66 34M38 19 37 55M66 34 73 10M38 19 73 10M48 16 73 10M48 16 38 19M38 19 26 44M37 55 26 44M66 34 94 40M73 10 94 40M37 55 72 68M66 34 72 68M47 74 26 44M47 74 37 55M72 68 94 40M72 68 82 65M82 65 94 40M47 74 72 68"/><path d="M54 56 79 29M43 21 79 29M54 56 43 21M68 8 79 29M43 21 68 8M35 21 68 8M43 21 35 21M35 21 26 50M43 21 26 50M54 56 26 50M79 29 94 34M68 8 94 34M54 56 85 63M79 29 85 63M52 76 26 50M54 56 52 76M85 63 94 34M52 76 85 63"/><path d="M72 53 86 23M52 22 86 23M52 22 72 53M59 7 86 23M59 7 52 22M59 7 28 27M52 22 28 27M36 55 28 27M52 22 36 55M36 55 72 53M72 53 92 57M86 23 92 57M36 55 61 77M61 77 72 53M34 61 28 27M36 55 34 61M61 77 92 57M34 61 61 77"/></g></g>
+<g data-die="D100"><path stroke-width="2" d="M45 88h2M47 88h2M45 90h2M49 90h2M45 92h2M49 92h2M45 94h2M49 94h2M45 96h2M47 96h2M55 88h2M53 90h2M55 90h2M55 92h2M55 94h2M53 96h2M55 96h2M57 96h2M61 88h2M63 88h2M65 88h2M61 90h2M65 90h2M61 92h2M65 92h2M61 94h2M65 94h2M61 96h2M63 96h2M65 96h2M69 88h2M71 88h2M73 88h2M69 90h2M73 90h2M69 92h2M73 92h2M69 94h2M73 94h2M69 96h2M71 96h2M73 96h2"/><g class="turn"><path d="M34 15 59 36M14 30 34 15M14 30 9 40M13 40 9 40M13 40 34 15M26 48 13 40M26 48 41 43M34 15 41 43M41 43 54 46M54 46 59 36M34 61 54 46M34 61 9 40M34 61 26 48M78 25 106 33M78 25 61 50M66 59 61 50M75 54 66 59M78 25 75 54M75 54 92 55M92 55 103 44M78 25 103 44M103 44 111 42M106 33 111 42M94 67 111 42M66 59 94 67M92 55 94 67"/><path d="M34 15 57 33M9 33 34 15M11 43 9 33M21 42 11 43M21 42 34 15M21 42 36 48M36 48 51 42M34 15 51 42M51 42 59 43M57 33 59 43M34 61 59 43M34 61 11 43M34 61 36 48M78 25 99 32M78 25 62 54M73 60 62 54M85 52 73 60M85 52 78 25M85 52 101 51M101 51 108 39M78 25 108 39M108 39 110 38M99 32 110 38M94 67 110 38M73 60 94 67M94 67 101 51"/><path d="M34 15 51 30M9 37 34 15M17 46 9 37M31 43 17 46M31 43 34 15M31 43 46 48M46 48 57 39M34 15 57 39M57 39 59 39M51 30 59 39M34 61 59 39M34 61 17 46M34 61 46 48M78 25 64 46M64 46 63 57M67 55 63 57M78 25 67 55M82 58 67 55M82 58 95 48M78 25 95 48M95 48 108 46M108 46 109 35M78 25 109 35M63 57 94 67M82 58 94 67M94 67 108 46"/></g></g>
+<g data-die="D3"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M63 88h2M65 88h2M65 90h2M61 92h2M63 92h2M65 92h2M65 94h2M61 96h2M63 96h2M65 96h2"/><g class="turn"><path d="M80 35 91 60M66 7 80 35M40 49 29 24M43 52 29 24M54 77 40 49M54 77 43 52M29 24 66 7M43 52 80 35M54 77 91 60"/><path d="M80 35 94 38M49 12 80 35M63 15 94 38M49 12 63 15M57 69 26 46M57 69 71 72M49 12 26 46M57 69 80 35M71 72 94 38"/><path d="M80 35 84 18M39 30 80 35M44 12 84 18M44 12 39 30M36 66 76 72M76 72 81 54M39 30 36 66M76 72 80 35M81 54 84 18"/></g></g>
+<g data-die="D4"><path stroke-width="2" d="M53 88h2M55 88h2M53 90h2M57 90h2M53 92h2M57 92h2M53 94h2M57 94h2M53 96h2M55 96h2M61 88h2M65 88h2M61 90h2M65 90h2M61 92h2M63 92h2M65 92h2M65 94h2M65 96h2"/><g class="turn"><path d="M35 70 85 38M41 9 85 38M41 9 35 70M79 51 85 38M35 70 79 51"/><path d="M53 79 85 38M27 24 85 38M53 79 27 24M27 24 75 26M75 26 85 38"/><path d="M70 72 85 38M25 48 85 38M25 48 70 72M60 10 25 48M60 10 85 38"/></g></g></svg><!-- wire:end --></button>
+    <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button id="enterCover" hidden aria-label="進入首頁"></button>
+  </div>
+  <script>
+    // The offline SVG is usable before any font, module or WebGL dependency.
+    const query=new URLSearchParams(location.search);
+    const wire=document.getElementById('wire');
+    if(location.protocol!=='file:'&&/^e[0-3]$/.test(query.get('preset'))){
+      wire.hidden=false;
+      document.querySelector('#frame').inert=true;
+      document.querySelector('aside').inert=true;
+      const next=document.getElementById('nextDie'),dice=next.querySelectorAll('[data-die]');
+      let n=0;
+      function update(){
+        next.setAttribute('aria-label',dice[n].dataset.die+'，點一下切換骰子');
+      }
+      function step(by){
+        dice[n].classList.remove('on');
+        n=(n+by+dice.length)%dice.length;
+        dice[n].classList.add('on');update();
+      }
+      next.onclick=event=>{
+        const r=next.getBoundingClientRect();
+        step(event.detail&&event.clientX<r.left+r.width*.35?-1:1);
+      };
+      next.onkeydown=event=>{
+        if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+        event.stopPropagation();event.preventDefault();
+        step(event.key==='ArrowLeft'?-1:1);
+      };
+      update();
+      const preload=(href,as)=>{
+        const link=document.createElement('link');
+        link.rel='preload';link.as=as;link.href=href;
+        if(as==='fetch')link.crossOrigin='anonymous';
+        document.head.append(link);
+      };
+      preload('../type/terminal-spool.bin','fetch');
+      preload('./mix.png','image');
+      if(query.get('assortment')!=='six'&&query.get('preset')!=='e0')preload('./polyhedra.png','image');
+    }
+  </script>
   <script type="module">
     if(location.protocol!=='file:')start();
     function start(){
-      import('../print.js').then(({art})=>{
+      const wire=document.querySelector('#wire');
+      function dismiss(){
+        wire.hidden=true;
+        document.querySelector('#frame').inert=false;
+        document.querySelector('aside').inert=false;
+      }
+      if(wire.hidden)import('../print.js').then(({art})=>{
         const p=art(76,18);
         p.print('準備中...',2,1,'#93cf91');
         p.canvas.setAttribute('aria-hidden','true');
@@ -72,7 +129,16 @@
         box.setAttribute('aria-label','準備中');
         box.replaceChildren(p.canvas);
       }).catch(()=>{});
-      import('../desk/app.js').catch(async error=>{
+      import('../desk/app.js').then(async()=>{
+        if(wire.hidden)return;
+        if(new URLSearchParams(location.search).get('wire')!=='1')return dismiss();
+        const {art}=await import('../print.js');
+        const enter=document.querySelector('#enterCover'),label=art(42,18);
+        label.print('進入',21,1,'#b4da8b','terminal',1,4,true);
+        enter.append(label.canvas);enter.hidden=false;
+        enter.onclick=dismiss;
+      }).catch(async error=>{
+        dismiss();
         console.error(error);
         const box=document.querySelector('#loading');
         box.hidden=false;box.removeAttribute('aria-label');

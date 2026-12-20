@@ -10,8 +10,8 @@ const sounds={
   print:[780,961,698,821,703,926,761,865],end:[934,1275],invalid:[255,131],
   paper:[1250,810,540],cross:[330,242,180],pull:[98,62,104]
 };
-export async function sound(key){
-  if(!await audioEngine.unlock())return;
+export async function sound(key,signal){
+  if(!await audioEngine.unlock()||signal?.aborted)return;
   const ctx=audioEngine.context;
   if(key==='paper'){
     const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*.2),ctx.sampleRate);
@@ -33,6 +33,7 @@ export async function sound(key){
     env.gain.exponentialRampToValueAtTime(hz<300?.17:.037,start+.003);
     env.gain.exponentialRampToValueAtTime(.0001,start+(key==='end'?.18:.051));
     osc.connect(env).connect(audioEngine.master);osc.start(start);osc.stop(start+.21);
+    signal?.addEventListener('abort',()=>osc.stop(),{once:true});
   });
 }
 
@@ -40,7 +41,7 @@ export async function sound(key){
 // matching meshes when the single engine clears its renderer for a new run.
 export function player(ledger,notify){
   let engine;
-  async function run(s,review=false){
+  async function run(s,review=false,canSkip=false){
     const choice=s.station==='choice';
     const setup=ledger.setup(s.station);
     const events=review?s.events:[];
@@ -107,6 +108,23 @@ export function player(ledger,notify){
       s.feed=0;s.filing=0;
     }
     s.frame=null;s.take=null;s.ticket=null;s.index=null;s.raw=null;s.label='';s.batch=0;
+    // There is exactly one route to file(). Abort only presentation delays
+    // after ALL physical attempts (including rejects) or the drum have ended.
+    const finish=canSkip?new AbortController():null;
+    const skipped=()=>finish?.signal.aborted;
+    function pause(ms){
+      if(!finish)return wait(ms);
+      if(skipped())return;
+      return new Promise(resolve=>{
+        const timer=setTimeout(done,ms);
+        function done(){
+          clearTimeout(timer);
+          finish.signal.removeEventListener('abort',done);
+          resolve();
+        }
+        finish.signal.addEventListener('abort',done);
+      });
+    }
     let outcome;
     if(choice){
       if(!review)outcome=await drawChoice(ledger.plan,{roll,reject,spin});
@@ -120,14 +138,19 @@ export function player(ledger,notify){
       }
       s.index=outcome.mappedIndex;
       s.label=nameAt(setup,s.index);
-      change('number');await wait(390);change('name');await wait(390);
     }else{
       s.roll=await roll();
       outcome=diceOutcome(s.roll);
-      for(let i=0;i<s.roll.dice.length;i+=5){
-        s.batch=Math.floor(i/5);change('individual');await wait(650);
+    }
+    if(finish)s.finishNow=()=>finish.abort();
+    if(choice){
+      change('number');await pause(390);
+      if(!skipped()){change('name');await pause(390);}
+    }else{
+      for(let i=0;i<s.roll.dice.length&&!skipped();i+=5){
+        s.batch=Math.floor(i/5);change('individual');await pause(650);
       }
-      change('sum');await wait(410);
+      if(!skipped()){change('sum');await pause(410);}
     }
     // On crowded throws even a second layer can pierce the paper path.
     // Retract only the display copies. Keep the last measured frame intact.
@@ -135,20 +158,25 @@ export function player(ledger,notify){
       const {ms,poses}=s.frame;
       if(!reduced.matches){
         for(const depth of [.32,1.12,2.44,4]){
+          if(skipped())break;
           s.frame={ms,poses:poses.map(({id,body})=>{
             const {x,y,z}=body.position;
             return {id,body:{quaternion:body.quaternion,position:{x,y:y-depth,z}}};
           })};
-          await wait(55);
+          await pause(55);
         }
       }
       s.frame={ms,poses:[]};
     }
     s.ticket=review?previous:ledger.prepare(setup,outcome);
-    change('printing');sound('print');
-    for(let i=1;i<=12;i++){
-      await wait(reduced.matches?18:83);s.feed=i/12;
+    if(!skipped()){
+      change('printing');sound('print',finish?.signal);
+      for(let i=1;i<=12&&!skipped();i++){
+        await pause(reduced.matches?18:83);s.feed=i/12;
+      }
     }
+    s.finishNow=null;
+    s.feed=1;
     if(!review)ledger.file(s.ticket);
     s.events=events;
     change('result');sound('end');

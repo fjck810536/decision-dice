@@ -13,7 +13,7 @@
 - 上輪比較在[走近決策機 2.6](docs/home.md)。用 `npm run home` 或 `npm run home:phone`。作者暫定換機 H3 69°、存根 H2 90°，沿用 L3、亮度 115%、厚度 100%。首頁遠景、字標和進場待試玩。遠近共用同一桌、狀態與存根，點機器只推鏡。跑 `npm run test:lab -- home.spec.js` 和完整回歸。保留 2.5 與原產品。
 - 前版保留[遊戲封面 2.7](docs/cover.md)，用 `npm run cover` 或 `npm run cover:phone`。A 舊街機、B 打烊以後、C 決策作業待試玩。遠景預設全熄燈，坐定才恢復 2.6 的調校。標題骨架在 art-source/cover/，先讀製版說明。用 `npm run test:lab -- cover.spec.js` 和完整回歸檢查。
 - 前版在[A × C 封面 2.8](docs/mix.md)，用 `npm run cover -- --mix` 或 `npm run cover:phone -- --mix`。D0 是作者 2.7 的遠景調校。D1–D3 保留 A 的三行與 C 的送料節拍，字形、配色、光線、入口綠字待定。封面 D2 鑄字與坐姿 D2 液晶分開。背景骰只做展示，不載入物理。製版用 `node art-source/cover/build.mjs --mix`，保留舊字版。跑 `npm run test:lab -- mix.spec.js cover.spec.js` 和完整回歸。
-- 最新實驗在[映像管封面 2.9](docs/finish.md)，用 `npm run cover -- --finish` 或 `npm run cover:phone -- --finish`。E0 必須與 2.8 作者 D2 網址定格一致。E1 暫用 G4、固定雙區、七種骰和 T1。E 系列啟用原尺寸液晶、跟手換機與投影拉桿。保留其餘版本的操作。背景用 `node art-source/cover/reel.mjs` 讀取定案骰面。跑 `npm run test:lab -- finish.spec.js` 和完整回歸。
+- 最新實驗在[映像管封面 2.9](docs/finish.md)，用 `npm run cover -- --finish` 或 `npm run cover:phone -- --finish`。E0 必須與 2.8 作者 D2 網址定格一致。作者選 E2 陰極射線，入口 32px。原字厚度 0，2px 和 4px 待比較。E 系列啟用原尺寸液晶、跟手換機與投影拉桿。保留其餘版本的操作。背景用 `node art-source/cover/reel.mjs` 讀取定案骰面。線稿三格用 `node art-source/cover/wire.mjs` 由背景幾何產生，載入完成即進場。進骰子模式才備妥物理。只在結果確定後提供「看結果」。跑 `npm run test:lab -- finish.spec.js cathode.spec.js` 和完整回歸。
 
 ## 從這裡繼續
 

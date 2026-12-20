@@ -21,7 +21,7 @@ export const palettes={
 export function options(p){
   if(finishes[p.preset]){
     const axis=Object.hasOwn(treatments,p.axis)?p.axis:'entry';
-    return Object.entries(treatments[axis]).map(([id,label])=>({label,...treatment(axis,id)}));
+    return Object.entries(treatments[axis]).map(([id,label])=>({label,...treatment(axis,id,p)}));
   }
   if(!mixes[p.preset])return ['a','b','c'].map((id,i)=>({
     label:['A　舊街機','B　打烊以後','C　決策作業'][i],preset:id,title:id,field:id
@@ -40,7 +40,7 @@ export function options(p){
 // on top of a common, independently adjustable finish.
 export const letters={
   g4:{size:36,hue:151,rest:64,hot:96,halo:5},
-  g5:{size:32,hue:92,rest:59,hot:100,halo:10},
+  g5:{size:32,hue:92,rest:59,hot:100,halo:10,depth:0},
   g6:{size:40,hue:139,rest:67,hot:99,halo:6}
 };
 export const letterNames={g4:'G4 青磷',g5:'G5 陰極射線',g6:'G6 厚字'};
@@ -51,10 +51,12 @@ export const screens={
 };
 export const treatments={
   entry:letterNames,
+  depth:{0:'陰極 · 原字',2:'陰極 · 薄鑄',4:'陰極 · 厚鑄'},
   assortment:{six:'純 D6',mixed:'七種混合',shadow:'混合剪影'},
   tube:{t0:'T0 無效果',t1:'T1 深黑映像管',t2:'T2 老玻璃'}
 };
-export function treatment(key,value){
+export function treatment(key,value,p){
+  if(key==='depth')return {entry:'g5',...(p.entry==='g5'?{}:letters.g5),depth:Number(value)};
   const changes=key==='entry'?letters[value]:key==='tube'?screens[value]:null;
   return {[key]:value,...changes};
 }

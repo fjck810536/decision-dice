@@ -75,8 +75,10 @@ export class Take {
   }
 }
 
+export const loadEngine=()=>import('../src/dice/engine.js');
+
 export async function createTake(stage) {
-  const {DiceEngine}=await import('../src/dice/engine.js');
+  const {DiceEngine}=await loadEngine();
   const canvas=document.createElement('canvas');
   const engine=new DiceEngine({canvas,stage,rendererOptions:{internalWidth:360}});
   return new Take(engine);

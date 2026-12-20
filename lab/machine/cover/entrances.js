@@ -46,9 +46,10 @@ export function entrance(ctx,key,i,on,x,y){
 export function phosphor(ctx,p,i,x,y,level,down,focus){
   const {entry,size,hue,rest,hot,halo}=p;
   const thick=entry==='g6',lime=entry==='g5';
+  const depth=lime?p.depth:thick?4:0;
   const gap=lime?8:thick?5:6;
   const w=size*2+gap;
-  const height=down?2:-Math.round(level*(thick?4:1));
+  const height=down?2:-Math.round(level*Math.max(1,depth));
   const value=(rest+(hot-rest)*level)/100;
   const lum=level*(lime ? .52 : .72)+(down ? .13 : 0);
   const saturation=lime ? .36+.48*level : thick ? .72 : .65;
@@ -60,7 +61,7 @@ export function phosphor(ctx,p,i,x,y,level,down,focus){
   });
   const face='rgb('+pure.join(',')+')';
   const pad=18;
-  const key=[entry,size,hue,rest,hot,halo,i,Math.round(level*32),down].join('/');
+  const key=[entry,size,hue,rest,hot,halo,depth,i,Math.round(level*32),down].join('/');
   if(!cache.has(key)){
     const out=sheet(w+pad*2,size+pad*2);
     const word=i?'選擇':'擲骰';
@@ -77,9 +78,15 @@ export function phosphor(ctx,p,i,x,y,level,down,focus){
       stroke(face,0,0);
       out.shadowBlur=0;
     }
-    if(thick){
-      for(let d=4;d>0;d--)stroke(d>2?'#092c1d':'#206343',-Math.round(d*.5),d);
+    if(depth){
+      for(let d=depth;d>0;d--){
+        const wall=lime?'hsl('+hue+',35%,'+Math.round(11+12*(1-d/depth)+level*6)+'%)':d>2?'#092c1d':'#206343';
+        stroke(wall,-Math.round(d*.5),d);
+      }
     }
+    // A single extra column at casting weight. The open counters in 擲
+    // have only two columns of daylight at the original 32px size.
+    if(lime&&depth>=3&&size>=32)stroke(face,1,0);
     stroke(face,0,0);
     if(cache.size>290)cache.clear();
     cache.set(key,out.canvas);
