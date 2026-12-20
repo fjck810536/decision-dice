@@ -26,3 +26,14 @@
 - 印字用 lx、bill、label、rustle。拉桿與鼓輪用 arm、olympia、reel、rustle。按鍵、旋鈕及撥桿用 press、mini、switch、dial、arm、rustle。機殼撞擊與回彈共用 press、arm、reel、dial、mini、switch。連續操作試聽包含多組機件。
 - old 為 2.9.1 遊戲取樣版，含 [Kenney](https://kenney.nl/) 的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 音效，另附 legacy-credits.md。其他遊戲錄音僅供外部研究，未取樣。
 - 來源對照在 sources.json，取樣時間及原始預覽檔校驗值在 cuts.json。各次接觸的裁切、濾波及位置參見 lab/sound/near/score.js。響度報告採 48 kHz、100 ms K 加權有效窗，單位為相對數位滿刻度的 dB。短音比較不宣稱為整段節目 LUFS。
+
+## 第三輪新增錄音
+
+以下錄音來自 Freesound，均為 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。使用單聲道節錄、重新取樣、濾波與分層混音，原始時間碼見 `contacts.js`。
+
+- push · [Push button](https://freesound.org/people/xkeril/sounds/613919/) · xkeril
+- toggle · [Push Toggle Switch 1](https://freesound.org/people/cookies%2Bpolicy/sounds/556630/) · cookies+policy
+- radial · [Radial knob clicks turning dial](https://freesound.org/people/el_boss/sounds/643563/) · el_boss
+- leaf · [Page Turn (1)](https://freesound.org/people/OwlStorm/sounds/151220/) · OwlStorm
+- pad · [Paper Sketchbook Page Flips 1](https://freesound.org/people/OwlStorm/sounds/320148/) · OwlStorm
+- book · [Book - Open, close, flipping pages](https://freesound.org/people/Vrymaa/sounds/734547/) · Vrymaa

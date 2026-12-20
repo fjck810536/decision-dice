@@ -1,14 +1,20 @@
-import {layers,parts as first,roundTwo,secondDefaults,checked,references} from './score.js';
+import {layers,parts as first,roundTwo,roundThree,secondDefaults,checked,references} from './score.js';
+import {families} from './contacts.js';
 import recordings from './sources.json';
 import {bank} from './rig.js';
 import {compare,render} from './compare.js';
 import {schematic,scope,heading} from './display.js';
 
 const $=s=>document.querySelector(s);
-const second=new URLSearchParams(location.search).get('round')==='2';
-const parts=second?roundTwo:first,names=Object.keys(parts);
+const requested=new URLSearchParams(location.search).get('round');
+const second=requested==='2',third=requested==='3',round=third?3:second?2:1;
+const suite={title:'整套',ref:'push',versions:{'set-1':'厚殼','set-2':'脆響','set-3':'柔觸'}};
+const parts=third?{set:suite,...roundThree}:second?roundTwo:first,names=Object.keys(parts);
+const channels=Object.keys(roundThree);
+const sourceChannel={press:'big',push:'small',mini:'small',radial:'dial',dial:'dial',toggle:'slide',
+  switch:'slide',leaf:'paper',pad:'paper',book:'paper',rustle:'paper'};
 const mechanism=key=>key==='choicePrint'?'print':key;
-const sources=recordings.filter(s=>second?['lxFeed','arm','armClean','olympia','reel','rustle'].includes(s.id):!s.recording);
+const sources=recordings.filter(s=>third?Object.hasOwn(sourceChannel,s.id):second?['lxFeed','arm','armClean','olympia','reel','rustle'].includes(s.id):!s.recording);
 const status=message=>$('#status').textContent=message;
 const button=(label,fn)=>{
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;
@@ -16,22 +22,36 @@ const button=(label,fn)=>{
 const selected=(el,value)=>el.setAttribute('aria-pressed',String(value));
 const letter=i=>String.fromCharCode(65+i);
 const sourceFor=id=>sources.find(s=>s.id===id.slice(1));
-const storage='decision-dice:near:'+(second?2:1);
+const storage='decision-dice:near:'+round;
 let saved;
 try{saved=JSON.parse(localStorage.getItem(storage));}catch{}
 const history=Array.isArray(saved?.history)?saved.history:[];
 // v1 had a single preview printer. Preserve votes and faders, but start both
 // stations at the approved settings before persisting independent edits.
-const selection=checked(second&&saved?.version!==2?undefined:saved?.selected,parts);
+// One shuffle for all five channels. The letter survives a reload and a
+// trip to the live desk. Only the explicit shuffle button changes the key.
+const indices=[0,1,2];
+let key=third&&Array.isArray(saved?.key)&&saved.key.length===3&&indices.every(i=>saved.key.includes(i))
+  ?saved.key:shuffle(indices);
+const initial=third&&!saved?.selected?families[key[0]]:saved?.selected;
+const selection=checked(second&&saved?.version!==2?undefined:initial,third?roundThree:parts);
+const pickFor=(channel,i)=>channel==='set'?'set-'+(i+1):families[i][channel];
+const currentLetter=channel=>key.findIndex(i=>channel==='set'?
+  channels.every(k=>selection[k]===families[i][k]):selection[channel]===families[i][channel]);
+function applyTake(i){
+  if(part==='set')Object.assign(selection,families[key[i]]);
+  else selection[part]=order[i].id;
+  persist();send();
+}
 const gains=layers.map((_,i)=>Number.isFinite(saved?.gains?.[i])?Math.max(0,Math.min(1.5,saved.gains[i])):1);
-function snapshot(){return JSON.stringify({version:second?2:1,round:second?2:1,selected:selection,gains,history},null,2);}
-const choiceRun=()=>[selection.arm,selection.reel,selection.choicePrint].join(' → ');
-const itinerary=()=>'擲骰機　'+selection.print+'　／　選擇機　'+choiceRun();
+function snapshot(){return JSON.stringify({version:round,round,key:third?key:undefined,selected:selection,gains,history},null,2);}
+const choiceRun=()=>third?channels.map(k=>selection[k]).join(' · '):[selection.arm,selection.reel,selection.choicePrint].join(' → ');
+const itinerary=()=>third?choiceRun():'擲骰機　'+selection.print+'　／　選擇機　'+choiceRun();
 function persist(){
   $('#count').textContent=String(history.length).padStart(2,'0');
-  if(second){
-    $('#setlist').textContent=itinerary();
-    $('#approved').hidden=names.every(key=>selection[key]===secondDefaults[key]);
+  if(second||third){
+    $('#setlist').textContent=third&&blind()?channels.map(k=>parts[k].title+' '+letter(currentLetter(k))).join(' · '):itinerary();
+    $('#approved').hidden=third||names.every(key=>selection[key]===secondDefaults[key]);
     const recorded=history[0]?.set&&history[0].name===itinerary()&&history[0].gains.every((n,i)=>n===gains[i]);
     $('#remember').disabled=!!recorded;
     $('#remember').textContent=recorded?'已記下這組':'記下這組';
@@ -50,13 +70,13 @@ function shuffle(items){
   }
   return a;
 }
-let part='print',mode='blind',sealed=true,order=[],current=-1,solo=-1,loop=false,playing,ctx;
+let part=third?'set':'print',mode='blind',sealed=true,order=[],current=-1,solo=-1,loop=false,playing,ctx;
 let generation=0,playId=0,ref='lx',tape;
 const cache=new Map(),stems=new Map(),heard=new Set();
-const blind=()=>mode==='blind'&&sealed;
+const blind=()=>mode==='blind'&&sealed||third&&mode==='live';
 const frame=()=>$('#live iframe');
 function send(){
-  frame()?.contentWindow.postMessage({type:'near-config',round:second?2:1,selected:selection,
+  frame()?.contentWindow.postMessage({type:'near-config',round,selected:selection,
     levels:gains.map((g,i)=>solo<0||solo===i?g:0),paused:mode!=='live'||document.hidden},location.origin);
 }
 window.addEventListener('message',e=>{
@@ -74,13 +94,13 @@ function fail(e){
   console.error(e);halt();status('無法播放，請確認聲音權限與連線後重新載入。');
 }
 function group(id){
-  if(!cache.has(id))cache.set(id,compare(tape,id,second));
+  if(!cache.has(id))cache.set(id,compare(tape,id,second,third));
   return cache.get(id);
 }
 function focus(){
   const item=order[current];
   $('#title').textContent=mode==='study'?sourceFor(item.id).title:parts[part].title;
-  $('#sub').textContent=mode==='study'?'FIELD RECORDING':blind()?current<0?'請點選下方聲帶':'聲帶　'+letter(current):item?tag(item.id):'';
+  $('#sub').textContent=mode==='study'?'FIELD RECORDING':blind()?current<0?mode==='live'?'已混搭':'請點選下方聲帶':'聲帶　'+letter(current):item?tag(item.id):'';
   $('#serial').textContent='CH '+String(names.indexOf(part)+1).padStart(2,'0')+'　/　'+(blind()?'BLIND':'MONITOR');
   $('#repeat').disabled=!item;
   $('#vote').disabled=!item||!heard.has(current);
@@ -94,18 +114,16 @@ function animate(token,t,item){
 }
 async function listen(i,chain=false){
   if(!order[i])return;
-  halt();current=i;
+  halt();if(!chain)current=i;
   let item=order[i];
   const token=playId;
-  if(mode==='mix'||mode==='live'){
-    selection[part]=item.id;persist();send();
-  }
+  if(!chain&&(mode==='mix'||mode==='live'||third&&mode==='blind'))applyTake(i);
   focus();
-  if(mode==='live'){status('已套用至機台，請操作對應零件。');return;}
+  if(mode==='live'){status('已套用'+parts[part].title+'，請操作對應零件。');return;}
   ctx??=new AudioContext();
   if(ctx.state!=='running')await ctx.resume();
   if(token!==playId)return;
-  const sequence=chain?{...selection}:null;
+  const sequence=chain?{...selection}:part==='set'&&mode==='mix'?families[key[i]]:null;
   if(chain){
     item=await render(tape,'chain',choiceRun(),-1,sequence);
     if(token!==playId)return;
@@ -113,16 +131,16 @@ async function listen(i,chain=false){
   }
   let buffers=[item.buffer];
   if(mode==='mix'){
-    const key=chain?item.id:part+item.id;
-    if(!stems.has(key)){
+    const cacheKey=chain?item.id:part+item.id;
+    if(!stems.has(cacheKey)){
       const kind=mechanism(part);
-      stems.set(key,(async()=>{
+      stems.set(cacheKey,(async()=>{
         const out=[];
         for(let n=0;n<4;n++)out.push((await render(tape,kind,item.id,n,sequence)).buffer);
         return out;
       })());
     }
-    buffers=await stems.get(key);
+    buffers=await stems.get(cacheKey);
     if(token!==playId)return;
   }
   const bus=ctx.createGain();bus.gain.value=.68*item.trim;bus.connect(ctx.destination);
@@ -141,7 +159,7 @@ async function listen(i,chain=false){
   }};
   heard.add(current);focus();$('#lamp').textContent='●　PLAY';
   if(chain){
-    $('#title').textContent='連聽選擇機';
+    $('#title').textContent=third?'連聽目前組合':'連聽選擇機';
     $('#sub').textContent=choiceRun();
   }
   channels[0].node.onended=()=>{
@@ -150,7 +168,7 @@ async function listen(i,chain=false){
     playing=null;
     if(chain)focus();
     $('#lamp').textContent='●　STANDBY';
-    if(loop)setTimeout(()=>{if(token===playId&&loop)listen(current,chain).catch(fail);},320);
+    if(loop)setTimeout(()=>{if(token===playId&&loop)listen(i,chain).catch(fail);},320);
   };
   animate(token,t,item);
 }
@@ -160,10 +178,10 @@ function choices(){
   order.forEach(({id},i)=>{
     const btn=button('',()=>listen(i).catch(fail));
     const head=document.createElement('span');head.className='letter';
-    head.textContent=mode==='blind'?letter(i):id;
+    head.textContent=mode==='blind'||third?letter(i):id;
     btn.append(head);
     if(!blind()){
-      const desc=document.createElement('span');desc.textContent=tag(id);btn.append(desc);
+      const desc=document.createElement('span');desc.textContent=(third&&part!=='set'?id+' ':'')+tag(id);btn.append(desc);
     }
     $('#choices').append(btn);
   });
@@ -173,8 +191,10 @@ function reveal(){
   if(!blind()||!heard.has(current))return;
   halt();sealed=false;
   const pick=order[current].id;
-  history.unshift({date:new Date().toISOString(),part,pick,name:tag(pick),order:order.map(o=>o.id)});
-  if(Object.hasOwn(parts[part].versions,pick))selection[part]=pick;
+  const set=part==='set'?{...selection}:undefined;
+  history.unshift({date:new Date().toISOString(),part,pick,name:set?itinerary():tag(pick),
+    order:order.map(o=>o.id),set,gains:set?[...gains]:undefined});
+  if(!set&&Object.hasOwn(parts[part].versions,pick))selection[part]=pick;
   $('#prompt').textContent='你選了 '+letter(current)+' ／ '+tag(pick);
   $('#vote').hidden=true;
   document.body.classList.remove('sealed');choices();persist();
@@ -211,17 +231,18 @@ async function show(next,channel=part){
   $('#title').textContent=parts[part].title;
   $('#sub').textContent='準備錄音帶…';
   $('#prompt').textContent={
-    blind:'點字母試聽同一個機件，選出最有實感的一段。',
+    blind:third?(part==='set'?'整套連聽　大鍵 → 小鍵 → 旋鈕 → 撥桿 → 翻紙':
+      part==='paper'?'聽三個動作　抽出 → 翻頁 → 收回':'點字母試聽，切到實際操作可沿用同一組。'):'點字母試聽同一個機件，選出最有實感的一段。',
     study:'原始錄音節選',
     mix:second?'兩台分開選送紙聲，連聽只播選擇機。':'點選版本試聽，調整四層聲音。',
-    live:'選擇音色後，直接在機台操作。'
+    live:third?'選「整套」切換五種聲音，選機件可單獨混搭。':'選擇音色後，直接在機台操作。'
   }[mode];
   status('');schematic($('#diagram'),mechanism(part));
   refreshLevels();
   if(isLive&&!frame()){
     const f=document.createElement('iframe');
     f.title='雙機實際操作';f.allow='autoplay';
-    f.src='../../machine/cover/?preset=e2&depth=4&audio=near'+(second?'&round=2':'');
+    f.src='../../machine/cover/?preset=e2&depth=4&audio=near'+(round>1?'&round='+round:'');
     $('#live').append(f);
   }
   if(study){
@@ -244,7 +265,15 @@ async function show(next,channel=part){
   $('#repeat').textContent='↺　重播';
   const data=await group(mechanism(part));
   if(gen!==generation)return;
-  if(blind()){
+  if(third){
+    order=key.map(i=>data.find(t=>t.id===pickFor(part,i)));
+    current=mode==='blind'?-1:currentLetter(part);
+    $('#chain').disabled=false;
+    persist();
+    status(isLive?'可左右換機。開啟存根夾，就能試翻紙與收回。':
+      blind()?'三組已平衡音量。字母與實操相同，選好揭曉才記一票。':
+      '可單聽各層，也可以連聽目前混搭的五個機件。');
+  }else if(blind()){
     order=shuffle(data);
     status(second?'已平衡音量。選好揭曉才會記錄這一票。':'已平衡音量。含真機、舊版與新設計，選好才揭曉。');
   }else{
@@ -260,14 +289,22 @@ function switchTo(mode,id=part){
   show(mode,id).catch(fail);
 }
 function initialise(){
-  if(second){
+  if(second||third){
     document.body.classList.add('second');
     document.title='機械近聽室 ｜ 送紙與拉桿';
     $('.brand small').textContent='DECISION DICE　/　03.1';
     $('#round').href='./';$('#round').textContent='回到第一輪 →';
     $('#runline').hidden=false;
     $('#log p').textContent='第二輪的盲聽投票與手動記下的組合。試聽和切換不投票。紀錄只存於這個瀏覽器。';
-    $('#chain').onclick=()=>listen(current,true).catch(fail);
+    if(third){
+      document.body.classList.add('third');
+      document.title='機械近聽室 ｜ 按鍵、旋鈕、撥桿與紙張';
+      $('.brand small').textContent='DECISION DICE　/　03.2';
+      $('#third').href='?round=2';$('#third').textContent='第二輪　送紙與拉桿 →';
+      $('#chain').textContent='▶　連聽目前組合';
+      $('#log p').textContent='第三輪的揭曉與整組偏好。字母只在這台裝置有效，記錄會保存實際音色編號。';
+    }
+    $('#chain').onclick=()=>listen(Math.max(0,current),true).catch(fail);
     $('#approved').onclick=()=>{
       Object.assign(selection,secondDefaults);
       persist();
@@ -290,14 +327,14 @@ function initialise(){
   for(const row of sources)$('#source').append(new Option(row.title,row.id));
   $('#source').onchange=e=>{
     ref=e.target.value;
-    const family={label:'print',bill:'print',zebra:'print',rustle:'print',reel:'reel',arm:'arm'};
+    const family=third?sourceChannel:{label:'print',bill:'print',zebra:'print',rustle:'print',reel:'reel',arm:'arm'};
     show('study',family[ref]||names.find(n=>parts[n].ref===ref)||part).catch(fail);
   };
   layers.forEach((name,i)=>{
     const row=document.createElement('div');row.className='fader';
     const b=button(name,()=>{
       solo=i===solo?-1:i;refreshLevels();
-      if(!playing&&mode==='mix')listen(current).catch(fail);
+      if(!playing&&mode==='mix')listen(Math.max(0,current),current<0).catch(fail);
     });
     const input=document.createElement('input');
     input.type='range';input.min=0;input.max=150;input.step=1;
@@ -306,7 +343,14 @@ function initialise(){
     row.append(b,input,document.createElement('output'));$('#faders').append(row);
   });
   $('#flat').onclick=()=>{solo=-1;gains.fill(1);refreshLevels();persist();};
-  $('#shuffle').onclick=()=>switchTo('blind');
+  $('#shuffle').onclick=()=>{
+    if(third){
+      const next=shuffle(indices);
+      if(next.every((i,n)=>i===key[n]))next.push(next.shift());
+      key=next;
+    }
+    switchTo('blind');
+  };
   $('#vote').onclick=reveal;
   $('#repeat').onclick=()=>listen(current).catch(fail);
   $('#stop').onclick=halt;
@@ -325,7 +369,7 @@ function initialise(){
   $('#close').onclick=()=>$('#log').close();
   $('#export').onclick=()=>{
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));link.download=second?'decision-dice-near-2.json':'decision-dice-near.json';
+    link.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));link.download=third?'decision-dice-near-3.json':second?'decision-dice-near-2.json':'decision-dice-near.json';
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();send();});
@@ -334,6 +378,6 @@ function initialise(){
 }
 heading($('h1')).catch(console.warn);
 try{
-  tape=await bank(new OfflineAudioContext(2,128,48000),true);
+  tape=await bank(new OfflineAudioContext(2,128,48000),!third);
   initialise();
 }catch(e){fail(e);}

@@ -219,3 +219,115 @@ test('單獨試玩定案音色，縮短演出時仍按機台分流',async({page}
   expect(sounds.find(e=>e.action==='lock').id).toBe('R3');
   expect(sounds.find(e=>e.action==='spin').id).toBe('R1');
 });
+const thirdState=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('decision-dice:near:3')));
+test('第三輪盲聽與混搭沿用同一套代號，重整保留，洗牌不投票',async({page},info)=>{
+  const before=await store(page);
+  await page.locator('#third').tap();
+  const choices=page.locator('#choices button'),parts=page.locator('#parts button');
+  await expect(choices).toHaveText(['A','B','C']);
+  await expect(page.locator('#title')).toHaveText('整套');
+  for(const [width,height] of [[320,568],[390,844],[1024,820]]){
+    await page.setViewportSize({width,height});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+    expect((await parts.last().boundingBox()).width).toBeGreaterThanOrEqual(44);
+    await shot(page,info,'third'+width);
+  }
+  await choices.nth(1).tap();
+  await expect(page.locator('#lamp')).toContainText('PLAY');
+  const {key,selected}=await thirdState(page);
+  expect(selected).toMatchObject({print:'P4',choicePrint:'P5',arm:'R3',reel:'R1'});
+  for(const id of ['big','small','dial','slide','paper'])expect(selected[id][1]).toBe(String(key[1]+3));
+  for(let i=1;i<=5;i++){
+    await parts.nth(i).tap();
+    await expect(choices).toHaveText(['A','B','C']);
+    await choices.first().tap();
+    await expect(page.locator('#vote')).toBeEnabled();
+  }
+  await page.locator('#vote').tap();
+  const state=await thirdState(page);
+  expect(state.history).toHaveLength(1);
+  expect(state.history[0].pick).toEqual('F'+(key[0]+3));
+  await mode(page,'mix');
+  await expect(choices.first()).toContainText(state.selected.paper);
+  await page.locator('#faders button').nth(1).tap();
+  await expect(page.locator('#lamp')).toContainText('PLAY');
+  await parts.first().tap();
+  await choices.last().tap();
+  await expect(page.locator('#lamp')).toContainText('PLAY');
+  await parts.last().tap();
+  await choices.first().tap();
+  await parts.first().tap();
+  await expect(page.locator('#choices [aria-pressed=true]')).toHaveCount(0);
+  await page.locator('#chain').tap();
+  await expect(page.locator('#title')).toHaveText('連聽目前組合');
+  await page.locator('#remember').tap();
+  const mixed=await thirdState(page);
+  expect(mixed.history[0].set.paper).toEqual(state.selected.paper);
+  expect(mixed.history[0].set.big).not.toEqual(state.selected.big);
+  await mode(page,'study');
+  await page.locator('#source').selectOption('pad');
+  await expect(page.locator('#title')).toContainText('厚紙');
+  await page.locator('#repeat').tap();
+  await expect(page.locator('#lamp')).toContainText('PLAY');
+  await page.reload();await expect(choices).toHaveText(['A','B','C']);
+  expect(await thirdState(page)).toEqual(mixed);
+  await page.locator('#shuffle').tap();
+  await expect(choices).toHaveCount(3);
+  expect((await thirdState(page)).key).not.toEqual(key);
+  expect((await thirdState(page)).history).toHaveLength(2);
+  expect(await store(page)).toEqual(before);
+  await page.locator('#memory').tap();
+  const file=page.waitForEvent('download');
+  await page.locator('#export').tap();
+  expect((await file).suggestedFilename()).toContain('near-3.json');
+});
+
+test('第三輪實操保留雙機送紙與拉桿，紙張跟隨抽出、翻閱、收回與歸檔',async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(start+'?round=3');
+  const choices=page.locator('#choices button');
+  await choices.last().tap();
+  const {selected}=await thirdState(page);
+  await mode(page,'live');
+  await expect(choices).toHaveText(['A','B','C']);
+  await expect(choices.last()).toHaveAttribute('aria-pressed','true');
+  const f=page.frameLocator('#live iframe'),shop=f.locator('#shop');
+  const tap=id=>f.locator('figure:visible [data-control='+id+']').tap();
+  const station=id=>expect(shop).toHaveAttribute('data-stop',id);
+  const events=()=>shop.evaluate(()=>window.events);
+  const back=async()=>{
+    await f.locator('.reader .return').tap();
+    await expect(f.locator('.reader')).toBeHidden();
+  };
+  await station('home');
+  await shop.evaluate(()=>{window.events=[];window.addEventListener('mechanism',e=>window.events.push(e.detail));});
+  await f.locator('[data-enter=choice]').tap();await station('choice');
+  await tap('list');await back();
+  await tap('fire');await expect(shop).toHaveAttribute('data-history','1');
+  await tap('paper');await back();
+  await page.locator('#parts button').last().tap();
+  await choices.first().tap();
+  const other=(await thirdState(page)).selected;
+  expect(other.paper).not.toBe(selected.paper);
+  expect(other.big).toBe(selected.big);
+  await shot(page,info,'third-live');
+  await tap('fire');await expect(shop).toHaveAttribute('data-history','2');
+  await f.locator('#files').tap();
+  for(const [name,number] of [['較舊','02'],['較新','01']]){
+    await f.getByRole('button',{name}).tap();
+    await expect(f.locator('.folio')).toContainText(number+' / 02');
+  }
+  await back();
+  const leaves=(await events()).filter(e=>e.part==='paper');
+  expect(leaves.map(e=>e.action)).toEqual(['open','close','sheet','return','file','open','older','newer','close']);
+  expect(leaves.map(e=>e.id)).toEqual([...Array(4).fill(selected.paper),...Array(5).fill(other.paper)]);
+  await f.locator('#cross').tap();await station('dice');
+  for(const id of ['dial','add','mode','mode','fire'])await tap(id);
+  await expect(shop).toHaveAttribute('data-history','3',{timeout:30000});
+  const list=await events();
+  for(const k of ['dial','small','slide','big'])expect(list.some(e=>e.id===selected[k])).toBeTruthy();
+  expect(list.filter(e=>e.action==='feed').map(e=>e.id)).toEqual(['P5','P5','P4']);
+  expect(list.find(e=>e.action==='lock').id).toBe('R3');
+  expect(list.find(e=>e.action==='spin').id).toBe('R1');
+  expect((await thirdState(page)).history).toHaveLength(0);
+});

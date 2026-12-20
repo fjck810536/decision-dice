@@ -1,5 +1,6 @@
 import {scheduleSample} from '../foley.js';
-import {strike,parts,references,roundTwo,voiced,printFor} from './score.js';
+import {strike,parts,references,roundTwo,roundThree,voiced,printFor} from './score.js';
+import {families} from './contacts.js';
 import {rack} from './rig.js';
 
 const oldFlows={
@@ -19,6 +20,7 @@ export function perform(rig,part,id,t=0){
       cue('down');cue('up',275);break;
     case 'dial':cue('step');cue('step',262,1);cue('step',351,2);cue('step',437);break;
     case 'slide':cue('on');cue('off',530,1);break;
+    case 'paper':cue('open');cue('older',462,1);cue('close',943,2);break;
     case 'print':cue('feed');break;
   }
 }
@@ -65,7 +67,7 @@ export function measure(buffer){
 }
 export async function render(recordings,part,id,solo=-1,chain=null){
   const ref=id.startsWith('@')?id.slice(1):null;
-  const duration=chain?3.18:ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
+  const duration=chain?.paper?5.2:chain?3.18:ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
   const ctx=new OfflineAudioContext(2,Math.ceil(48000*duration),48000);
   const rig=rack(ctx,recordings,ctx.destination);
   if(ref){
@@ -76,7 +78,9 @@ export async function render(recordings,part,id,solo=-1,chain=null){
     if(solo>=0)rig.channels.forEach((g,i)=>g.gain.value=Number(i===solo));
     if(chain){
       // Mirror the 145+55 ms pull, 920 ms spin and two 390 ms readouts.
-      for(const [key,t] of [['arm',0],['reel',.2],['print',1.9]]){
+      const run=chain.paper?[['big',0],['small',.73],['dial',1.4],['slide',2.34],['paper',3.55]]:
+        [['arm',0],['reel',.2],['print',1.9]];
+      for(const [key,t] of run){
         const voice=key==='print'?printFor(chain,'choice'):chain[key];
         perform(voiced(rig,voice),key,voice,t);
       }
@@ -85,15 +89,20 @@ export async function render(recordings,part,id,solo=-1,chain=null){
   const buffer=await ctx.startRendering();
   return {id,buffer,...measure(buffer)};
 }
-export async function compare(recordings,part,second=false){
+export async function compare(recordings,part,second=false,third=false){
   // Retain the original headroom even though only two choices are displayed.
   if(second&&part==='reel')return (await compare(recordings,part))
     .filter(item=>Object.hasOwn(parts.reel.versions,item.id));
-  const choices=(second?roundTwo:parts)[part],list=[];
-  const refs=second?{print:['@lxFeed'],arm:['@arm']}[part]:
+  const suite=third&&part==='set';
+  const choices=(third?roundThree:second?roundTwo:parts)[part],list=[];
+  const refs=third?[]:second?{print:['@lxFeed'],arm:['@arm']}[part]:
     ['@'+choices.ref,...(part==='print'?['@bill']:[]),'old'];
-  for(const id of [...refs,...Object.keys(choices.versions)]){
-    list.push(await render(recordings,part,id));
+  if(suite){
+    for(const [i,family] of families.entries())
+      list.push(await render(recordings,part,'set-'+(i+1),-1,family));
+  }else{
+    for(const id of [...refs,...Object.keys(choices.versions)])
+      list.push(await render(recordings,part,id));
   }
   // Lower the entire group if any member would clip. Never normalise the
   // individual stems — their ratios are the subject of the comparison.

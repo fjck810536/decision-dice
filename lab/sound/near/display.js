@@ -17,7 +17,18 @@ export function schematic(canvas,id){
   };
   const plus=(x,y)=>{p.box(x-3,y,7,1,dim);p.box(x,y-3,1,7,dim);};
   for(const x of [4,119])for(const y of [5,81])plus(x,y);
-  if(id==='print'){
+  if(id==='paper'){
+    for(let i=3;i>=0;i--)rect(33+i*4,12+i*3,49,57,i?dim:ink);
+    for(let i=0;i<7;i++)p.box(39+i*6,16,3,2,dim);
+    p.box(42,24,20,5,lit);
+    for(let i=0;i<4;i++)p.box(42,36+i*6,[28,23,17,29][i],2,dim);
+    p.line(70,66,79,57,ink,2);
+  }else if(id==='set'){
+    rect(15,20,94,48,dim);rect(19,16,86,46);
+    p.oval(39,38,12,12,ink,2);p.line(39,38,45,30,lit,2);
+    rect(59,26,34,7,dim);rect(59,39,11,12,ink,dim);rect(77,39,16,12,lit,lit);
+    for(let i=0;i<5;i++)p.box(27+i*7,70,4,2,dim);
+  }else if(id==='print'){
     rect(24,31,77,35,dim);rect(29,27,67,34);
     rect(38,8,49,26,dim);rect(32,31,60,6);
     p.box(76,42,7,3,lit);p.box(85,42,4,3,dim);p.box(36,48,53,6,dim);

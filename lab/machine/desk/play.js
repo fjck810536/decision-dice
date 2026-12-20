@@ -104,7 +104,7 @@ export function player(ledger,notify,mechanics){
 
     const previous=s.ticket;
     if(s.feed){
-      sound('paper');
+      if(!mechanics?.paper('file'))sound('paper');
       if(!reduced.matches){
         for(let step=1;step<=6;step++){s.filing=step/6;await wait(40);}
       }

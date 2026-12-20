@@ -1,11 +1,12 @@
 import {bank,rack} from './rig.js';
-import {defaults,secondDefaults,checked,strike,roundTwo,voiced,printFor} from './score.js';
+import {defaults,secondDefaults,thirdDefaults,checked,strike,roundTwo,roundThree,voiced,printFor} from './score.js';
 
 // Only mounted by the opt-in lab frame. No outcome, pool or random stream
 // travels over this interface. The parent may only change acoustic settings.
 export async function mount(engine){
   const tape=await bank(new OfflineAudioContext(2,128,48000));
-  let chosen=new URLSearchParams(location.search).get('round')==='2'?secondDefaults:defaults;
+  const round=new URLSearchParams(location.search).get('round');
+  let chosen=round==='3'?thirdDefaults:round==='2'?secondDefaults:defaults;
   let levels=[1,1,1,1],rig,muted=false,down,spin=false,loops=[],drag=[];
   const count={};
   let position=0,lastDrag=-1,lastMotion=-1;
@@ -25,7 +26,8 @@ export async function mount(engine){
     if(!bus())return [];
     const key=part==='slide'?part:part+'.'+action+(station?'.'+station:'');
     const id=part==='print'?printFor(chosen,station):chosen[part];
-    const i=count[key]||0,time=engine.context.currentTime+delay;
+    const first=part==='paper'?({older:1,newer:2,close:2,return:2,file:1}[action]??0):0;
+    const i=count[key]??first,time=engine.context.currentTime+delay;
     count[key]=(i+1)%3;
     const handles=strike(voiced(rig,id),part,id,action,time,i,velocity);
     window.dispatchEvent(new CustomEvent('mechanism',{detail:{part,action,id,time}}));
@@ -72,7 +74,7 @@ export async function mount(engine){
     signal?.addEventListener('abort',()=>voices.forEach(h=>h.stop()),{once:true});
   }
   function configure(data){
-    chosen=checked(data.selected,data.round===2?roundTwo:undefined);
+    chosen=checked(data.selected,data.round===3?roundThree:data.round===2?roundTwo:undefined);
     levels=[0,1,2,3].map(i=>Number.isFinite(data.levels?.[i])?Math.max(0,Math.min(1.5,data.levels[i])):1);
     rig?.levels(levels);
     if(muted!==!!data.paused){
@@ -90,6 +92,14 @@ export async function mount(engine){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cut();});
   if(parent!==window)parent.postMessage({type:'near-ready'},location.origin);
   return {press,release,motion,reel,print,cut,
+    paper(action,kind){
+      if(!chosen.paper)return false;
+      void engine.unlock();
+      const single=kind==='ticket';
+      const cue=single&&action==='open'?'sheet':single&&action==='close'?'return':action;
+      fire('paper',cue);
+      return true;
+    },
     lock(){quietDrag();fire('arm','lock');},
     auto(){for(let i=0;i<3;i++)fire('arm','drag',i*.05);},
     back(cancel=false){quietDrag();fire('arm',cancel?'cancel':'release');},

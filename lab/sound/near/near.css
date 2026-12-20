@@ -71,7 +71,7 @@ output{text-align:right;color:var(--green)}
 details a{display:block;padding:10px 0}
 summary{min-height:44px}
 select{display:block;width:100%;margin-top:6px}
-footer{margin-top:20px;border-top:1px solid var(--edge);padding-top:7px;letter-spacing:0}
+footer{flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--edge);padding-top:7px;letter-spacing:0}
 footer a{padding:14px 0;text-decoration:none}
 dialog{width:min(400px,94vw);background:#18231e;border:1px solid #566653;padding:20px;color:inherit}
 dialog::backdrop{background:#000a}
@@ -133,4 +133,19 @@ body.live #panel{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 30
   .sealed #choices button{min-width:44px}
   footer{display:block}
   .brand svg{display:none}
+}
+#third{color:var(--green)}
+.third #choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.third.live #live{grid-row-end:7}
+@media(max-width:700px){
+  .third #parts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .third.live #parts button{display:block}
+  .third.live #parts select{display:none}
+  footer{display:flex}
+  footer a{min-height:44px}
+  .third #choices button{padding-inline:1px}
+  .third:not(.sealed) #choices button{font-size:12px}
+  .third #setlist{line-height:1.7}
+  footer{gap:2px 12px}
+  footer a{display:inline-block}
 }

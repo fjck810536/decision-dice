@@ -74,7 +74,7 @@ table.choice.cover=Number(table.choice.mixed);
 function returned(){
   current().reading=false;current().lifted=false;table.unfiled=false;notify();
 }
-const paper=edition?edition.createReader({noise:sound,onClose:returned}):
+const paper=edition?edition.createReader({noise:sound,onClose:returned,paperNoise:(action,kind)=>mechanics?.paper(action,kind)}):
   stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose:returned});
 const locked=()=>!!(playing||pan||paper.open||guide?.open);
 const mechanics=!import.meta.env.PLAYER_ONLY&&params.get('audio')==='near'&&edition?.direct?.()

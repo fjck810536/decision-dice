@@ -126,5 +126,65 @@
     "page": "https://freesound.org/people/designerschoice/sounds/808161/",
     "url": "https://cdn.freesound.org/previews/808/808161_6951162-hq.mp3",
     "note": "同一支拉桿的另一次動作。小滾珠的清脆接觸在前，厚實的止擋在後。"
+  },
+  {
+    "id": "push",
+    "recording": "613919",
+    "title": "按鍵下壓與回彈",
+    "author": "xkeril",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/xkeril/sounds/613919/",
+    "url": "https://cdn.freesound.org/previews/613/613919_13504080-hq.mp3",
+    "note": "第一下到底，第二下才是指尖放開。"
+  },
+  {
+    "id": "toggle",
+    "recording": "556630",
+    "title": "金屬彈片開關",
+    "author": "cookies+policy",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/cookies%2Bpolicy/sounds/556630/",
+    "url": "https://cdn.freesound.org/previews/556/556630_10713160-hq.mp3",
+    "note": "聽觸點越過彈片、撞上止擋的瞬間。"
+  },
+  {
+    "id": "radial",
+    "recording": "643563",
+    "title": "實體分段旋鈕",
+    "author": "el_boss",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/el_boss/sounds/643563/",
+    "url": "https://cdn.freesound.org/previews/643/643563_9129912-hq.mp3",
+    "note": "先聽一格的摩擦和定位，再聽連轉的密集齒音。"
+  },
+  {
+    "id": "leaf",
+    "recording": "151220",
+    "title": "單張翻頁",
+    "author": "OwlStorm",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/OwlStorm/sounds/151220/",
+    "url": "https://cdn.freesound.org/previews/151/151220_140737-hq.mp3",
+    "note": "紙邊掠過後有一小段孤立的拍擊。"
+  },
+  {
+    "id": "pad",
+    "recording": "320148",
+    "title": "素描簿厚紙",
+    "author": "OwlStorm",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/OwlStorm/sounds/320148/",
+    "url": "https://cdn.freesound.org/previews/320/320148_140737-hq.mp3",
+    "note": "注意指腹、紙彎曲的阻力和紙落在桌上的重量。"
+  },
+  {
+    "id": "book",
+    "recording": "734547",
+    "title": "書頁與書背",
+    "author": "Vrymaa",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/Vrymaa/sounds/734547/",
+    "url": "https://cdn.freesound.org/previews/734/734547_13973196-hq.mp3",
+    "note": "聽紙張在手上連續滑過的細聲。"
   }
 ]

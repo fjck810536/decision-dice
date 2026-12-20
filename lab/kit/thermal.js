@@ -12,7 +12,7 @@ const element=(tag,cls)=>{
 };
 
 // Data in, events out. The paper knows nothing about the machine or its score.
-export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
+export function thermalReader({type,cue,origin,onClose,noise,paperNoise,finishPaper}){
   const modal=element('dialog','reader');
   const top=element('nav','folio'),stack=element('div','stack');
   const under=element('div','under'),page=element('article','sheet');
@@ -86,10 +86,13 @@ export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
       fill:reverse?'forwards':'none'
     }).finished.catch(()=>{});
   }
+  function rustle(action){
+    if(!paperNoise?.(action,mode))noise('paper');
+  }
   async function close(after){
     if(closing||!modal.open)return;
     closing=true;modal.classList.add('leaving');
-    noise('paper');
+    rustle('close');
     if(document.activeElement?.matches('input'))document.activeElement.blur();
     await motion(true);
     modal.close();stack.getAnimations().forEach(a=>a.cancel());
@@ -121,7 +124,7 @@ export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
     render();
     page.tabIndex=0;page.autofocus=true;
     modal.showModal();
-    fit();motion();noise('paper');
+    fit();motion();rustle('open');
   }
   function back(){
     button(bottom,'收回',()=>close(),'down','return');
@@ -186,7 +189,7 @@ export function thermalReader({type,cue,origin,onClose,noise,finishPaper}){
   }
   async function go(step){
     if(turning||closing||confirming||mode!=='stack'||!entries[index+step])return cancel();
-    preview(-step*26);turning=true;noise('paper');
+    preview(-step*26);turning=true;rustle(step>0?'older':'newer');
     if(!reduced.matches)await page.animate([{transform:page.style.transform},{transform:'translateX('+(-step*105)+'%) rotateY('+(step*31)+'deg)',opacity:.32}],{duration:158}).finished.catch(()=>{});
     if(!closing){
       index+=step;page.style.transform='';render();

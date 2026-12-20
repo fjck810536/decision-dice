@@ -15,7 +15,9 @@ recordings = json.loads((root/'sources.json').read_text())
 limits = dict(lx=(100,5160), bill=(0,1560), label=(290,4250), zebra=(110,4320),
               olympia=(640,7610), arm=(0,5530), reel=(2220,6440), press=(230,975),
               mini=(0,445), dial=(1610,7230), switch=(2270,4840), rustle=(0,1040),
-              lxFeed=(53910,55550), armClean=(71550,72450))
+              lxFeed=(53910,55550), armClean=(71550,72450),
+              push=(100,5780), toggle=(40,1200), radial=(620,6350),
+              leaf=(0,571), pad=(220,5400), book=(80,7650))
 rate = 32000
 index = {}
 with TemporaryDirectory() as tmp, wave.open(str(root/'tape.wav'),'wb') as tape:

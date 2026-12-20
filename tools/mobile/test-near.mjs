@@ -4,7 +4,8 @@ import {sequence} from './near-sequence.mjs';
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const second=process.argv.includes('--second');
-const root=second?'dist/near-2':'dist/near';
+const third=process.argv.includes('--third');
+const root=third?'dist/near-3':second?'dist/near-2':'dist/near';
 await mkdir(root,{recursive:true});
 for(const file of ['CREDITS.md','sources.json','cuts.json'])await copyFile('lab/sound/near/'+file,root+'/'+file);
 await copyFile('lab/sound/CREDITS.md',root+'/legacy-credits.md');
@@ -32,18 +33,34 @@ try{
         return (await import('./near/score.js')).names;
       });
       const report={};
-      for(const name of second?['print','arm','reel','chain']:names){
-        const results=await p.evaluate(async({name,chrome,second})=>{
+      for(const name of third?['big','small','dial','slide','paper','chain']:second?['print','arm','reel','chain']:names){
+        const results=await p.evaluate(async({name,chrome,second,third})=>{
           const {compare,render}=await import('./near/compare.js');
-          const group=name==='chain'?[]:await compare(window.tape,name,second);
-          if(name==='chain'){
+          const group=third?await compare(window.tape,name==='chain'?'set':name,false,true):
+            name==='chain'?[]:await compare(window.tape,name,second);
+          if(!third&&name==='chain'){
             for(const arm of ['R3','R4'])for(const reel of ['R1','R2'])for(const choicePrint of ['P4','P5']){
               const id=[arm,reel,choicePrint].join('-');
               const item=await render(window.tape,name,id,-1,{arm,reel,choicePrint,print:'P4'});
               group.push({...item,trim:1});
             }
           }
-          return group.map(({id,buffer,trim,peak,end,level})=>{
+          if(third&&name!=='chain'){
+            for(const item of group){
+              // Every layer must have audible samples and sum back to the same mix.
+              const mix=new Float32Array(item.buffer.length);
+              for(let k=0;k<4;k++){
+                const stem=await render(window.tape,name,item.id,k);
+                const samples=stem.buffer.getChannelData(0);
+                for(let i=0;i<mix.length;i++)mix[i]+=samples[i];
+              }
+              const dry=item.buffer.getChannelData(0);
+              // Separate browser renders can differ slightly at automation boundaries.
+              item.delta=Math.sqrt(mix.reduce((d,s,i)=>d+(s-dry[i])**2,0)/mix.length);
+              if(item.delta>.000032)throw Error('Layer RMS '+item.id+' '+item.delta);
+            }
+          }
+          return group.map(({id,buffer,trim,peak,end,level,delta})=>{
             const l=buffer.getChannelData(0),r=buffer.getChannelData(1);
             const pcm=new Int16Array(l.length*2);
             let left=0,right=0,last=0;
@@ -58,15 +75,15 @@ try{
               const view=new Uint8Array(pcm.buffer);
               for(let i=0;i<view.length;i+=12000)data+=btoa(String.fromCharCode(...view.subarray(i,i+12000)));
             }
-            return {id,trim,peak:20*Math.log10(peak*trim),level:20*Math.log10(level*trim),
+            return {id,trim,delta,peak:20*Math.log10(peak*trim),level:20*Math.log10(level*trim),
               left:Math.sqrt(left/l.length),right:Math.sqrt(right/l.length),last,end,data};
           });
-        },{name,chrome,second});
+        },{name,chrome,second,third});
         report[name]={};
         for(const {data,...result} of results){
           const {id,peak,left,right,last,level}=result;
           assert(peak<-2.9&&left>.0001&&right>.0001&&last<.0001,name+id+JSON.stringify(result));
-          if(name!=='chain')assert(Math.abs(level-results[0].level)<.1);
+          if(third||name!=='chain')assert(Math.abs(level-results[0].level)<.1);
           report[name][id]=result;
           if(!chrome)continue;
           await save(name+'-'+id,data);
@@ -79,10 +96,11 @@ try{
         b.id='unlock';b.textContent='錄製測試';b.onclick=()=>engine.unlock();document.body.prepend(b);
       });
       await p.locator('#unlock').click();
-      const {data,...capture}=await p.evaluate(sequence,second);
+      const {data,...capture}=await p.evaluate(sequence,third?'third':second);
       const {peak,sampleRate,marks,gaps,bearing,difference}=capture;
       console.log(driver.name(),'live',sampleRate,'Hz, peak dBFS',(20*Math.log10(peak)).toFixed(2),'silent gaps',gaps);
       await writeFile(root+'/'+driver.name()+'-live.json',JSON.stringify(capture,null,2));
+      if(third)assert(capture.leaves.every(v=>v>.005),'missing paper action');
       assert(peak<.99&&peak>.03&&difference>.0001,'live stereo');
       assert(capture.friction>.022&&capture.friction<.35,'rail outside audition range');
       assert(gaps.every(v=>v<.0005),'unexpected sound during hold, skip, mute or reset');

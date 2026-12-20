@@ -96,5 +96,47 @@
     "offset": 43.986,
     "gain": 2.12612,
     "sha256": "f845586d79f3775891df404b9a806998f5f920699ce2a3d7b97edcdc1d0283fe"
+  },
+  "push": {
+    "start": 100,
+    "end": 5780,
+    "offset": 44.918,
+    "gain": 4.88697,
+    "sha256": "7d4a5039ccad6183661a59962bd0b5a6555aac3f1fc6191771625c94ff982241"
+  },
+  "toggle": {
+    "start": 40,
+    "end": 1200,
+    "offset": 50.63,
+    "gain": 0.89722,
+    "sha256": "cb37a33bf36374a8c5819ac3ec0678615b1fd814f538ee921cf0838a914f1f79"
+  },
+  "radial": {
+    "start": 620,
+    "end": 6350,
+    "offset": 51.822,
+    "gain": 2.26747,
+    "sha256": "a950db34b8fb5b32043a71ecd1eb7cc52eb9b8a2464d6783e7eabe4444bd99df"
+  },
+  "leaf": {
+    "start": 0,
+    "end": 571,
+    "offset": 57.584,
+    "gain": 14.7813,
+    "sha256": "41f51725007894483999812091faf74d0d341092c0a24c55c0778fe245ea45f4"
+  },
+  "pad": {
+    "start": 220,
+    "end": 5400,
+    "offset": 58.187,
+    "gain": 4.0987,
+    "sha256": "03c5586cd740a8165329e310f89660bdd73a7c9a1170ad6a0b380b0742b8cddb"
+  },
+  "book": {
+    "start": 80,
+    "end": 7650,
+    "offset": 63.399,
+    "gain": 1.41258,
+    "sha256": "1620a3575440c39df05f00f3d61db616303d85bcaec61a2237bf8022e4b372a5"
   }
 }

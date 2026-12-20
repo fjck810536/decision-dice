@@ -18,7 +18,7 @@ export async function sequence(second=false){
   URL.revokeObjectURL(url);
   const recorder=new AudioWorkletNode(ctx,'near-recorder',{channelCount:2,channelCountMode:'explicit'});
   const m=await mount(engine),chunks=[];
-  if(second)window.postMessage({type:'near-config',round:2},location.origin);
+  if(second)window.postMessage({type:'near-config',round:second==='third'?3:2},location.origin);
   engine.master.disconnect();
   engine.master.connect(recorder).connect(ctx.destination);
   recorder.port.onmessage=e=>chunks.push(e.data);
@@ -43,6 +43,12 @@ export async function sequence(second=false){
   mark('spin');m.reel({final:false});await wait(920);m.reel({final:true});mark('stop');
   await wait(780);mark('paper');m.print(undefined,false,'choice');await wait(1270);
   if(second){mark('dicePaper');m.print(undefined,false,'dice');await wait(1270);}
+  const paperActions=['open','older','newer','close','file'];
+  if(second==='third'){
+    for(const act of paperActions){
+      mark(act);m.paper(act,'stack');await wait(450);
+    }
+  }
   const skip=new AbortController();
   mark('skip');m.print(skip.signal);await wait(230);skip.abort();mark('abort');await wait(930);
   mark('muted');engine.setMuted(true);m.turn(4);await wait(240);mark('unmute');engine.setMuted(false);
@@ -67,11 +73,12 @@ export async function sequence(second=false){
     return max/32767;
   }
   const gaps=['up','cancel','muted','unmute','end'].map(k=>region(marks[k]-Math.floor(sampleRate*.12),marks[k]-256));
+  const leaves=second==='third'?paperActions.map(k=>region(marks[k],marks[k]+Math.round(sampleRate*.34))):[];
   const friction=region(marks.drag,marks.cancel);
   const bearing=Array.from({length:7},(_,i)=>region(marks.spin+Math.round(sampleRate*(.1+i*.1)),marks.spin+Math.round(sampleRate*(.2+i*.1))));
   let data='';
   const view=new Uint8Array(pcm.buffer);
   for(let i=0;i<view.length;i+=12000)data+=btoa(String.fromCharCode(...view.subarray(i,i+12000)));
   for(const key of Object.keys(marks))marks[key]=(marks[key]-first)/sampleRate;
-  return {data,sampleRate,marks,gaps,bearing,peak,friction,rms:Math.sqrt(energy/(length*2)),difference:diff/length};
+  return {data,leaves,sampleRate,marks,gaps,bearing,peak,friction,rms:Math.sqrt(energy/(length*2)),difference:diff/length};
 }
