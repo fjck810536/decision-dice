@@ -11,13 +11,16 @@ export const parts={
   slide:{title:'撥桿',ref:'switch',versions:{T1:'桌前',T2:'近距離'}}
 };
 export const defaults={print:'P3',arm:'R2',reel:'R2',big:'B2',small:'S2',dial:'D2',slide:'T2'};
-// Keep round one frozen. The close reel is the same R2 in both panels.
+// Each printer accepts the same cartridges, but lives on a different machine.
+const feed={ref:'lxFeed',versions:{P4:'連續推送',P5:'分段推送'}};
 export const roundTwo={
-  print:{title:'送紙',ref:'lxFeed',versions:{P4:'連續推送',P5:'分段推送'}},
+  print:{title:'擲骰送紙',...feed},
+  choicePrint:{title:'選擇送紙',...feed},
   arm:{title:'拉桿',ref:'armClean',versions:{R3:'滑順入扣',R4:'清脆回位'}},
   reel:parts.reel
 };
-export const secondDefaults={...defaults,print:'P4',arm:'R4'};
+export const secondDefaults={...defaults,print:'P4',choicePrint:'P5',arm:'R3',reel:'R1'};
+export const printFor=(selection,station)=>station==='choice'?(selection.choicePrint??selection.print):selection.print;
 const trims={P1:.74,P2:.79,P3:.65,P4:.75,P5:.68,R1:1.04,R2:.8,R3:.94,R4:1,
   B1:1.15,B2:.92,S1:1.38,S2:.9,D1:1.1,D2:.81,T1:1.35,T2:1.15};
 export function voiced(rig,id){
@@ -26,7 +29,7 @@ export function voiced(rig,id){
 export const names=Object.keys(parts);
 export function checked(raw={},catalog=parts){
   const selected={...(catalog===roundTwo?secondDefaults:defaults)};
-  for(const id of names){
+  for(const id of Object.keys(selected)){
     const versions=(catalog[id]||parts[id]).versions;
     if(Object.hasOwn(versions,raw?.[id]))selected[id]=raw[id];
   }
@@ -88,7 +91,11 @@ export function strike(rig,part,id,act,time,variation=0,speed=1){
     const quick=act==='short',step=id==='P5';
     raw(0,0,'lx',177,269,.15,1.08*pitch,3800);
     if(quick){
-      raw(1,8,'lx',300,470,.46,1.13,5100,{attack:7});
+      if(step){
+        // Same 3/5/4 feed pattern within the reduced-motion ticket's 216 ms.
+        for(const [at,start,len] of [[5,325,46],[55,279,78],[145,357,58]])
+          raw(1,at,'lx',start,start+len,.4,1.08,4400,{attack:4});
+      }else raw(1,8,'lx',300,470,.46,1.13,5100,{attack:7});
       raw(2,9,'lxFeed',54230,54390,.17,.97,680);
       raw(3,150,'lxFeed',55362,55442,.22,1.25,4000);
       return voices;

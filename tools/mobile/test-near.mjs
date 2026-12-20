@@ -37,9 +37,9 @@ try{
           const {compare,render}=await import('./near/compare.js');
           const group=name==='chain'?[]:await compare(window.tape,name,second);
           if(name==='chain'){
-            for(const arm of ['R3','R4'])for(const print of ['P4','P5']){
-              const id=arm+'-R2-'+print;
-              const item=await render(window.tape,name,id,-1,{arm,reel:'R2',print});
+            for(const arm of ['R3','R4'])for(const reel of ['R1','R2'])for(const choicePrint of ['P4','P5']){
+              const id=[arm,reel,choicePrint].join('-');
+              const item=await render(window.tape,name,id,-1,{arm,reel,choicePrint,print:'P4'});
               group.push({...item,trim:1});
             }
           }

@@ -1,11 +1,12 @@
 import {bank,rack} from './rig.js';
-import {defaults,checked,strike,roundTwo,voiced} from './score.js';
+import {defaults,secondDefaults,checked,strike,roundTwo,voiced,printFor} from './score.js';
 
 // Only mounted by the opt-in lab frame. No outcome, pool or random stream
 // travels over this interface. The parent may only change acoustic settings.
 export async function mount(engine){
   const tape=await bank(new OfflineAudioContext(2,128,48000));
-  let chosen=defaults,levels=[1,1,1,1],rig,muted=false,down,spin=false,loops=[],drag=[];
+  let chosen=new URLSearchParams(location.search).get('round')==='2'?secondDefaults:defaults;
+  let levels=[1,1,1,1],rig,muted=false,down,spin=false,loops=[],drag=[];
   const count={};
   let position=0,lastDrag=-1,lastMotion=-1;
   function bus(){
@@ -20,10 +21,11 @@ export async function mount(engine){
     }
     return rig;
   }
-  function fire(part,action,delay=0,velocity=1){
+  function fire(part,action,delay=0,velocity=1,station){
     if(!bus())return [];
-    const key=part==='slide'?part:part+'.'+action;
-    const i=count[key]||0,id=chosen[part],time=engine.context.currentTime+delay;
+    const key=part==='slide'?part:part+'.'+action+(station?'.'+station:'');
+    const id=part==='print'?printFor(chosen,station):chosen[part];
+    const i=count[key]||0,time=engine.context.currentTime+delay;
     count[key]=(i+1)%3;
     const handles=strike(voiced(rig,id),part,id,action,time,i,velocity);
     window.dispatchEvent(new CustomEvent('mechanism',{detail:{part,action,id,time}}));
@@ -64,9 +66,9 @@ export async function mount(engine){
     if(down===id){fire(buttons[id],'up');down=null;}
     else if(simulate){fire(buttons[id],'down');fire(buttons[id],'up',.087);}
   }
-  function print(signal,short){
+  function print(signal,short,station){
     if(signal?.aborted)return;
-    const voices=fire('print',short?'short':'feed');
+    const voices=fire('print',short?'short':'feed',0,1,station);
     signal?.addEventListener('abort',()=>voices.forEach(h=>h.stop()),{once:true});
   }
   function configure(data){

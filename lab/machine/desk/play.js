@@ -174,7 +174,7 @@ export function player(ledger,notify,mechanics){
     s.ticket=review?previous:ledger.prepare(setup,outcome);
     if(!skipped()){
       change('printing');
-      if(mechanics)mechanics.print(finish?.signal,reduced.matches);else sound('print',finish?.signal);
+      if(mechanics)mechanics.print(finish?.signal,reduced.matches,s.station);else sound('print',finish?.signal);
       for(let i=1;i<=12&&!skipped();i++){
         await pause(reduced.matches?18:83);s.feed=i/12;
       }

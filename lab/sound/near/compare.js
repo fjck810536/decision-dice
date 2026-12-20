@@ -1,5 +1,5 @@
 import {scheduleSample} from '../foley.js';
-import {strike,parts,references,roundTwo,voiced} from './score.js';
+import {strike,parts,references,roundTwo,voiced,printFor} from './score.js';
 import {rack} from './rig.js';
 
 const oldFlows={
@@ -76,8 +76,10 @@ export async function render(recordings,part,id,solo=-1,chain=null){
     if(solo>=0)rig.channels.forEach((g,i)=>g.gain.value=Number(i===solo));
     if(chain){
       // Mirror the 145+55 ms pull, 920 ms spin and two 390 ms readouts.
-      for(const [key,t] of [['arm',0],['reel',.2],['print',1.9]])
-        perform(voiced(rig,chain[key]),key,chain[key],t);
+      for(const [key,t] of [['arm',0],['reel',.2],['print',1.9]]){
+        const voice=key==='print'?printFor(chain,'choice'):chain[key];
+        perform(voiced(rig,voice),key,voice,t);
+      }
     }else perform(rig,part,id);
   }
   const buffer=await ctx.startRendering();

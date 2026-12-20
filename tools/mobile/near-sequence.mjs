@@ -41,7 +41,8 @@ export async function sequence(second=false){
   await wait(510);mark('swing');
   m.auto();await wait(145);m.lock();await wait(55);m.back();
   mark('spin');m.reel({final:false});await wait(920);m.reel({final:true});mark('stop');
-  await wait(780);mark('paper');m.print();await wait(1270);
+  await wait(780);mark('paper');m.print(undefined,false,'choice');await wait(1270);
+  if(second){mark('dicePaper');m.print(undefined,false,'dice');await wait(1270);}
   const skip=new AbortController();
   mark('skip');m.print(skip.signal);await wait(230);skip.abort();mark('abort');await wait(930);
   mark('muted');engine.setMuted(true);m.turn(4);await wait(240);mark('unmute');engine.setMuted(false);

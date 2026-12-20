@@ -129,7 +129,9 @@ test('送紙與拉桿第二輪，連聽、記下整組及實際機台各自獨�
   const before=await store(page);
   await page.locator('#round').tap();
   await expect(choices.first()).toHaveText('P4連續推送');
-  await expect(page.locator('#setlist')).toContainText('拉桿 R4　→　雙鼓輪 R2　→　送紙 P4');
+  const lineup=page.locator('#setlist');
+  const approved='擲骰機　P4　／　選擇機　R3 → R1 → P5';
+  await expect(lineup).toHaveText(approved);
   for(const [width,height] of [[320,568],[390,844],[1024,820]]){
     await page.setViewportSize({width,height});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
@@ -137,12 +139,16 @@ test('送紙與拉桿第二輪，連聽、記下整組及實際機台各自獨�
   }
   await page.setViewportSize({width:390,height:844});
   await choices.last().tap();
+  await expect(lineup).toHaveText('擲骰機　P5　／　選擇機　R3 → R1 → P5');
   await page.locator('#parts button').nth(1).tap();
-  await expect(choices.first()).toHaveText('R3滑順入扣');
+  await expect(choices.first()).toHaveText('P4連續推送');
   await choices.first().tap();
+  await expect(lineup).toHaveText('擲骰機　P5　／　選擇機　R3 → R1 → P4');
+  await page.locator('#approved').tap();
+  await expect(lineup).toHaveText(approved);
   await page.locator('#chain').tap();
-  await expect(page.locator('#title')).toHaveText('連聽整段');
-  await expect(page.locator('#sub')).toHaveText('R3 → R2 → P5');
+  await expect(page.locator('#title')).toHaveText('連聽選擇機');
+  await expect(page.locator('#sub')).toHaveText('R3 → R1 → P5');
   await page.locator('#stop').tap();
   await expect(page.locator('#count')).toHaveText('00');
   await page.locator('#remember').tap();
@@ -150,7 +156,7 @@ test('送紙與拉桿第二輪，連聽、記下整組及實際機台各自獨�
   await page.reload();
   await expect(page.locator('#count')).toHaveText('01');
   await page.locator('#memory').tap();
-  await expect(page.locator('li')).toContainText('拉桿 R3　→　雙鼓輪 R2　→　送紙 P5');
+  await expect(page.locator('li')).toContainText(approved);
   await page.locator('#close').tap();
   await mode(page,'blind');
   await expect(choices).toHaveCount(3);
@@ -164,6 +170,52 @@ test('送紙與拉桿第二輪，連聽、記下整組及實際機台各自獨�
   await expect(shop).toHaveAttribute('data-stop','choice');
   await f.locator('figure:visible [data-control=fire]').tap();
   await expect(shop).toHaveAttribute('data-history','1');
-  expect(await shop.evaluate(()=>[...new Set(window.events)])).toEqual(['R3','R2','P5']);
+  expect(await shop.evaluate(()=>[...new Set(window.events)])).toEqual(['R3','R1','P5']);
+  await f.locator('figure:visible [data-control=mode]').tap();
+  await expect(shop).toHaveAttribute('data-mode','dice');
+  await f.locator('figure:visible [data-control=fire]').tap();
+  await expect(shop).toHaveAttribute('data-history','2',{timeout:30000});
+  await f.locator('#cross').tap();
+  await expect(shop).toHaveAttribute('data-stop','dice');
+  await f.locator('figure:visible [data-control=fire]').tap();
+  await expect(shop).toHaveAttribute('data-history','3',{timeout:30000});
+  expect(await shop.evaluate(()=>window.events.filter(id=>id.startsWith('P')))).toEqual(['P5','P5','P4']);
   expect(await store(page)).toEqual(before);
+});
+
+test('舊的共用送紙設定保留歷史與音量，分機後可獨立保存',async({page})=>{
+  const storage='decision-dice:near:2';
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({
+    version:1,selected:{print:'P5',arm:'R4',reel:'R2'},gains:[.83,1,1,1],
+    history:[{name:'上次試音',part:'arm',pick:'R4'}]
+  })),storage);
+  await page.locator('#round').tap();
+  await expect(page.locator('#setlist')).toHaveText('擲骰機　P4　／　選擇機　R3 → R1 → P5');
+  await expect(page.locator('#count')).toHaveText('01');
+  await expect(page.locator('input').first()).toHaveValue('83');
+  await page.locator('#choices button').last().tap();
+  await page.reload();
+  await expect(page.locator('#setlist')).toHaveText('擲骰機　P5　／　選擇機　R3 → R1 → P5');
+  const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storage);
+  expect(state.history[0].pick).toBe('R4');
+  expect(state.selected).toMatchObject({print:'P5',choicePrint:'P5',arm:'R3',reel:'R1'});
+});
+
+test('單獨試玩定案音色，縮短演出時仍按機台分流',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./machine/cover/?preset=e2&depth=4&audio=near&round=2');
+  const shop=page.locator('#shop');
+  await expect(shop).toHaveAttribute('data-stop','home');
+  await shop.evaluate(()=>{window.sounds=[];window.addEventListener('mechanism',e=>window.sounds.push(e.detail));});
+  await page.locator('[data-enter=choice]').tap();
+  for(const [i,station] of ['choice','dice'].entries()){
+    if(i)await page.locator('#cross').tap();
+    await expect(shop).toHaveAttribute('data-stop',station);
+    await page.locator('figure:visible [data-control=fire]').tap();
+    await expect(shop).toHaveAttribute('data-history',String(i+1),{timeout:30000});
+  }
+  const sounds=await shop.evaluate(()=>window.sounds);
+  expect(sounds.filter(e=>e.action==='short').map(e=>e.id)).toEqual(['P5','P4']);
+  expect(sounds.find(e=>e.action==='lock').id).toBe('R3');
+  expect(sounds.find(e=>e.action==='spin').id).toBe('R1');
 });

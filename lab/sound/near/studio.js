@@ -1,4 +1,4 @@
-import {layers,parts as first,roundTwo,checked,references} from './score.js';
+import {layers,parts as first,roundTwo,secondDefaults,checked,references} from './score.js';
 import recordings from './sources.json';
 import {bank} from './rig.js';
 import {compare,render} from './compare.js';
@@ -7,6 +7,7 @@ import {schematic,scope,heading} from './display.js';
 const $=s=>document.querySelector(s);
 const second=new URLSearchParams(location.search).get('round')==='2';
 const parts=second?roundTwo:first,names=Object.keys(parts);
+const mechanism=key=>key==='choicePrint'?'print':key;
 const sources=recordings.filter(s=>second?['lxFeed','arm','armClean','olympia','reel','rustle'].includes(s.id):!s.recording);
 const status=message=>$('#status').textContent=message;
 const button=(label,fn)=>{
@@ -19,14 +20,18 @@ const storage='decision-dice:near:'+(second?2:1);
 let saved;
 try{saved=JSON.parse(localStorage.getItem(storage));}catch{}
 const history=Array.isArray(saved?.history)?saved.history:[];
-const selection=checked(saved?.selected,parts);
+// v1 had a single preview printer. Preserve votes and faders, but start both
+// stations at the approved settings before persisting independent edits.
+const selection=checked(second&&saved?.version!==2?undefined:saved?.selected,parts);
 const gains=layers.map((_,i)=>Number.isFinite(saved?.gains?.[i])?Math.max(0,Math.min(1.5,saved.gains[i])):1);
-function snapshot(){return JSON.stringify({version:1,round:second?2:1,selected:selection,gains,history},null,2);}
-const itinerary=()=>['arm','reel','print'].map(key=>parts[key].title+' '+selection[key]).join('　→　');
+function snapshot(){return JSON.stringify({version:second?2:1,round:second?2:1,selected:selection,gains,history},null,2);}
+const choiceRun=()=>[selection.arm,selection.reel,selection.choicePrint].join(' → ');
+const itinerary=()=>'擲骰機　'+selection.print+'　／　選擇機　'+choiceRun();
 function persist(){
   $('#count').textContent=String(history.length).padStart(2,'0');
   if(second){
     $('#setlist').textContent=itinerary();
+    $('#approved').hidden=names.every(key=>selection[key]===secondDefaults[key]);
     const recorded=history[0]?.set&&history[0].name===itinerary()&&history[0].gains.every((n,i)=>n===gains[i]);
     $('#remember').disabled=!!recorded;
     $('#remember').textContent=recorded?'已記下這組':'記下這組';
@@ -102,7 +107,7 @@ async function listen(i,chain=false){
   if(token!==playId)return;
   const sequence=chain?{...selection}:null;
   if(chain){
-    item=await render(tape,'chain',itinerary(),-1,sequence);
+    item=await render(tape,'chain',choiceRun(),-1,sequence);
     if(token!==playId)return;
     item.trim=1;
   }
@@ -110,7 +115,7 @@ async function listen(i,chain=false){
   if(mode==='mix'){
     const key=chain?item.id:part+item.id;
     if(!stems.has(key)){
-      const kind=part;
+      const kind=mechanism(part);
       stems.set(key,(async()=>{
         const out=[];
         for(let n=0;n<4;n++)out.push((await render(tape,kind,item.id,n,sequence)).buffer);
@@ -136,8 +141,8 @@ async function listen(i,chain=false){
   }};
   heard.add(current);focus();$('#lamp').textContent='●　PLAY';
   if(chain){
-    $('#title').textContent='連聽整段';
-    $('#sub').textContent=[selection.arm,selection.reel,selection.print].join(' → ');
+    $('#title').textContent='連聽選擇機';
+    $('#sub').textContent=choiceRun();
   }
   channels[0].node.onended=()=>{
     bus.disconnect();
@@ -208,15 +213,15 @@ async function show(next,channel=part){
   $('#prompt').textContent={
     blind:'點字母試聽同一個機件，選出最有實感的一段。',
     study:'原始錄音節選',
-    mix:second?'點音色單聽，再連聽拉桿、雙鼓輪與送紙。':'點選版本試聽，調整四層聲音。',
+    mix:second?'兩台分開選送紙聲，連聽只播選擇機。':'點選版本試聽，調整四層聲音。',
     live:'選擇音色後，直接在機台操作。'
   }[mode];
-  status('');schematic($('#diagram'),part);
+  status('');schematic($('#diagram'),mechanism(part));
   refreshLevels();
   if(isLive&&!frame()){
     const f=document.createElement('iframe');
     f.title='雙機實際操作';f.allow='autoplay';
-    f.src='../../machine/cover/?preset=e2&depth=4&audio=near';
+    f.src='../../machine/cover/?preset=e2&depth=4&audio=near'+(second?'&round=2':'');
     $('#live').append(f);
   }
   if(study){
@@ -237,7 +242,7 @@ async function show(next,channel=part){
     return;
   }
   $('#repeat').textContent='↺　重播';
-  const data=await group(part);
+  const data=await group(mechanism(part));
   if(gen!==generation)return;
   if(blind()){
     order=shuffle(data);
@@ -263,6 +268,11 @@ function initialise(){
     $('#runline').hidden=false;
     $('#log p').textContent='第二輪的盲聽投票與手動記下的組合。試聽和切換不投票。紀錄只存於這個瀏覽器。';
     $('#chain').onclick=()=>listen(current,true).catch(fail);
+    $('#approved').onclick=()=>{
+      Object.assign(selection,secondDefaults);
+      persist();
+      switchTo(mode);
+    };
     $('#remember').onclick=()=>{
       history.unshift({date:new Date().toISOString(),name:itinerary(),set:{...selection},gains:[...gains]});
       persist();status('已記下這組音色與四層音量。');
