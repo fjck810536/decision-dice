@@ -1,6 +1,12 @@
-# 3.0.1 ｜ 主畫面網頁 App
+# 3.0.2 ｜ 主畫面網頁 App
 
 [正式入口](https://fjck810536.github.io/decision-dice/)使用 HTTPS。iPhone 在 Safari 分享選單點「加入主畫面」並打開為網頁 App。第一次從新圖示進入時請保持連線，在「選單」看見「已可離線使用」後再斷網。獨立視窗保留系統安全區，沒有網址列。舊的 Xcode 測試版是另一個圖示，有自己的簽署期限。參考 [Apple 主畫面操作](https://support.apple.com/zh-tw/guide/iphone/iphea86e5236/ios) 和 [Apple 開發帳號限制](https://developer.apple.com/help/account/basics/about-your-developer-account)。
+
+## 選單底部的版本和更新提示
+
+- 版本號取自 `package.json`，建置時同時寫進頁面和 Service Worker。紙面左下角固定顯示目前正在玩的版本。右側顯示離線狀態，若另一版已下載並接手，才把右側換成新版號與「重新啟動以更新」。開著的遊戲不會被重載。
+- 從 3.0.1 升級的第一次，舊介面只能顯示「已可離線使用」。連網開啟原圖示讓檔案下載，完整關閉並重開，從紙張底部確認版本。之後網頁 App 回到前景或恢復連線也會檢查。重新啟動仍會清空這一局的設定與存根。
+- 發布前用 `npm run test:update` 在本機切換暫時的下一版，核對其中一份下載失敗、離線開舊版、回到前景、已開啟選單的即時提示、離線開新版。測試不會發布模擬版本。手機開發安裝包另行編版。
 
 ## 儲存和更新
 
@@ -27,4 +33,4 @@ Mac 上 390 × 844 的單次冷啟動比較，先進擲骰機。表內為 reques
 
 ## 發布與備份
 
-`npm run build:site` 後執行 `npm run test:entry`、`npm run test:site`。手機包另跑 `npm run test:player`。發布前比對遠端 main、工作目錄與已驗收的內容，取得發布指示後才執行 `npm run publish:preview`。部署完成後跑 `npm run test:public`。若需回看舊版，Git 標籤 `backup/main-before-3.0.1` 與 `backup/pages-before-3.0.1` 分別保存切換前的原始碼與實際上線檔案。
+`npm run build:site` 後執行 `npm run test:entry`、`npm run test:site`、`npm run test:update`。手機包另跑 `npm run test:player`。發布前比對遠端 main、工作目錄與已驗收的內容，取得發布指示後才執行 `npm run publish:preview`。部署完成後跑 `npm run test:public`。若需回看舊版，Git 標籤 `backup/main-before-3.0.1` 與 `backup/pages-before-3.0.1` 分別保存切換前的原始碼與實際上線檔案。

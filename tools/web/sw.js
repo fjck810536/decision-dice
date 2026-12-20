@@ -1,4 +1,4 @@
-// build.mjs supplies a revision and a closed list of relative paths.
+// build.mjs supplies a release number, a revision and a closed list of relative paths.
 // Other GitHub Pages projects on the same origin have independent caches.
 const root=self.registration.scope;
 const prefix='decision-dice:'+new URL(root).pathname+':';
@@ -7,7 +7,10 @@ const files=assets.map(file=>new URL(file,root).href);
 const game=files.find(url=>url.includes('/player.js?'));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(key);
-  const requests=files.map(url=>new Request(url,{cache:url===game?'force-cache':'reload'}));
+  // Only a first install can reuse the player that the document just loaded.
+  // During an upgrade never reuse a failed or stale HTTP response from a prior attempt.
+  const reusePlayer=!self.registration.active;
+  const requests=files.map(url=>new Request(url,{cache:reusePlayer&&url===game?'default':'reload'}));
   try{
     await cache.addAll(requests);
     for(const url of [root,game]){
@@ -26,11 +29,14 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await Promise.all(old.map(k=>caches.delete(k)));
 })()));
 self.addEventListener('message',event=>{
-  if(event.data!=='dice-check')return;
+  const legacy=event.data==='dice-check'; // Already installed 3.0.1 pages.
+  if(!legacy&&event.data!=='dice-release')return;
   event.waitUntil((async()=>{
     const cache=await caches.open(key);
     const saved=new Set((await cache.keys()).map(request=>request.url));
-    if(files.every(url=>saved.has(url)))event.source?.postMessage('dice-cached');
+    if(files.every(url=>saved.has(url))){
+      event.source?.postMessage(legacy?'dice-cached':{type:'dice-cached',version,revision});
+    }
   })());
 });
 self.addEventListener('fetch',event=>{

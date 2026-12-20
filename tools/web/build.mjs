@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 const dir='dist/site/';
 await mkdir(dir,{recursive:true});
 const read=file=>readFile(file,'utf8');
+const {version}=JSON.parse(await read('package.json'));
+assert.match(version,/^\d+\.\d+\.\d+$/);
 const html=await read('dist/player/index.html');
 const registration=await read('tools/web/register.js');
 const worker=await read('tools/web/sw.js');
@@ -18,14 +20,14 @@ const manifest=JSON.stringify({
   icons:[192,512].map(size=>({src:'./icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
 });
 const hash=createHash('sha256');
-for(const value of [html,manifest,icon,worker,registration,await read('tools/web/build.mjs')])hash.update(value);
+for(const value of [version,html,manifest,icon,worker,registration,await read('tools/web/build.mjs')])hash.update(value);
 const revision=hash.digest('hex').slice(0,16);
 const versioned='player.js?v='+revision;
 const start='<script type="module">',a=html.indexOf(start),b=html.indexOf('</script>',a);
 assert(a>0&&b>a);
 const player='// '+revision+'\n'+html.slice(a+start.length,b);
 const page=(html.slice(0,a)+
-    '<output id="offline" data-state="pending" hidden>正準備離線檔案</output>\n'+
+    `<output id="offline" data-state="pending" data-version="${version}" data-revision="${revision}" hidden>正準備離線檔案</output>\n`+
     '<script type="module" src="./'+versioned+'"></script>\n'+
     '<script type="module">'+registration+html.slice(b))
   .replace('img-src data:',"img-src 'self' data:")
@@ -51,6 +53,6 @@ for(const size of [180,192,512]){
 }
 const assets=Object.keys(output).filter(k=>k!=='.nojekyll')
   .map(k=>k==='index.html'?'./':k==='player.js'?versioned:k);
-output['sw.js']='const revision='+JSON.stringify(revision)+',assets='+JSON.stringify(assets)+';\n'+worker;
+output['sw.js']='const version='+JSON.stringify(version)+',revision='+JSON.stringify(revision)+',assets='+JSON.stringify(assets)+';\n'+worker;
 for(const [name,data] of Object.entries(output))await writeFile(dir+name,data);
-console.log('Web app',revision,Object.keys(output).join(', '));
+console.log('Web app',version,revision,Object.keys(output).join(', '));

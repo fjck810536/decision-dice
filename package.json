@@ -1,5 +1,6 @@
 {
   "name": "decision-dice",
+  "version": "3.0.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,6 +10,7 @@
     "web": "npm run build:site && vite preview --host 127.0.0.1 --outDir dist/site",
     "build:site": "npm run player && node tools/web/build.mjs",
     "test:site": "node tools/web/test.mjs",
+    "test:update": "node tools/web/test-update.mjs",
     "test:entry": "node tools/mobile/test-entry.mjs",
     "player": "node tools/mobile/player.mjs",
     "test:player": "npm run player && node tools/mobile/test-player.mjs",

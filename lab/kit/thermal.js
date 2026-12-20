@@ -262,18 +262,6 @@ export function thermalReader({type,cue,origin,onClose,noise,paperNoise,finishPa
       const hints=['轉旋鈕選骰型或選項數','上方撥桿切換模式','填寫選項可自訂名稱','按紅鍵擲骰，拉桿抽選','點紙條看本次明細','從桌邊存根夾翻舊單'];
       hints.push(...additionalHints);
       if(!clear)hints.unshift(extras.length?'點機器靠近，選單查存根':'點機器靠近，點存根翻閱');
-      if(status){
-        const badge=element('div','status');
-        const update=()=>{
-          const text=status.textContent,p=blank(30);
-          write(p,text,4,6,red);
-          mark(badge,p,text);
-        };
-        const observer=new MutationObserver(update);
-        observer.observe(status,{childList:true});
-        modal.addEventListener('close',()=>observer.disconnect(),{once:true});
-        update();page.append(badge);
-      }
       for(const text of hints){
         const p=blank(28);write(p,text,4,6,ink);print(page,p,text);
       }
@@ -292,6 +280,27 @@ export function thermalReader({type,cue,origin,onClose,noise,paperNoise,finishPa
             print(list,p,text);
           }
         };
+      }
+      if(status){
+        const badge=element('div','status');
+        badge.setAttribute('role','status');
+        const current='VER '+status.dataset.version;
+        const update=()=>{
+          const atEnd=badge.isConnected&&page.scrollHeight-page.scrollTop-page.clientHeight<=1;
+          const text=status.textContent;
+          const lines=text.split('\n').flatMap(row=>layout(row,width-8));
+          const offset=layout(current)[0].w+lines[0].w+20>width?20:0;
+          const p=blank(16+offset+lines.length*20);
+          for(let x=4;x<width-4;x+=7)p.box(x,0,4,1,pale);
+          write(p,current,4,12,pale);
+          draw(p,lines,width-4,12+offset,status.dataset.state==='ready'?ink:red,{align:'right'});
+          mark(badge,p,current+' '+text);
+          if(atEnd)page.scrollTop=page.scrollHeight;
+        };
+        const observer=new MutationObserver(update);
+        observer.observe(status,{childList:true});
+        modal.addEventListener('close',()=>observer.disconnect(),{once:true});
+        update();page.append(badge);
       }
       const menu=()=>{
         bottom.replaceChildren();
