@@ -4,7 +4,7 @@ import {pullGesture} from '../../kit/mechanics.js';
 import {audioEngine} from '../../../src/audio/audio-engine.js';
 import {sound} from './play.js';
 
-export function controls({shop,current,act,usable,invalidate,locked,model,direct,panelKey,select,slide}){
+export function controls({shop,current,mechanics,act,usable,invalidate,locked,model,direct,panelKey,select,slide}){
   let hold,releaseTimer;
   const stroke=(id,s=current())=>{
     clearTimeout(releaseTimer);s.pressed=id;invalidate();
@@ -31,6 +31,7 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
   function cancel(){
     if(!hold)return;
     const h=hold,{s}=h;hold=null;
+    mechanics?.cancel(h.id,s.station==='choice');
     if(h.id==='glass')preview(h,null);
     if(h.swipe&&h.drag)slide(0,false);
     if(h.area?.hasPointerCapture(h.num))h.area.releasePointerCapture(h.num);
@@ -59,6 +60,7 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
     if(!id&&!active)return;
     void audioEngine.unlock();
     hold={id,s,area,x:e.clientX,y:e.clientY,num:e.pointerId};
+    mechanics?.press(id,choice);
     if(point)preview(hold,point);
     else if(!id)hold.swipe=sweep(e,r.width,choice?1:-1);
     else if(id==='dial'){
@@ -69,7 +71,7 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
         hold.arm=linkage(e.clientX,e.clientY,track);
         hold.gripTap=gripTap;
       }else if(choice)hold.arm=pullGesture(e.clientX,e.clientY,area.clientWidth*.20);
-      else sound('catch');
+      else if(!mechanics)sound('catch');
     }
     area.setPointerCapture(e.pointerId);
     if(id)stroke(id);
@@ -89,7 +91,8 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
     }
     if(h.arm){
       h.sample=h.arm.sample(e.clientX,e.clientY);
-      if(h.sample.click){h.s.pull=1;sound('catch');}
+      mechanics?.motion(h.sample.position);
+      if(h.sample.click){h.s.pull=1;if(mechanics)mechanics.lock();else sound('catch');}
       if(h.gripTap!=null)h.s.pull=h.sample.position;
       h.s.pullTarget=h.sample.position;invalidate();return;
     }
@@ -129,7 +132,10 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
     release(h.s,commit?56:0);
     h.s.pullTarget=0;
     if(commit)act(h.id,h.grip?.tap??1,h.sample?.latched);
-    else if(h.id==='fire'&&(h.gripTap==null||h.sample.dragged))sound('release');
+    else if(h.id==='fire'&&h.arm&&(h.gripTap==null||h.sample.dragged)){
+      if(mechanics)mechanics.back(true);else sound('release');
+    }else if(mechanics)mechanics.release(h.id);
+    else if(h.id==='fire'&&h.gripTap==null)sound('release');
   });
   for(const event of ['pointercancel','lostpointercapture'])shop.addEventListener(event,e=>{
     if(hold?.num===e.pointerId)cancel();
@@ -144,15 +150,23 @@ export function controls({shop,current,act,usable,invalidate,locked,model,direct
     if(!id||!usable(id))return;
     e.preventDefault();
     if(e.repeat&&!['dial','add','sub','up','down'].includes(id))return;
+    if(mechanics)void audioEngine.unlock();
     if(id==='fire'){
       const s=current();
       hold={s,id,keyboard:true};stroke(id);
       if(s.station==='choice')s.pullTarget=1;
-      sound('catch');
+      if(!mechanics)sound('catch');
+      else if(s.station==='choice')mechanics.lock();else mechanics.press('fire',false);
+    }else if(mechanics&&['add','sub','up','down'].includes(id)){
+      hold={s:current(),id,keyboard:true,key:e.key};
+      mechanics.press(id,false);stroke(id);
+      act(id,1,false,true);
     }else act(id,e.key==='ArrowLeft'?-1:1);
   });
   window.addEventListener('keyup',e=>{
-    if(hold?.keyboard&&e.key===' '){
+    if(hold?.keyboard&&hold.key===e.key){
+      mechanics.release(hold.id);release(hold.s);hold=null;
+    }else if(hold?.keyboard&&hold.id==='fire'&&e.key===' '){
       const s=hold.s;hold=null;release(s);s.pullTarget=0;
       if(!locked())act('fire',1,true);
     }

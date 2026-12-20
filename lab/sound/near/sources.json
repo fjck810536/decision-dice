@@ -1,0 +1,110 @@
+[
+  {
+    "id": "lx",
+    "title": "Epson LX-400",
+    "author": "viertelnachvier",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/viertelnachvier/sounds/181420/",
+    "url": "https://cdn.freesound.org/previews/181/181420_2633921-hq.mp3",
+    "note": "開頭的定位撞擊、短打，再聽印字頭長掃。"
+  },
+  {
+    "id": "bill",
+    "title": "熱感收據機",
+    "author": "twisterad3",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/twisterad3/sounds/413838/",
+    "url": "https://cdn.freesound.org/previews/413/413838_6795702-hq.mp3",
+    "note": "送紙馬達的音高轉折，最後才是切刀。"
+  },
+  {
+    "id": "label",
+    "title": "標籤印表機",
+    "author": "Philip_Berger",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/Philip_Berger/sounds/546605/",
+    "url": "https://cdn.freesound.org/previews/546/546605_11135759-hq.mp3",
+    "note": "出紙前的接合聲和末尾的短促機件聲。"
+  },
+  {
+    "id": "zebra",
+    "title": "Zebra LP 2844",
+    "author": "alexdarek",
+    "license": "CC BY 4.0",
+    "page": "https://freesound.org/people/alexdarek/sounds/741673/",
+    "url": "https://cdn.freesound.org/previews/741/741673_10586310-hq.mp3",
+    "note": "線圈錄下的電磁訊號。只比較速度，這不是人耳在旁邊聽到的聲音。"
+  },
+  {
+    "id": "olympia",
+    "title": "Aristocrat Olympia",
+    "author": "YleArkisto",
+    "license": "CC BY 4.0",
+    "page": "https://freesound.org/people/YleArkisto/sounds/316887/",
+    "url": "https://cdn.freesound.org/previews/316/316887_4415905-hq.mp3",
+    "note": "聽第一輪操作之後藏在後方的軸承連轉。"
+  },
+  {
+    "id": "arm",
+    "title": "古董拉霸機拉桿",
+    "author": "designerschoice",
+    "license": "CC BY 4.0",
+    "page": "https://freesound.org/people/designerschoice/sounds/808161/",
+    "url": "https://cdn.freesound.org/previews/808/808161_6951162-hq.mp3",
+    "note": "一段行程裡有棘輪、卡住和回彈，力量並不平均。"
+  },
+  {
+    "id": "reel",
+    "title": "拉霸機轉輪",
+    "author": "aghirlandaio",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/aghirlandaio/sounds/415074/",
+    "url": "https://cdn.freesound.org/previews/415/415074_8181829-hq.mp3",
+    "note": "聽鼓輪起步的兩下碰撞與內部轉軸的週期。"
+  },
+  {
+    "id": "press",
+    "title": "Kodak 投影機按鍵",
+    "author": "GreekIrish",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/GreekIrish/sounds/254713/",
+    "url": "https://cdn.freesound.org/previews/254/254713_4718812-hq.mp3",
+    "note": "厚塑膠觸底後，第二段回位有明顯的空腔聲。"
+  },
+  {
+    "id": "mini",
+    "title": "小型街機按鍵",
+    "author": "Sadiquecat",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/Sadiquecat/sounds/737420/",
+    "url": "https://cdn.freesound.org/previews/737/737420_5287430-hq.mp3",
+    "note": "短小的接觸聲，抬手時的聲音較輕。"
+  },
+  {
+    "id": "dial",
+    "title": "木板上的旋轉開關",
+    "author": "kamgam",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/kamgam/sounds/788043/",
+    "url": "https://cdn.freesound.org/previews/788/788043_12963061-hq.mp3",
+    "note": "聽定位時的細碎彈簧聲與摩擦。"
+  },
+  {
+    "id": "switch",
+    "title": "木板上的滑動開關",
+    "author": "kamgam",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/kamgam/sounds/788044/",
+    "url": "https://cdn.freesound.org/previews/788/788044_12963061-hq.mp3",
+    "note": "兩端的落位輕重不同。第一聲很短，第二聲多一點硬塑膠的脆響。"
+  },
+  {
+    "id": "rustle",
+    "title": "紙張摩擦",
+    "author": "Breviceps",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/Breviceps/sounds/447932/",
+    "url": "https://cdn.freesound.org/previews/447/447932_9159316-hq.mp3",
+    "note": "薄紙擦過入口時，細小的高頻沙聲。"
+  }
+]

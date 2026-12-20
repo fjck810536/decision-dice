@@ -25,7 +25,7 @@ export function notice(text){
   },2450);
 }
 
-export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull,table,to}){
+export function bind({act,gestures,mechanics,paper,audio,sound,notify,locked,clear,pull,table,to}){
   if(!import.meta.env.PLAYER_ONLY){
     set(params.get('glow'));
     tools.hidden=params.get('tools')!=='1';
@@ -44,7 +44,7 @@ export function bind({act,gestures,paper,audio,sound,notify,locked,clear,pull,ta
   mute();
   $('#mute').onclick=()=>{
     audio.toggleMuted();mute();
-    if(!audio.isMuted)sound('key');
+    if(mechanics)mechanics.cut();else if(!audio.isMuted)sound('key');
     notice(audio.isMuted?'聲音已關閉':'聲音已開啟');
   };
   $('#menu').onclick=()=>{

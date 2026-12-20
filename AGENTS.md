@@ -2,6 +2,8 @@
 
 ## 實驗分支例外
 
+- [3.0 機械近聽室](docs/near.md) 用 `npm run sound` 或 `npm run sound:phone`。真機、舊聲與重製聲先盲聽。實際操作限實驗室 E2 的 `audio=near`，未定案前保留 2.9.1 手機版與公開網站。改音效後跑 `npm run test:near`、`npm run test:lab -- near.spec.js`，試聽連續操作並核對授權。
+
 - [2.9.1 離線玩家版與機件試音室](docs/mobile.md)用 E2，暫取 4px 字厚及 Kenney 取樣。線稿和「點一下看結果」全畫面可輕點，拖動取消，結果未定時不可略過。試聽頁在 `/lab/sound/`。用 `npm run test:player`、`npm run test:sound` 驗收，`npm run ios`、`npm run android` 建置。實機版不含調校和比較入口，保留實驗室。勿提交金鑰、簽署檔、裝置資訊或安裝包。
 
 - `experiment/ui-lab-v1` 以 `dev/mac-workbench` 的 `751ea5c` 為基準。先讀 [UI 設計與驗收](docs/ui-lab.md) 和 [決策紀錄](docs/ui-decisions.md)。`npm run lab` 與 `npm run test:lab` 獨立於原版。只備份到實驗分支，不發布。

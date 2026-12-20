@@ -8,6 +8,9 @@
   "scripts": {
     "player": "node tools/mobile/player.mjs",
     "test:player": "npm run player && node tools/mobile/test-player.mjs",
+    "sound": "node tools/preview.mjs --sound",
+    "sound:phone": "node tools/preview.mjs --sound --phone",
+    "test:near": "node tools/mobile/test-near.mjs",
     "test:sound": "node tools/mobile/test-sound.mjs",
     "ios": "npm run player && bash tools/mobile/ios.sh",
     "android": "npm run player && bash tools/mobile/android.sh",

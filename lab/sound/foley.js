@@ -5,7 +5,7 @@ let mode='classic', mix, target, buffer, pending, loading, hooked=false, enabled
 const source=new URL('./workshop.wav',import.meta.url);
 const original={};
 let lastImpact=-Infinity,lastSpin=-Infinity,alternate=0;
-export function selectSound(id,active=()=>true){
+export function selectSound(id,active=()=>true,reels){
   mode=id;enabled=active;
   if(mode==='sample'&&!pending){
     pending=fetch(source).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();})
@@ -18,6 +18,7 @@ export function selectSound(id,active=()=>true){
   for(const key of ['playCollision','playSlotTick','playRollCue']){
     original[key]=engine[key].bind(engine);
     engine[key]=arg=>{
+      if(reels&&key==='playSlotTick'&&enabled())return reels(arg);
       if(!enabled()||mode==='classic'||!mix)return original[key](arg);
       const now=performance.now();
       if(key==='playCollision'){
@@ -55,7 +56,10 @@ export async function ready(){
 // longer than the actuator. Audio-time scheduling keeps motor teeth even.
 export function play(key,signal,strength=.7){
   if(!enabled()||mode==='classic'||engine.isMuted||!mix||signal?.aborted)return false;
-  const ctx=engine.context,start=ctx.currentTime;
+  return scheduleSample(engine.context,mix,mode,buffer,key,engine.context.currentTime,signal,strength);
+}
+// Reuse the same 2.9.1 sounds on an isolated offline audio graph for blind tests.
+export function scheduleSample(ctx,mix,mode,buffer,key,start,signal,strength=.7){
   const voices=[];
   function voice(node,gain,offset,decay,clip){
     const env=ctx.createGain(),t=start+offset;

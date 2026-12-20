@@ -3,6 +3,7 @@ import { createServer } from 'vite';
 import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
+const sound = process.argv.includes('--sound');
 const finish = process.argv.includes('--finish');
 const mix = finish || process.argv.includes('--mix');
 const cover = mix || process.argv.includes('--cover');
@@ -13,9 +14,9 @@ const desk = quiet || process.argv.includes('--desk');
 const controls = desk || process.argv.includes('--controls');
 const refine = controls || process.argv.includes('--refine');
 const machine = refine || process.argv.includes('--machine');
-const lab = machine || process.argv.includes('--lab');
+const lab = sound || machine || process.argv.includes('--lab');
 const testLab = lab && process.argv.includes('--test');
-const path = finish ? '/lab/machine/cover/?tools=1&preset=e2' : mix ? '/lab/machine/cover/?tools=1&preset=d2' : cover ? '/lab/machine/cover/' : home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
+const path = sound ? '/lab/sound/near/' : finish ? '/lab/machine/cover/?tools=1&preset=e2' : mix ? '/lab/machine/cover/?tools=1&preset=d2' : cover ? '/lab/machine/cover/' : home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))
@@ -43,9 +44,9 @@ const server = await createServer({
       return [{ tag: 'script', attrs: { type: 'importmap' }, children: JSON.stringify({ imports }), injectTo: 'head-prepend' }];
     },
   }] : [],
-  cacheDir: testLab ? 'node_modules/.vite-lab-test' : lab ? 'node_modules/.vite-lab' : undefined,
+  cacheDir: sound ? 'node_modules/.vite-sound-desk' : testLab ? 'node_modules/.vite-lab-test' : lab ? 'node_modules/.vite-lab' : undefined,
   server: {
-    host, port: testLab ? 4183 : (lab ? 5183 : 5173) + Number(phone),
+    host, port: testLab ? 4183 : (sound ? 5193 : lab ? 5183 : 5173) + Number(phone),
     strictPort: testLab,
     open: process.argv.includes('--open') ? path : false,
   },

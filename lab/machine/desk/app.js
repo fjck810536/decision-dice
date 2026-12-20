@@ -77,7 +77,9 @@ function returned(){
 const paper=edition?edition.createReader({noise:sound,onClose:returned}):
   stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose:returned});
 const locked=()=>!!(playing||pan||paper.open||guide?.open);
-const run=player(ledger,notify);
+const mechanics=!import.meta.env.PLAYER_ONLY&&params.get('audio')==='near'&&edition?.direct?.()
+  ?await (await import('../../sound/near/live.js')).mount(audio):null;
+const run=player(ledger,notify,mechanics);
 const phases={rolling:'運作中',reject:'不計 · 重擲',number:'中選號碼',name:'中選項目',
   printing:'出紙中',individual:'個別點數',sum:'小計',result:'已開單',pulling:'啟動',review:'重播'};
 function labels(){
@@ -174,8 +176,8 @@ function select(key){
     ledger.session.setDieCount(ledger.kind,0);
     ledger.session.setDieCount(key,count);
   }
-  ledger.selected=index;
-  sound('dial');sync();notify();
+  if(mechanics)mechanics.turn(wrap(index-ledger.selected));else sound('dial');
+  ledger.selected=index;sync();notify();
 }
 function slide(progress,commit){
   const from=Number(table.station==='choice');
@@ -193,7 +195,7 @@ function slide(progress,commit){
   if(commit)sound('cross');
   notify();
 }
-const gestures=controls({shop,current,act,usable,invalidate,locked,model,direct,panelKey:edition?.panelKey,select,slide});
+const gestures=controls({shop,current,mechanics,act,usable,invalidate,locked,model,direct,panelKey:edition?.panelKey,select,slide});
 function reset(s){
   Object.assign(s,{phase:'setup',ticket:null,take:null,frame:null,events:null,roll:null,
     label:'',index:null,feed:0,reel:1,raw:null,batch:0,reading:false});
@@ -259,20 +261,22 @@ async function start(review=false,latched=false){
     if(!review&&isChoice){
       s.pullTarget=1;
       if(!latched){
-        await wait(reduced.matches?0:145);sound('catch');
+        mechanics?.auto();
+        await wait(reduced.matches?0:145);
+        if(mechanics)mechanics.lock();else sound('catch');
       }
       await wait(reduced.matches?0:55);
-      s.pullTarget=0;sound('release');
-    }else if(!review)sound('pull');
+      s.pullTarget=0;if(mechanics)mechanics.back();else sound('release');
+    }else if(!review){if(mechanics)mechanics.release('fire',true);else sound('pull');}
     await run(s,review,direct());
   }catch(error){
-    console.error(error);reset(s);
+    mechanics?.cut();console.error(error);reset(s);
     notice('未完成，請檢查連線後再試。');
   }finally{
     playing=false;s.finishNow=null;s.pullTarget=0;notify();
   }
 }
-function act(id,dir=1,latched=false){
+function act(id,dir=1,latched=false,heldKey=false){
   if(!usable(id))return;
   const s=current(),choice=s===table.choice;
   if(id==='cross')return to(choice?'dice':'choice');
@@ -283,22 +287,24 @@ function act(id,dir=1,latched=false){
   if(id==='mode'){
     if(choice)ledger.session.setChoiceMethodOverride(s.mixed?'dice':'slot');
     else ledger.switchBank();
-    sound('slide');
+    if(mechanics)mechanics.slide(!s.mixed);else sound('slide');
   }else if(id==='dial'){
+    let steps;
     if(choice){
-      ledger.changeCount(dir);
+      ledger.changeCount(dir);steps=ledger.session.choiceCount-s.count;
       if(s.count===ledger.session.choiceCount)return notice('選項數量為 2–20');
     }else{
       const moved=ledger.turn(dir);
       if(moved!==dir)notice('D100 最多 25 顆，請先減少數量');
       if(!moved)return;
-      s.turnTarget+=moved;
+      s.turnTarget+=moved;steps=moved;
     }
-    sound('dial');
+    if(mechanics)mechanics.turn(steps);else sound('dial');
   }else{
+    if(!heldKey)mechanics?.release(id,true);
     const warning=ledger.adjust(id);
     if(warning){sound('invalid');return notice(warning);}
-    sound('key');
+    if(!mechanics)sound('key');
   }
   reset(s);sync();notify();
 }
@@ -308,10 +314,10 @@ for(const b of buttons)b.onclick=()=>{
 };
 if(!import.meta.env.PLAYER_ONLY)$('#play').onclick=()=>{if(!gestures.holding())start(true);};
 if(edition){
-  edition.bind({act,gestures,paper,audio,sound,notify,locked,invalidate,to,table,reveal(){
+  edition.bind({act,gestures,mechanics,paper,audio,sound,notify,locked,invalidate,to,table,reveal(){
     if(playing&&direct()&&!paper.open)current().finishNow?.();
   },clear(){
-    ledger.clear(table.station);reset(current());sync();notify();
+    mechanics?.cut();ledger.clear(table.station);reset(current());sync();notify();
   },pull(amount){table.tug=amount;invalidate();}});
 }else{
   $('#files').onclick=()=>{if(!gestures.holding())history();};
@@ -319,7 +325,7 @@ if(edition){
   $('#close').onclick=()=>guide.close();
   guide.onclose=notify;
   $('#clear').onclick=()=>{
-    ledger.clear(table.station);reset(current());sync();guide.close();
+    mechanics?.cut();ledger.clear(table.station);reset(current());sync();guide.close();
   };
   $('#reset').onclick=()=>{if(confirm('清除兩台設定和所有存根？'))location.reload();};
   const mute=$('#mute');

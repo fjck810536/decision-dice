@@ -42,7 +42,7 @@ export async function sound(key,signal){
 
 // Each machine retains just its most recent performance. Maps preserve the
 // matching meshes when the single engine clears its renderer for a new run.
-export function player(ledger,notify){
+export function player(ledger,notify,mechanics){
   let engine;
   async function run(s,review=false,canSkip=false){
     const choice=s.station==='choice';
@@ -173,7 +173,8 @@ export function player(ledger,notify){
     }
     s.ticket=review?previous:ledger.prepare(setup,outcome);
     if(!skipped()){
-      change('printing');sound('print',finish?.signal);
+      change('printing');
+      if(mechanics)mechanics.print(finish?.signal,reduced.matches);else sound('print',finish?.signal);
       for(let i=1;i<=12&&!skipped();i++){
         await pause(reduced.matches?18:83);s.feed=i/12;
       }
@@ -182,7 +183,7 @@ export function player(ledger,notify){
     s.feed=1;
     if(!review)ledger.file(s.ticket);
     s.events=events;
-    change('result');sound('end');
+    change('result');if(!mechanics)sound('end');
   }
   return run;
 }
