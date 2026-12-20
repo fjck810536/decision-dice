@@ -18,7 +18,10 @@ export async function sequence(round=1){
   URL.revokeObjectURL(url);
   const recorder=new AudioWorkletNode(ctx,'near-recorder',{channelCount:2,channelCountMode:'explicit'});
   const m=await mount(engine),chunks=[];
-  if(round>1)window.postMessage({type:'near-config',round},location.origin);
+  // For the final full-chain check use the author's per-contact choices.
+  // Keep the comparison renders and the blind starting preset independent.
+  const selected=round===4?(await import('/lab/sound/near/score.js')).playerMix:undefined;
+  if(round>1)window.postMessage({type:'near-config',round,selected},location.origin);
   engine.master.disconnect();
   engine.master.connect(recorder).connect(ctx.destination);
   recorder.port.onmessage=e=>chunks.push(e.data);
@@ -95,5 +98,5 @@ export async function sequence(round=1){
   const view=new Uint8Array(pcm.buffer);
   for(let i=0;i<view.length;i+=12000)data+=btoa(String.fromCharCode(...view.subarray(i,i+12000)));
   for(const key of Object.keys(marks))marks[key]=(marks[key]-first)/sampleRate;
-  return {data,dice,leaves,sampleRate,marks,gaps,bearing,peak,friction,rms:Math.sqrt(energy/(length*2)),difference:diff/length};
+  return {data,selected,dice,leaves,sampleRate,marks,gaps,bearing,peak,friction,rms:Math.sqrt(energy/(length*2)),difference:diff/length};
 }

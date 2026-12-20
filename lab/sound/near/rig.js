@@ -8,12 +8,12 @@ async function fetchBuffer(ctx,url){
   return ctx.decodeAudioData(await response.arrayBuffer());
 }
 export async function bank(ctx,legacy=false){
-  const [tape,old]=await Promise.all([fetchBuffer(ctx,url),legacy?fetchBuffer(ctx,new URL('../workshop.wav',import.meta.url)):null]);
+  const [tape,old]=await Promise.all([fetchBuffer(ctx,url),!import.meta.env.PLAYER_ONLY&&legacy?fetchBuffer(ctx,new URL('../workshop.wav',import.meta.url)):null]);
   const cache=new Map();
   function clip(key,a,b){
     const index=[key,a,b].join('/');
     if(cache.has(index))return cache.get(index);
-    const {start,end,offset}=cuts[key];
+    const {start,end,offset}=cuts[import.meta.env.PLAYER_ONLY?index:key];
     if(start>a||end<b||a>=b)throw Error('Invalid edit '+index);
     const rate=tape.sampleRate,from=Math.round((offset+(a-start)/1000)*rate);
     const buffer=ctx.createBuffer(1,Math.round((b-a)*rate/1000),rate);

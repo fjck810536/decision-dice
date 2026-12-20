@@ -1,6 +1,6 @@
 # 3.0 ｜ 機械近聽室
 
-這輪只在實驗室試聽。2.9.1 玩家版、兩個已安裝的 App 與公開網站沿用原來的聲音。作者選定音色後才整合到手機版。
+四輪試音保留在實驗室。2026-12-21 的[手機玩家版 3.0.0](mobile.md)採用作者最後選定的機件和碰撞聲，公開網站維持原樣。
 
 ## 第四輪 · 骰子碰撞
 
@@ -98,9 +98,11 @@
 - 參考 [Phantom Mix Engineer](https://github.com/fadelabs/phantom/blob/main/plugin/skills/mix-engineer/SKILL.md) 的音量匹配及峰值檢查。[compare.js](../lab/sound/near/compare.js) 用 48 kHz、100 ms K 加權能量窗、25 ms 步進，捨棄較最大能量低 20 dB 的窗。先算組內共同目標再留瞬態餘裕。這是短音對照指標，無法保證人耳主觀等響。各分層保留相對電平。
 - 參考 [Sound Design Toolkit](https://github.com/SkAT-VG/SDT) 的動作驅動思路。以速度控制摩擦、以卡榫事件控制撞擊、以最後一次轉動結束軸承。Web Audio 依音訊時鐘排程，完整保留 18fps 畫面和結果判定。沒有安裝外部 Skill 或原生音訊套件。
 - [near.py](../art-source/sound/near.py) 可用 Python 3、ffmpeg 和 curl 從公開 HQ 預覽重建 32 kHz 單聲道取樣帶。執行 `python3 art-source/sound/near.py`，也可加上已下載的 MP3 目錄。比對 [cuts.json](../lab/sound/near/cuts.json) 的摘要與裁切時間。授權、作者或取樣區間有變時也要更新錄音表。已製好的音帶可直接試聽。
-- [live.js](../lab/sound/near/live.js) 只由實驗室 `audio=near` 啟動。操作台在相同來源的框架內接收音色和分層資料。父頁沒有傳遞抽選結果或歷史。純玩家打包會排除整個音帶與試音工具。
+- [live.js](../lab/sound/near/live.js) 共用實操和手機播放流程。實驗室的 `audio=near` 在相同來源的框架內接收音色和分層資料。手機包使用固定的 `playerMix`，只帶定案片段，不接受試音設定，也不記錄碰撞軌跡。
 
 ## 驗收
+
+- 2026-12-21 的定案組合以 `npm run test:near -- --fourth` 量測。Chrome、WebKit 皆為 48 kHz，峰值各約 −8.49 dBFS。持鍵、停止拉動、快進中止、靜音、重設後五個測量窗均為零。四類碰撞及五種紙張動作皆有訊號，鼓輪中段七個測量窗連續發聲。另以 `npm run test:player` 核對封裝後的離線版。
 
 - `npm run test:near` 在 Chrome 和 WebKit 渲染 30 個比較樣本，逐組檢查響度差小於 0.1 dB、峰值低於 −2.9 dBFS、雙聲道與最後 20 ms。輸出在 `dist/near/`，含 Chrome 立體聲 WAV、兩套瀏覽器的 JSON 報告與來源。另以 AudioWorklet 在遊戲主輸出錄製 `live.wav`，按順序為長按、連按、旋鈕、撥桿、取消、拉動、轉輪、出紙、快進及中斷重設。只錄測試訊號，不讀麥克風。
 - `npm run test:lab -- near.spec.js` 驗證盲聽、揭曉、獨聽、匯出和重新載入，再操作實際機台，檢查停住、取消、換聲、長按、靜音、快進和存根。歷代實驗用 `npm run test:lab`，原版用 `npm run check`。

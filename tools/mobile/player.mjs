@@ -1,4 +1,5 @@
 import {build} from 'esbuild';
+import {packAudio} from './audio.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {dirname,resolve,extname} from 'node:path';
@@ -8,6 +9,7 @@ process.chdir(root);
 const output='dist/player';
 await mkdir(output,{recursive:true});
 const read=file=>readFile(file,'utf8');
+const audio=await packAudio();
 const result=await build({
   entryPoints:['lab/machine/desk/app.js'],bundle:true,format:'esm',platform:'browser',
   target:['safari16.4','chrome109'],write:false,minify:true,charset:'utf8',metafile:true,
@@ -19,12 +21,14 @@ const result=await build({
       throw Error('Unexpected network dependency '+path);
     });
     b.onResolve({filter:/\/tune\.js$/},()=>({path:resolve('mobile/player-config.js')}));
+    b.onLoad({filter:/\/near\/cuts\.json$/},()=>({contents:JSON.stringify(audio.index),loader:'json'}));
     b.onLoad({filter:/\.js$/},async({path})=>{
       if(path.includes('node_modules'))return;
       const contents=(await read(path)).replace(/new URL\('([^']+)',import\.meta\.url\)/g,(_,src)=>{
         const media={'.png':'image/png','.bin':'application/octet-stream','.wav':'audio/wav'}[extname(src)];
         if(!media)throw Error(src);
-        return JSON.stringify('data:'+media+';base64,'+readFileSync(resolve(dirname(path),src)).toString('base64'));
+        const bytes=src==='./tape.wav'?audio.wave:readFileSync(resolve(dirname(path),src));
+        return JSON.stringify('data:'+media+';base64,'+bytes.toString('base64'));
       });
       return {contents};
     });
@@ -58,12 +62,13 @@ function failed(){if(!wire.hidden){next.textContent='無法啟動，輕點重試
 window.addEventListener('error',failed);
 window.addEventListener('unhandledrejection',failed);
 </script>
+<script type="text/plain" id="recordings">${audio.credits.join('\n')}</script>
 <script type="module">
 ${js}
 document.getElementById('wire').hidden=true;
 document.getElementById('frame').inert=false;
 </script><script type="text/plain" id="credits">${licenses.join('\n\n')}</script></body></html>`;
-for(const term of ['<aside','開發工具','封面調校','重播進場','data-preset=','cdn.jsdelivr.net','?tools=','封面版本','調校項目']){
+for(const term of ['<aside','開發工具','封面調校','重播進場','data-preset=','cdn.jsdelivr.net','?tools=','封面版本','調校項目','near-config','near-ready','near-trace','mechanism','盲聽比較','分層試音','偏好紀錄']){
   if(doc.includes(term))throw Error('Unexpected player content '+term);
 }
 await writeFile(output+'/index.html',doc);

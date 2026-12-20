@@ -13,7 +13,12 @@ const sounds={
 };
 export async function sound(key,signal){
   if(!await audioEngine.unlock()||signal?.aborted)return;
-  void ready();
+  // The first camera move may unlock Web Audio before its sample has decoded.
+  // Wait for that sound only. Camera and simulation clocks keep running.
+  if(import.meta.env.PLAYER_ONLY){
+    await ready();
+    if(audioEngine.isMuted||signal?.aborted)return;
+  }else void ready();
   if(play(key,signal))return;
   const ctx=audioEngine.context;
   if(key==='paper'){

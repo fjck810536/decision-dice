@@ -25,6 +25,8 @@ export const roundTwo={
 export const secondDefaults={...defaults,print:'P4',choicePrint:'P5',arm:'R3',reel:'R1'};
 export const thirdDefaults={...secondDefaults,...families[0]};
 export const approved={...secondDefaults,big:'B4',small:'S5',dial:'D5',slide:'T4',paper:'F3'};
+// Final per-contact votes supersede the earlier all-3 listening preset.
+export const playerMix=Object.freeze({...approved,floor:'L3',pair:'K2',rim:'W2',roll:'G3'});
 export const fourthDefaults={...approved,...diceFamilies[0]};
 export const printFor=(selection,station)=>station==='choice'?(selection.choicePrint??selection.print):selection.print;
 const trims={P1:.74,P2:.79,P3:.65,P4:.75,P5:.68,R1:1.04,R2:.8,R3:.94,R4:1,

@@ -1,9 +1,9 @@
 // Observe the solver after each fixed step. No changes to forces, feeder,
 // random numbers, materials, renderer or outcome. Keep only acoustic events.
-export function observeRoll(engine,emit){
+export function observeRoll(engine,emit,capture=true){
   const physics=engine.physicsWorld;
-  let world,start;
-  const history=new Map(),recent=[],trace=[];
+  let world,start,index=0;
+  const history=new Map(),recent=[],trace=capture?[]:null;
   function step(){
     const at=Math.round((world.stepnumber-start)*1000/60);
     const pairs=new Map();
@@ -38,8 +38,8 @@ export function observeRoll(engine,emit){
       history.get(h.key).hit=at;
       const note={at,kind:h.kind,power:+Math.min(h.j,16).toFixed(2),
         pan:+h.pan.toFixed(2),density:recent.length};
-      trace.push(note);recent.push(at);
-      emit(note,trace.length-1);
+      trace?.push(note);recent.push(at);
+      emit(note,index++);
     }
   }
   return {

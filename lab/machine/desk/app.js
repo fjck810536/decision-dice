@@ -77,7 +77,7 @@ function returned(){
 const paper=edition?edition.createReader({noise:sound,onClose:returned,paperNoise:(action,kind)=>mechanics?.paper(action,kind)}):
   stationery({brand:'吉成電機',letterhead,footer:'吉凶自負',stamp:'存根',noise:sound,onClose:returned});
 const locked=()=>!!(playing||pan||paper.open||guide?.open);
-const mechanics=!import.meta.env.PLAYER_ONLY&&params.get('audio')==='near'&&edition?.direct?.()
+const mechanics=import.meta.env.PLAYER_ONLY||(params.get('audio')==='near'&&edition?.direct?.())
   ?await (await import('../../sound/near/live.js')).mount(audio):null;
 const run=player(ledger,notify,mechanics);
 const phases={rolling:'運作中',reject:'不計 · 重擲',number:'中選號碼',name:'中選項目',

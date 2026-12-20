@@ -88,7 +88,9 @@ function change(reason){
 export function bind(api){
   const audio=import.meta.env.PLAYER_ONLY?'sample':new URLSearchParams(location.search).get('audio');
   selectSound(['classic','synth'].includes(audio)?audio:'sample',enhanced,api.mechanics?.reel,!!api.mechanics?.watch);
-  quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,additionalHints:enhanced()?[
+  quiet.bind({...api,paper:{guide:options=>api.paper.guide({...options,
+    credits:import.meta.env.PLAYER_ONLY?$('#recordings').textContent.split('\n'):null,
+    additionalHints:enhanced()?[
     '左右拖動桌面換機','點液晶選骰，放開確定','點數量兩側減加','點抽法切換骰子或滾輪','拉到底放開或點紅握把',
     '出現「看結果」時輕點畫面直接出單'
   ]:[],showTools:import.meta.env.PLAYER_ONLY?null:()=>{

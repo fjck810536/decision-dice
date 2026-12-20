@@ -256,7 +256,7 @@ export function thermalReader({type,cue,origin,onClose,noise,paperNoise,finishPa
       check();back();
     });
   }
-  function guide({clear,reset,showTools,toolLabel,home,extras=[],additionalHints=[]}){
+  function guide({clear,reset,showTools,toolLabel,home,credits,extras=[],additionalHints=[]}){
     open('menu','操作說明與設定',()=>{
       header('操作說明',36,'JC-88','JC-89');
       const hints=['轉旋鈕選骰型或選項數','上方撥桿切換模式','填寫選項可自訂名稱','按紅鍵擲骰，拉桿抽選','點紙條看本次明細','從桌邊存根夾翻舊單'];
@@ -264,6 +264,22 @@ export function thermalReader({type,cue,origin,onClose,noise,paperNoise,finishPa
       if(!clear)hints.unshift(extras.length?'點機器靠近，選單查存根':'點機器靠近，點存根翻閱');
       for(const text of hints){
         const p=blank(28);write(p,text,4,6,ink);print(page,p,text);
+      }
+      if(credits?.length){
+        const list=element('details','credits'),label=element('summary','');
+        const title=blank(44);
+        title.box(4,0,width-8,1,pale);
+        write(title,'＋ 音效來源與授權',4,14,red);
+        mark(label,title,'音效來源與授權');
+        list.append(label);page.append(list);
+        list.ontoggle=()=>{
+          if(!list.open||list.childElementCount>1)return;
+          for(const text of credits){
+            const lines=layout(text,width-8),p=blank(lines.length*20+7);
+            draw(p,lines,4,3,text.startsWith('https://')?pale:ink);
+            print(list,p,text);
+          }
+        };
       }
       const menu=()=>{
         bottom.replaceChildren();

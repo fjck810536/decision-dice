@@ -30,6 +30,8 @@ button.cue:is(:hover,:active,:focus-visible):enabled .down{translate:0 3px}
 .sheet{position:relative;width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y pinch-zoom;transform-origin:50% 80%}
 .sheet:focus{outline:none}
 .sheet::-webkit-scrollbar{display:none}
+.sheet .credits summary{display:block;cursor:pointer;min-height:44px}
+.sheet .credits summary::-webkit-details-marker{display:none}
 .sheet canvas,.under canvas{max-width:100%}
 .sheet::after{content:'';position:absolute;top:0;right:0;width:16px;height:16px;background:#b09169;clip-path:polygon(0 0,100% 100%,0 100%)}
 .entry{position:relative;display:block;min-height:44px}
