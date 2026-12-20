@@ -11,13 +11,29 @@ export const parts={
   slide:{title:'撥桿',ref:'switch',versions:{T1:'桌前',T2:'近距離'}}
 };
 export const defaults={print:'P3',arm:'R2',reel:'R2',big:'B2',small:'S2',dial:'D2',slide:'T2'};
+// Keep round one frozen. The close reel is the same R2 in both panels.
+export const roundTwo={
+  print:{title:'送紙',ref:'lxFeed',versions:{P4:'連續推送',P5:'分段推送'}},
+  arm:{title:'拉桿',ref:'armClean',versions:{R3:'滑順入扣',R4:'清脆回位'}},
+  reel:parts.reel
+};
+export const secondDefaults={...defaults,print:'P4',arm:'R4'};
+const trims={P1:.74,P2:.79,P3:.65,P4:.75,P5:.68,R1:1.04,R2:.8,R3:.94,R4:1,
+  B1:1.15,B2:.92,S1:1.38,S2:.9,D1:1.1,D2:.81,T1:1.35,T2:1.15};
+export function voiced(rig,id){
+  return {hit:(layer,at,key,a,b,vol,...rest)=>rig.hit(layer,at,key,a,b,vol*trims[id],...rest)};
+}
 export const names=Object.keys(parts);
-export function checked(raw={}){
-  const selected={...defaults};
-  for(const id of names)if(Object.hasOwn(parts[id].versions,raw[id]))selected[id]=raw[id];
+export function checked(raw={},catalog=parts){
+  const selected={...(catalog===roundTwo?secondDefaults:defaults)};
+  for(const id of names){
+    const versions=(catalog[id]||parts[id]).versions;
+    if(Object.hasOwn(versions,raw?.[id]))selected[id]=raw[id];
+  }
   return selected;
 }
 export const references={
+  lxFeed:[54010,55510],armClean:[71590,72420],
   lx:[174,2960], bill:[0,1554], label:[329,4160], zebra:[187,4250], olympia:[780,3510],
   arm:[0,1150], reel:[2300,4780], press:[270,920], mini:[0,395], dial:[1860,2180],
   switch:[2360,4760],rustle:[0,982]
@@ -42,7 +58,8 @@ const edits={
   pop:['label',[[365,459],[420,505],[3747,4006]]]
 };
 export function strike(rig,part,id,act,time,variation=0,speed=1){
-  const v=variation%3,near=id.endsWith('2'),pitch=[1,.974,1.037][v];
+  const v=variation%3,oiled=part==='arm'&&(id==='R3'||id==='R4');
+  const near=id.endsWith('2')||oiled,pitch=[1,.974,1.037][v];
   const pan={print:0,arm:.28,reel:0,big:.23,small:-.045,dial:-.27,slide:.24}[part];
   const levels=part==='print'?[1,1,1,1]:near?[1.22,1.12,.55,1.15]:[.56,.84,1.76,.76];
   const voices=[];
@@ -65,7 +82,63 @@ export function strike(rig,part,id,act,time,variation=0,speed=1){
     }
     hit(2,at+9,'punch',g*.62,rate*.78,540,(v+1)%3,{decay:116});
   }
-  if(part==='print'){
+  if(part==='print'&&(id==='P4'||id==='P5')){
+    // Only the first paper advance and the final ejection on the LX-400.
+    // No head travel, dot strikes, cutter or confirmation tone in either take.
+    const quick=act==='short',step=id==='P5';
+    raw(0,0,'lx',177,269,.15,1.08*pitch,3800);
+    if(quick){
+      raw(1,8,'lx',300,470,.46,1.13,5100,{attack:7});
+      raw(2,9,'lxFeed',54230,54390,.17,.97,680);
+      raw(3,150,'lxFeed',55362,55442,.22,1.25,4000);
+      return voices;
+    }
+    if(step){
+      // Two changes of load on a 3 + 5 + 4 stroke paper advance.
+      for(const [i,[at,start,len,rate]] of [[6,325,194,.97],[249,279,376,1.06],[664,357,312,1.09]].entries()){
+        raw(1,at,'lx',start,start+len,.39,rate,4400,{attack:18,endRate:rate*.96});
+        raw(0,at+62,'rustle',[53,285,672][i],[218,546,873][i],.17,.91,7200,{attack:10});
+      }
+      raw(2,12,'lxFeed',54050,54950,.16,.96,710,{attack:22});
+      raw(0,550,'rustle',53,390,.095,.87,4600,{attack:26});
+    }else{
+      raw(1,10,'lxFeed',54430,55360,.33,.944,4900,{endRate:1.026,ramp:198,attack:23});
+      raw(2,14,'lxFeed',54042,54855,.16,.89,630,{attack:22});
+      raw(1,8,'lx',287,674,.138,.97,4700,{attack:24});
+      raw(0,65,'rustle',39,644,.218,.78,7800,{attack:28,pan:-.04});
+      raw(0,685,'rustle',672,904,.179,.96,6900,{attack:19,pan:.06});
+    }
+    raw(3,step?938:892,'lxFeed',55362,55502,.23,1.16*pitch,3600);
+    raw(3,step?905:869,'rustle',856,994,.087,.94,6400,{attack:12});
+  }else if(oiled){
+    // Keep the metal contact at the gate, never in the moving rail grain.
+    // Releasing short of the gate returns the spring without the sharp catch.
+    const bright=id==='R4';
+    if(act==='drag'){
+      const a=[71629,71726,71812][v];
+      raw(1,0,'armClean',a,a+78,(bright?.105:.18)*(.44+.56*speed),.91+speed*.31,bright?4200:2700,{attack:9});
+      hit(0,1,'travel',.044+.037*speed,1.3,1900,v,{attack:8});
+    }else if(act==='lock'){
+      const tooth=[1304,1452,1171][v];
+      raw(0,0,'olympia',tooth,tooth+72,bright?.49:.32,(bright?1.17:.98)*pitch,11100);
+      if(bright){
+        raw(1,21,'olympia',1173,1255,.43,1.16*pitch,12000);
+        raw(2,5,'armClean',72085,72221,.42,1.1,1300);
+      }else{
+        raw(1,8,'armClean',72003,72141,.32,1.24*pitch,5600);
+        raw(2,12,'armClean',72081,72326,.63,.86*pitch,940);
+      }
+    }else{
+      const cancel=act==='cancel';
+      raw(1,0,'armClean',71708,71867,cancel?.095:.17,1.28*pitch,3100,{attack:12});
+      raw(2,47,'armClean',72124,72359,cancel?.17:bright?.21:.39,1.12,820);
+      raw(3,52,'armClean',72205,72384,cancel?.14:bright?.12:.23,1.22*pitch,6200);
+      if(!cancel){
+        raw(3,bright?36:56,'olympia',1210,1284,bright?.38:.19,1.27*pitch,11900);
+        if(bright)raw(3,93,'olympia',1454,1559,.29,1.16*pitch,9300);
+      }
+    }
+  }else if(part==='print'){
     if(act==='short'){
       hit(0,0,'start',.29,1.42,6600,1);
       raw(3,94,'bill',1106,1303,.55,1.65,8200);

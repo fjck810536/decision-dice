@@ -3,7 +3,8 @@ import {createServer} from 'vite';
 import {sequence} from './near-sequence.mjs';
 import {mkdir,writeFile,copyFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const root='dist/near';
+const second=process.argv.includes('--second');
+const root=second?'dist/near-2':'dist/near';
 await mkdir(root,{recursive:true});
 for(const file of ['CREDITS.md','sources.json','cuts.json'])await copyFile('lab/sound/near/'+file,root+'/'+file);
 await copyFile('lab/sound/CREDITS.md',root+'/legacy-credits.md');
@@ -31,10 +32,17 @@ try{
         return (await import('./near/score.js')).names;
       });
       const report={};
-      for(const name of names){
-        const results=await p.evaluate(async({name,chrome})=>{
-          const {compare}=await import('./near/compare.js');
-          const group=await compare(window.tape,name);
+      for(const name of second?['print','arm','reel','chain']:names){
+        const results=await p.evaluate(async({name,chrome,second})=>{
+          const {compare,render}=await import('./near/compare.js');
+          const group=name==='chain'?[]:await compare(window.tape,name,second);
+          if(name==='chain'){
+            for(const arm of ['R3','R4'])for(const print of ['P4','P5']){
+              const id=arm+'-R2-'+print;
+              const item=await render(window.tape,name,id,-1,{arm,reel:'R2',print});
+              group.push({...item,trim:1});
+            }
+          }
           return group.map(({id,buffer,trim,peak,end,level})=>{
             const l=buffer.getChannelData(0),r=buffer.getChannelData(1);
             const pcm=new Int16Array(l.length*2);
@@ -53,12 +61,12 @@ try{
             return {id,trim,peak:20*Math.log10(peak*trim),level:20*Math.log10(level*trim),
               left:Math.sqrt(left/l.length),right:Math.sqrt(right/l.length),last,end,data};
           });
-        },{name,chrome});
+        },{name,chrome,second});
         report[name]={};
         for(const {data,...result} of results){
           const {id,peak,left,right,last,level}=result;
           assert(peak<-2.9&&left>.0001&&right>.0001&&last<.0001,name+id+JSON.stringify(result));
-          assert(Math.abs(level-results[0].level)<.1);
+          if(name!=='chain')assert(Math.abs(level-results[0].level)<.1);
           report[name][id]=result;
           if(!chrome)continue;
           await save(name+'-'+id,data);
@@ -71,7 +79,7 @@ try{
         b.id='unlock';b.textContent='錄製測試';b.onclick=()=>engine.unlock();document.body.prepend(b);
       });
       await p.locator('#unlock').click();
-      const {data,...capture}=await p.evaluate(sequence);
+      const {data,...capture}=await p.evaluate(sequence,second);
       const {peak,sampleRate,marks,gaps,bearing,difference}=capture;
       console.log(driver.name(),'live',sampleRate,'Hz, peak dBFS',(20*Math.log10(peak)).toFixed(2),'silent gaps',gaps);
       await writeFile(root+'/'+driver.name()+'-live.json',JSON.stringify(capture,null,2));

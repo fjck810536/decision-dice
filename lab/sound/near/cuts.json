@@ -82,5 +82,19 @@
     "offset": 41.242,
     "gain": 0.89722,
     "sha256": "e617bb0d728d95f0eb81e1eead958f05b0036159a11dbc296917375eb31c671f"
+  },
+  "lxFeed": {
+    "start": 53910,
+    "end": 55550,
+    "offset": 42.314,
+    "gain": 1.69923,
+    "sha256": "499b9da96adc4fc1a5c0bf7593c3b961426b5d89d1a6054f0f096d2b443394ce"
+  },
+  "armClean": {
+    "start": 71550,
+    "end": 72450,
+    "offset": 43.986,
+    "gain": 2.12612,
+    "sha256": "f845586d79f3775891df404b9a806998f5f920699ce2a3d7b97edcdc1d0283fe"
   }
 }

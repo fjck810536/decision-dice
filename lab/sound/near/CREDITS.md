@@ -17,6 +17,8 @@
 | switch | [木板上的滑動開關](https://freesound.org/people/kamgam/sounds/788044/) | kamgam | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2270–4840 |
 | rustle | [紙張摩擦](https://freesound.org/people/Breviceps/sounds/447932/) | Breviceps | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0–1040 |
 
+第二輪另取同兩卷 HQ 預覽帶的末段。lxFeed 使用 viertelnachvier 的 [LX-400](https://freesound.org/people/viertelnachvier/sounds/181420/) 53910–55550 ms，授權同 lx。armClean 使用 designerschoice 的[古董拉霸拉桿](https://freesound.org/people/designerschoice/sounds/808161/) 71550–72450 ms，授權同 arm。P4、P5 只剪輯送紙及紙張滑動。R3、R4 以 arm、armClean 和 olympia 製作滑軌、止擋與回位，調整速度、音量、包絡和頻帶。
+
 ## 編輯與對照
 
 - 代號前的 @ 表示真機節選。來源為公開 HQ 預覽 MP3，作單聲道重採樣、40 Hz 高通、剪輯、淡入淡出和電平匹配。Zebra 是電磁訊號，只用於研究。

@@ -1,6 +1,6 @@
 // This runs inside the browser. Record the output of the same compressor and
 // master used by the opted-in machine, without monitoring the user's devices.
-export async function sequence(){
+export async function sequence(second=false){
   const {mount}=await import('/lab/sound/near/live.js');
   const {audioEngine:engine}=await import('/src/audio/audio-engine.js');
   const ctx=engine.context;
@@ -18,6 +18,7 @@ export async function sequence(){
   URL.revokeObjectURL(url);
   const recorder=new AudioWorkletNode(ctx,'near-recorder',{channelCount:2,channelCountMode:'explicit'});
   const m=await mount(engine),chunks=[];
+  if(second)window.postMessage({type:'near-config',round:2},location.origin);
   engine.master.disconnect();
   engine.master.connect(recorder).connect(ctx.destination);
   recorder.port.onmessage=e=>chunks.push(e.data);

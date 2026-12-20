@@ -1,5 +1,5 @@
 import {scheduleSample} from '../foley.js';
-import {strike,parts,references} from './score.js';
+import {strike,parts,references,roundTwo,voiced} from './score.js';
 import {rack} from './rig.js';
 
 const oldFlows={
@@ -63,9 +63,9 @@ export function measure(buffer){
   if(!live.length)throw Error('音檔沒有訊號');
   return {peak,end:end/rate,level:Math.sqrt(live.reduce((s,x)=>s+x,0)/live.length)};
 }
-export async function render(recordings,part,id,solo=-1){
+export async function render(recordings,part,id,solo=-1,chain=null){
   const ref=id.startsWith('@')?id.slice(1):null;
-  const duration=ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
+  const duration=chain?3.18:ref?(references[ref][1]-references[ref][0])/1000+0.1:1.44;
   const ctx=new OfflineAudioContext(2,Math.ceil(48000*duration),48000);
   const rig=rack(ctx,recordings,ctx.destination);
   if(ref){
@@ -74,14 +74,23 @@ export async function render(recordings,part,id,solo=-1){
   }else if(id==='old')old(ctx,ctx.destination,recordings,part);
   else{
     if(solo>=0)rig.channels.forEach((g,i)=>g.gain.value=Number(i===solo));
-    perform(rig,part,id);
+    if(chain){
+      // Mirror the 145+55 ms pull, 920 ms spin and two 390 ms readouts.
+      for(const [key,t] of [['arm',0],['reel',.2],['print',1.9]])
+        perform(voiced(rig,chain[key]),key,chain[key],t);
+    }else perform(rig,part,id);
   }
   const buffer=await ctx.startRendering();
   return {id,buffer,...measure(buffer)};
 }
-export async function compare(recordings,part){
-  const choices=parts[part],list=[];
-  for(const id of ['@'+choices.ref,...(part==='print'?['@bill']:[]),'old',...Object.keys(choices.versions)]){
+export async function compare(recordings,part,second=false){
+  // Retain the original headroom even though only two choices are displayed.
+  if(second&&part==='reel')return (await compare(recordings,part))
+    .filter(item=>Object.hasOwn(parts.reel.versions,item.id));
+  const choices=(second?roundTwo:parts)[part],list=[];
+  const refs=second?{print:['@lxFeed'],arm:['@arm']}[part]:
+    ['@'+choices.ref,...(part==='print'?['@bill']:[]),'old'];
+  for(const id of [...refs,...Object.keys(choices.versions)]){
     list.push(await render(recordings,part,id));
   }
   // Lower the entire group if any member would clip. Never normalise the

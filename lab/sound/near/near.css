@@ -53,6 +53,12 @@ body.sealed #choices{grid-template-columns:repeat(var(--n),1fr)}
 #answer{margin-top:20px}
 #vote{flex:1}
 #mix{margin-top:20px;border-top:1px solid var(--edge)}
+#runline{padding:14px 0;border-bottom:1px solid var(--edge)}
+.run-actions{display:flex;gap:7px}
+.run-actions button{flex:1;padding-inline:4px}
+#setlist{margin-top:8px;color:var(--fade);font-size:14px}
+#round{color:var(--green)}
+.live #chain{display:none}
 .row span{margin-right:auto;font-size:13px}
 .fader{display:grid;grid-template-columns:74px minmax(80px,1fr) 52px;gap:13px;align-items:center;margin-top:4px}
 .fader button{padding:0;min-height:44px}
@@ -89,6 +95,9 @@ body.live #panel{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 30
   nav button{letter-spacing:0}
   #panel,body.live #panel{display:flex;flex-direction:column;gap:10px}
   #parts,.live #parts{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .second #parts{grid-template-columns:repeat(3,1fr)}
+  .second #runline{padding:10px 0}
+  .second #setlist{font-size:13px}
   #parts button,.live #parts button{font-size:14px;text-align:center;padding:0;min-height:44px}
   #parts small{display:none}
   .display{padding:10px 12px}

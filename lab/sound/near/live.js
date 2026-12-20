@@ -1,12 +1,12 @@
 import {bank,rack} from './rig.js';
-import {defaults,checked,strike} from './score.js';
+import {defaults,checked,strike,roundTwo,voiced} from './score.js';
 
 // Only mounted by the opt-in lab frame. No outcome, pool or random stream
 // travels over this interface. The parent may only change acoustic settings.
 export async function mount(engine){
   const tape=await bank(new OfflineAudioContext(2,128,48000));
   let chosen=defaults,levels=[1,1,1,1],rig,muted=false,down,spin=false,loops=[],drag=[];
-  const count={},trims={P1:.74,P2:.79,P3:.65,B1:1.15,B2:.92,S1:1.38,S2:.9,D1:1.1,D2:.81,T1:1.35,T2:1.15};
+  const count={};
   let position=0,lastDrag=-1,lastMotion=-1;
   function bus(){
     if(muted||engine.isMuted||!engine.master||document.hidden)return;
@@ -25,9 +25,7 @@ export async function mount(engine){
     const key=part==='slide'?part:part+'.'+action;
     const i=count[key]||0,id=chosen[part],time=engine.context.currentTime+delay;
     count[key]=(i+1)%3;
-    const scale=trims[id]??(id==='R1'?1.04:.8);
-    const send={hit:(layer,at,key,a,b,vol,...rest)=>rig.hit(layer,at,key,a,b,vol*scale,...rest)};
-    const handles=strike(send,part,id,action,time,i,velocity);
+    const handles=strike(voiced(rig,id),part,id,action,time,i,velocity);
     window.dispatchEvent(new CustomEvent('mechanism',{detail:{part,action,id,time}}));
     return handles;
   }
@@ -72,7 +70,7 @@ export async function mount(engine){
     signal?.addEventListener('abort',()=>voices.forEach(h=>h.stop()),{once:true});
   }
   function configure(data){
-    chosen=checked(data.selected);
+    chosen=checked(data.selected,data.round===2?roundTwo:undefined);
     levels=[0,1,2,3].map(i=>Number.isFinite(data.levels?.[i])?Math.max(0,Math.min(1.5,data.levels[i])):1);
     rig?.levels(levels);
     if(muted!==!!data.paused){

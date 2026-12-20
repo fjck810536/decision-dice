@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 
 const phone = process.argv.includes('--phone');
 const sound = process.argv.includes('--sound');
+const room = '/lab/sound/near/' + (process.argv.includes('--second') ? '?round=2' : '');
 const finish = process.argv.includes('--finish');
 const mix = finish || process.argv.includes('--mix');
 const cover = mix || process.argv.includes('--cover');
@@ -16,7 +17,7 @@ const refine = controls || process.argv.includes('--refine');
 const machine = refine || process.argv.includes('--machine');
 const lab = sound || machine || process.argv.includes('--lab');
 const testLab = lab && process.argv.includes('--test');
-const path = sound ? '/lab/sound/near/' : finish ? '/lab/machine/cover/?tools=1&preset=e2' : mix ? '/lab/machine/cover/?tools=1&preset=d2' : cover ? '/lab/machine/cover/' : home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
+const path = sound ? room : finish ? '/lab/machine/cover/?tools=1&preset=e2' : mix ? '/lab/machine/cover/?tools=1&preset=d2' : cover ? '/lab/machine/cover/' : home ? '/lab/machine/home/' : relief ? '/lab/machine/relief/' : quiet ? '/lab/machine/quiet/' : desk ? '/lab/machine/desk/?method=slot' : controls ? '/lab/machine/controls/' : refine ? '/lab/machine/refine/' : machine ? '/lab/machine/' : lab ? '/lab/' : '/';
 const addresses = Object.entries(networkInterfaces())
   .filter(([name]) => /^en\d+$/.test(name))
   .sort(([a], [b]) => a.localeCompare(b))

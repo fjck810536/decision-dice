@@ -1,10 +1,13 @@
-import {layers,parts,names,checked,references} from './score.js';
-import sources from './sources.json';
+import {layers,parts as first,roundTwo,checked,references} from './score.js';
+import recordings from './sources.json';
 import {bank} from './rig.js';
 import {compare,render} from './compare.js';
 import {schematic,scope,heading} from './display.js';
 
 const $=s=>document.querySelector(s);
+const second=new URLSearchParams(location.search).get('round')==='2';
+const parts=second?roundTwo:first,names=Object.keys(parts);
+const sources=recordings.filter(s=>second?['lxFeed','arm','armClean','olympia','reel','rustle'].includes(s.id):!s.recording);
 const status=message=>$('#status').textContent=message;
 const button=(label,fn)=>{
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b;
@@ -12,15 +15,22 @@ const button=(label,fn)=>{
 const selected=(el,value)=>el.setAttribute('aria-pressed',String(value));
 const letter=i=>String.fromCharCode(65+i);
 const sourceFor=id=>sources.find(s=>s.id===id.slice(1));
-const storage='decision-dice:near:1';
+const storage='decision-dice:near:'+(second?2:1);
 let saved;
 try{saved=JSON.parse(localStorage.getItem(storage));}catch{}
 const history=Array.isArray(saved?.history)?saved.history:[];
-const selection=checked(saved?.selected);
+const selection=checked(saved?.selected,parts);
 const gains=layers.map((_,i)=>Number.isFinite(saved?.gains?.[i])?Math.max(0,Math.min(1.5,saved.gains[i])):1);
-function snapshot(){return JSON.stringify({version:1,selected:selection,gains,history},null,2);}
+function snapshot(){return JSON.stringify({version:1,round:second?2:1,selected:selection,gains,history},null,2);}
+const itinerary=()=>['arm','reel','print'].map(key=>parts[key].title+' '+selection[key]).join('　→　');
 function persist(){
   $('#count').textContent=String(history.length).padStart(2,'0');
+  if(second){
+    $('#setlist').textContent=itinerary();
+    const recorded=history[0]?.set&&history[0].name===itinerary()&&history[0].gains.every((n,i)=>n===gains[i]);
+    $('#remember').disabled=!!recorded;
+    $('#remember').textContent=recorded?'已記下這組':'記下這組';
+  }
   try{localStorage.setItem(storage,snapshot());}catch{status('這次偏好僅在分頁內保留，請匯出紀錄。');}
 }
 function tag(id){
@@ -41,7 +51,7 @@ const cache=new Map(),stems=new Map(),heard=new Set();
 const blind=()=>mode==='blind'&&sealed;
 const frame=()=>$('#live iframe');
 function send(){
-  frame()?.contentWindow.postMessage({type:'near-config',selected:selection,
+  frame()?.contentWindow.postMessage({type:'near-config',round:second?2:1,selected:selection,
     levels:gains.map((g,i)=>solo<0||solo===i?g:0),paused:mode!=='live'||document.hidden},location.origin);
 }
 window.addEventListener('message',e=>{
@@ -49,7 +59,9 @@ window.addEventListener('message',e=>{
 });
 function halt(){
   playId++;
+  const wasChain=playing?.chain;
   playing?.stop();playing=null;
+  if(wasChain)focus();
   $('#lamp').textContent='●　STANDBY';
   scope($('#trace'),order[current],blind());
 }
@@ -57,7 +69,7 @@ function fail(e){
   console.error(e);halt();status('無法播放，請確認聲音權限與連線後重新載入。');
 }
 function group(id){
-  if(!cache.has(id))cache.set(id,compare(tape,id));
+  if(!cache.has(id))cache.set(id,compare(tape,id,second));
   return cache.get(id);
 }
 function focus(){
@@ -70,15 +82,16 @@ function focus(){
   [...$('#choices').children].forEach((b,i)=>selected(b,i===current));
   scope($('#trace'),item,blind());
 }
-function animate(token,t,secs){
+function animate(token,t,item){
   if(token!==playId||!playing||blind())return;
-  scope($('#trace'),order[current],false,Math.min(1,(ctx.currentTime-t)/secs));
-  requestAnimationFrame(()=>animate(token,t,secs));
+  scope($('#trace'),item,false,Math.min(1,(ctx.currentTime-t)/item.end));
+  requestAnimationFrame(()=>animate(token,t,item));
 }
-async function listen(i){
+async function listen(i,chain=false){
   if(!order[i])return;
   halt();current=i;
-  const item=order[i],token=playId;
+  let item=order[i];
+  const token=playId;
   if(mode==='mix'||mode==='live'){
     selection[part]=item.id;persist();send();
   }
@@ -87,14 +100,20 @@ async function listen(i){
   ctx??=new AudioContext();
   if(ctx.state!=='running')await ctx.resume();
   if(token!==playId)return;
+  const sequence=chain?{...selection}:null;
+  if(chain){
+    item=await render(tape,'chain',itinerary(),-1,sequence);
+    if(token!==playId)return;
+    item.trim=1;
+  }
   let buffers=[item.buffer];
   if(mode==='mix'){
-    const key=part+item.id;
+    const key=chain?item.id:part+item.id;
     if(!stems.has(key)){
       const kind=part;
       stems.set(key,(async()=>{
         const out=[];
-        for(let n=0;n<4;n++)out.push((await render(tape,kind,item.id,n)).buffer);
+        for(let n=0;n<4;n++)out.push((await render(tape,kind,item.id,n,sequence)).buffer);
         return out;
       })());
     }
@@ -110,20 +129,25 @@ async function listen(i){
     node.connect(gain).connect(bus);node.start(t);
     return {node,gain};
   });
-  playing={channels,stop(){
+  playing={channels,chain,stop(){
     const now=ctx.currentTime;
     bus.gain.setTargetAtTime(0,now,.002);
     for(const v of channels)v.node.stop(now+.015);
   }};
   heard.add(current);focus();$('#lamp').textContent='●　PLAY';
+  if(chain){
+    $('#title').textContent='連聽整段';
+    $('#sub').textContent=[selection.arm,selection.reel,selection.print].join(' → ');
+  }
   channels[0].node.onended=()=>{
     bus.disconnect();
     if(token!==playId)return;
     playing=null;
+    if(chain)focus();
     $('#lamp').textContent='●　STANDBY';
-    if(loop)setTimeout(()=>{if(token===playId)listen(current).catch(fail);},320);
+    if(loop)setTimeout(()=>{if(token===playId&&loop)listen(current,chain).catch(fail);},320);
   };
-  animate(token,t,item.end);
+  animate(token,t,item);
 }
 function choices(){
   $('#choices').replaceChildren();
@@ -177,13 +201,14 @@ async function show(next,channel=part){
   $('#answer').hidden=mode!=='blind';
   $('#credits').hidden=!study;
   $('#mix').hidden=mode!=='mix'&&!isLive;
+  $('#chain').disabled=$('#remember').disabled=true;
   $('#player').hidden=isLive;$('#live').hidden=!isLive;
   $('#title').textContent=parts[part].title;
   $('#sub').textContent='準備錄音帶…';
   $('#prompt').textContent={
     blind:'點字母試聽同一個機件，選出最有實感的一段。',
     study:'原始錄音節選',
-    mix:'點選版本試聽，調整四層聲音。',
+    mix:second?'點音色單聽，再連聽拉桿、雙鼓輪與送紙。':'點選版本試聽，調整四層聲音。',
     live:'選擇音色後，直接在機台操作。'
   }[mode];
   status('');schematic($('#diagram'),part);
@@ -216,10 +241,11 @@ async function show(next,channel=part){
   if(gen!==generation)return;
   if(blind()){
     order=shuffle(data);
-    status('已平衡音量。含真機、舊版與新設計，選好才揭曉。');
+    status(second?'已平衡音量。選好揭曉才會記錄這一票。':'已平衡音量。含真機、舊版與新設計，選好才揭曉。');
   }else{
     order=data.filter(t=>Object.hasOwn(parts[part].versions,t.id));
     current=order.findIndex(t=>t.id===selection[part]);
+    if(second){$('#chain').disabled=false;persist();}
     status(isLive?'可左右換機。調整聲音保留目前的設定與存根。':'移動滑桿時可循環播放。再點一次層名返回全混音。');
   }
   choices();
@@ -229,6 +255,19 @@ function switchTo(mode,id=part){
   show(mode,id).catch(fail);
 }
 function initialise(){
+  if(second){
+    document.body.classList.add('second');
+    document.title='機械近聽室 ｜ 送紙與拉桿';
+    $('.brand small').textContent='DECISION DICE　/　03.1';
+    $('#round').href='./';$('#round').textContent='回到第一輪 →';
+    $('#runline').hidden=false;
+    $('#log p').textContent='第二輪的盲聽投票與手動記下的組合。試聽和切換不投票。紀錄只存於這個瀏覽器。';
+    $('#chain').onclick=()=>listen(current,true).catch(fail);
+    $('#remember').onclick=()=>{
+      history.unshift({date:new Date().toISOString(),name:itinerary(),set:{...selection},gains:[...gains]});
+      persist();status('已記下這組音色與四層音量。');
+    };
+  }
   for(const tab of document.querySelectorAll('nav button'))tab.onclick=()=>switchTo(tab.dataset.mode);
   const select=document.createElement('select');select.setAttribute('aria-label','機件');
   for(const [i,id] of names.entries()){
@@ -241,7 +280,7 @@ function initialise(){
   for(const row of sources)$('#source').append(new Option(row.title,row.id));
   $('#source').onchange=e=>{
     ref=e.target.value;
-    const family={label:'print',bill:'print',zebra:'print',rustle:'print',reel:'reel'};
+    const family={label:'print',bill:'print',zebra:'print',rustle:'print',reel:'reel',arm:'arm'};
     show('study',family[ref]||names.find(n=>parts[n].ref===ref)||part).catch(fail);
   };
   layers.forEach((name,i)=>{
@@ -268,7 +307,7 @@ function initialise(){
     if(!history.length)list.textContent='還沒有揭曉紀錄。';
     for(const entry of history){
       const li=document.createElement('li');
-      li.textContent=parts[entry.part]?.title+'　'+entry.name+'　'+new Date(entry.date).toLocaleString('zh-TW');
+      li.textContent=(entry.set?'整組':parts[entry.part]?.title)+'　'+entry.name+'　'+new Date(entry.date).toLocaleString('zh-TW');
       list.append(li);
     }
     $('#log').showModal();
@@ -276,12 +315,12 @@ function initialise(){
   $('#close').onclick=()=>$('#log').close();
   $('#export').onclick=()=>{
     const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));link.download='decision-dice-near.json';
+    link.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));link.download=second?'decision-dice-near-2.json':'decision-dice-near.json';
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();send();});
   window.addEventListener('pagehide',halt);
-  persist();switchTo('blind');
+  persist();switchTo(second?'mix':'blind');
 }
 heading($('h1')).catch(console.warn);
 try{

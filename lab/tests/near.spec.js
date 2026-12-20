@@ -122,3 +122,48 @@ test('雙機同桌切音色，拖動取消、停輪、快進與按住回彈',asy
   await frame.locator('figure:visible [data-control=mode]').tap();
   expect((await acts()).at(-1)).toMatch(/^slide/);
 });
+test('送紙與拉桿第二輪，連聽、記下整組及實際機台各自獨立',async({page},info)=>{
+  const choices=page.locator('#choices button');
+  await choices.first().tap();
+  await page.locator('#vote').tap();
+  const before=await store(page);
+  await page.locator('#round').tap();
+  await expect(choices.first()).toHaveText('P4連續推送');
+  await expect(page.locator('#setlist')).toContainText('拉桿 R4　→　雙鼓輪 R2　→　送紙 P4');
+  for(const [width,height] of [[320,568],[390,844],[1024,820]]){
+    await page.setViewportSize({width,height});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+    await shot(page,info,'second'+width);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await choices.last().tap();
+  await page.locator('#parts button').nth(1).tap();
+  await expect(choices.first()).toHaveText('R3滑順入扣');
+  await choices.first().tap();
+  await page.locator('#chain').tap();
+  await expect(page.locator('#title')).toHaveText('連聽整段');
+  await expect(page.locator('#sub')).toHaveText('R3 → R2 → P5');
+  await page.locator('#stop').tap();
+  await expect(page.locator('#count')).toHaveText('00');
+  await page.locator('#remember').tap();
+  await expect(page.locator('#remember')).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('#count')).toHaveText('01');
+  await page.locator('#memory').tap();
+  await expect(page.locator('li')).toContainText('拉桿 R3　→　雙鼓輪 R2　→　送紙 P5');
+  await page.locator('#close').tap();
+  await mode(page,'blind');
+  await expect(choices).toHaveCount(3);
+  await mode(page,'study');
+  await expect(page.locator('#title')).toContainText('送紙');
+  await mode(page,'live');
+  const f=page.frameLocator('#live iframe'),shop=f.locator('#shop');
+  await expect(shop).toHaveAttribute('data-stop','home');
+  await shop.evaluate(()=>{window.events=[];window.addEventListener('mechanism',e=>window.events.push(e.detail.id));});
+  await f.locator('[data-enter=choice]').tap();
+  await expect(shop).toHaveAttribute('data-stop','choice');
+  await f.locator('figure:visible [data-control=fire]').tap();
+  await expect(shop).toHaveAttribute('data-history','1');
+  expect(await shop.evaluate(()=>[...new Set(window.events)])).toEqual(['R3','R2','P5']);
+  expect(await store(page)).toEqual(before);
+});

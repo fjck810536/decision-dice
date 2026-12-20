@@ -42,6 +42,13 @@
         <button id="shuffle">重新洗牌</button>
       </div>
       <div id="mix">
+        <div id="runline" hidden>
+          <div class="run-actions">
+            <button id="chain" class="primary">▶　連聽整段</button>
+            <button id="remember">記下這組</button>
+          </div>
+          <p id="setlist"></p>
+        </div>
         <div class="row"><h3>聲音分層</h3><span>點層名獨聽</span><button id="flat">重設</button></div>
         <div id="faders"></div>
       </div>
@@ -62,7 +69,7 @@
     </div>
   </section>
 </main>
-<footer><a href="../">←　第一代試音室</a><span>STEREO　/　耳機低音量起聽</span></footer>
+<footer><a href="../">←　第一代試音室</a><a id="round" href="?round=2">第二輪　送紙與拉桿 →</a><span>STEREO　/　耳機低音量起聽</span></footer>
 <dialog id="log">
   <div class="row"><h2>偏好紀錄</h2><button id="close">關閉</button></div>
   <p>每一次揭曉各記一筆。設定與紀錄只存放於本機。</p>

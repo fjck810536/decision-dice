@@ -106,5 +106,25 @@
     "page": "https://freesound.org/people/Breviceps/sounds/447932/",
     "url": "https://cdn.freesound.org/previews/447/447932_9159316-hq.mp3",
     "note": "薄紙擦過入口時，細小的高頻沙聲。"
+  },
+  {
+    "id": "lxFeed",
+    "recording": "lx",
+    "title": "Epson LX-400 送紙",
+    "author": "viertelnachvier",
+    "license": "CC0 1.0",
+    "page": "https://freesound.org/people/viertelnachvier/sounds/181420/",
+    "url": "https://cdn.freesound.org/previews/181/181420_2633921-hq.mp3",
+    "note": "同一卷錄音的末段。聽印字頭停下來後，滾軸如何把紙推到最後一刻才停住。"
+  },
+  {
+    "id": "armClean",
+    "recording": "arm",
+    "title": "老拉霸的順滑行程",
+    "author": "designerschoice",
+    "license": "CC BY 4.0",
+    "page": "https://freesound.org/people/designerschoice/sounds/808161/",
+    "url": "https://cdn.freesound.org/previews/808/808161_6951162-hq.mp3",
+    "note": "同一支拉桿的另一次動作。小滾珠的清脆接觸在前，厚實的止擋在後。"
   }
 ]
